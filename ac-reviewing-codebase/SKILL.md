@@ -1,9 +1,16 @@
 ---
 name: ac-reviewing-codebase
-description: Unified codebase review — audits skill quality, code health, infrastructure alignment, and cross-consistency across a portfolio of repos. Runs deterministic metrics (ruff, coverage, complexity, TODOs, dependency staleness) and LLM-driven architectural judgment. Also handles delivery status, commit squashing, infrastructure harmonization, and boilerplate backporting. Use when user says "review skills", "audit skills", "audit codebase", "code quality", "repo status", "what needs pushing", "align repos", "backport", "upgrade deps", "assess codebase", "health check", or wants a thorough quality pass on skills and/or code.
+description: >-
+  Use when performing a holistic codebase or skill review, assessing repository
+  health, aligning infrastructure across repositories, or handling a periodic
+  architectural-review dispatch from a lifecycle scanner.
+eval_exempt: whole-tree synthesis has no fixed per-turn input/output pair; correctness is judged by verified findings, implemented improvements, and explicit coverage over time
+requires:
+  - architecture-design
+  - review
 compatibility: Any git-based repository portfolio. CLI requires Python 3.12+, uv, Typer.
 metadata:
-  version: 0.6.0
+  version: 0.7.0
   subagent_safe: false
   last_research_date: "2026-06-02"
 ---
@@ -18,7 +25,12 @@ AI-assisted change accretes architectural entropy — fast-but-shallow edits lea
 
 ## Dependencies
 
-Standalone. No hard dependencies on other skills.
+Hard dependencies:
+
+- **`architecture-design`** — Supplies the design-time tier and architectural
+  invariants that a periodic review must not re-litigate.
+- **`review`** — Supplies per-change review rules, including documentation
+  tightness and independent-review boundaries.
 
 **Recommended companions (load during Phase 0 if applicable):**
 
@@ -26,6 +38,17 @@ Standalone. No hard dependencies on other skills.
 - **`ac-django`** — When the reviewed repo uses Django (check for `django` in dependencies or `manage.py`), load for Django-specific patterns and conventions.
 
 **Companion loading is not optional when the condition matches.** If the reviewed code is Python, load `ac-python`. If it uses Django, load `ac-django`. Skipping companions leads to incomplete reviews.
+
+## Lifecycle-Dispatched Reviews
+
+When a lifecycle scanner dispatches this skill as a periodic
+`architectural_review` phase, read
+[`references/teatree-periodic-review.md`](references/teatree-periodic-review.md)
+before Phase 0. That reference defines the narrower unattended scope, tier
+boundaries, runtime and worktree contract, repository-specific evidence sources,
+verification standard, and delivery path. It overrides this generic workflow
+where the two conflict; otherwise the phases and quality principles below still
+apply.
 
 ## Configuration: `~/.ac-reviewing-codebase`
 
