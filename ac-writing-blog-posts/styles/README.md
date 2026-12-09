@@ -12,6 +12,8 @@ The skill reads profiles from the directory set as `styles_dir` in `~/.ac-writin
 - `<author>.md` — the author's **base voice**: traits common to all their voices.
 - `<author>-<voice>.md` — optional **variants** for a topic or audience, holding **only the deltas** on top of the base.
 
+Each profile holds a few short real passages of the author's writing as examples, not only rules. See `SKILL.md` for when a dictated passage is added.
+
 ## Privacy
 
 A profile records writing *mechanics* only — never the author's private life, emotions, or opinions, even when those appear in the source samples. Encode the *how*, never the *what*; when unsure, ask the author.

@@ -3,7 +3,7 @@ name: ac-writing-blog-posts
 description: Write blog articles and generate social media posts to promote them. Use when user says "blog", "article", "write post", "blog post", or wants to create/update a blog article or generate social media content.
 compatibility: Any agent that can read/write files.
 metadata:
-  version: 0.1.1
+  version: 0.2.0
   subagent_safe: true
 ---
 
@@ -101,7 +101,9 @@ In that directory, profiles are layered on top of this skill:
 - **A base profile** `<author>.md` holds the traits common to *all* of that author's voices — register, sentence mechanics, structural habits, dos and don'ts. It is derived from **real samples of the author's own writing** (their published work, not AI-assisted drafts), and is the concrete instance of the universal rules; where a profile and a universal rule both apply, the profile's specifics win, except for the hard limits in "First Person".
 - **Optional voice variants** `<author>-<voice>.md` hold **only the deltas** for a topic or audience (e.g. a drier reference voice, a punchier opinion voice). A variant extends its base and never repeats base traits.
 
-**Ask which voice first (before Phase A).** Resolve `styles_dir`, then scan it. If a single base profile exists, confirm it. If variants exist, ask the user which voice fits this post's topic and audience, then load the base **plus** the chosen variant. If no profile exists, offer to derive one from samples.
+**A profile carries examples, not only rules.** Include a few short real passages of the author's own writing; rules alone don't carry a voice. When the author dictates a post, that dictation is the best current sample: offer to save a short passage of it to the profile, and save it only on their yes. A saved passage obeys "Off by Default" like the rest of the profile.
+
+**Ask which voice first (before the author talks).** Resolve `styles_dir`, then scan it. If a single base profile exists, confirm it. If variants exist, ask the user which voice fits this post's topic and audience, then load the base **plus** the chosen variant. If no profile exists, offer to derive one from samples.
 
 **Verify each sample is the author's own writing before using it.** A file in the author's drive, repo, or blog folder is not proof of authorship — it may be a collaborator's, a received document, or boilerplate. Watch for third-person self-references ("X and I"), co-author names, or received-document markers, and confirm with the author when authorship is ambiguous. A misattributed sample poisons the profile with someone else's voice.
 
@@ -124,6 +126,10 @@ and readers should never get the "this is AI slop" feeling.
   scalable") unless each adjective earns its place.
 - Concrete specifics over abstract claims: a real command, a real diff, a real
   number the agent measured — not "significantly improved performance".
+- No academic or forensic register: no stacked exact counts, timestamps or
+  "an issue filed on X says", and no sentences built from nominalizations ("the
+  implementation of the reduction of retries"). One number per point in prose
+  unless the number is the point; side-by-side figures go in a table.
 - Keep contractions. Use the first person as "First Person" above allows,
   sparingly. Let stated opinions be opinions; do not neutralize them into
   balanced both-sides prose.
@@ -135,14 +141,16 @@ and readers should never get the "this is AI slop" feeling.
   done in this conversation is stated as a fact, without "I".
   - Bad: `I looked through tidyup's options and found no way to skip hidden files. It turns out the author never added one.`
   - Good: `tidyup deletes hidden files too and has no skip option. Keep a hidden folder out of the target path.`
-- Headings are plain statements or the reader's own question ("Does tidyup
-  delete hidden files?"), not noun labels ("Behavior") or keynote titles
-  ("Rethinking Cleanup"). Define a term on first use in one clause ("The
-  keeplist is the list of paths tidyup never deletes"), not by enumeration or a
-  long parenthesis.
-- Close with a question or an offer ("Do you skip hidden files or delete them?"),
-  never a generic appeal ("you may find it useful to compare with your own
-  setup"), a summary or a teaser. An offer only when the author states it.
+- Headings are plain claims, contrasts or the reader's own question ("Does
+  tidyup delete hidden files?"), not noun labels ("Behavior") or keynote titles
+  ("Rethinking Cleanup"). Define a term on first use in one clause, an everyday
+  analogy allowed ("The keeplist is the list of paths tidyup never deletes, like
+  a do-not-touch shelf"), not by enumeration or a long parenthesis.
+- Close with one or two plain lines the reader keeps (no "takeaway" label, not
+  a recap of the sections), then a question or an offer ("Do you skip hidden
+  files or delete them?"). Never a generic appeal ("you may find it useful to
+  compare with your own setup"), a summary or a teaser. An offer only when the
+  author states it.
 - Em-dash and emoji discipline: sparingly, as a human would, not as decoration.
 - Final self-check before assembly: read it aloud in your head — if a paragraph
   sounds like a model being helpful rather than a person thinking, rewrite it.
@@ -195,52 +203,35 @@ Before writing or editing files in a blog repository, read its `AGENTS.md` (or `
 
 Blog posts should include `draft: true` in their frontmatter until the user explicitly marks them as published. Published posts (`draft: false`) must not be modified — they are snapshots in time.
 
+### Standalone Posts by Default
+
+Don't announce a series or a cadence ("Part 1 of 5", "every Monday") unless the author has the next posts written. A dropped series leaves dangling "Part N" posts.
+
 ## Workflow
 
-### 1. Interactive Authoring Dialogue (Non-Negotiable)
+### 1. The Author Talks First, Then the Interview (Non-Negotiable)
 
-A blog post is the user's voice on the page — not yours. Writing runs as a conversation where **the user drives intent, structure, and voice, and you help formalize and propose phrasings**. Never produce a full draft from a single upfront prompt — that produces articles that don't sound like the user and don't express what they actually wanted to say.
+A blog post is the author's voice on the page, not yours. The author says it first; you shape it and ask what is missing. Never draft a post from a topic or source material alone: that produces articles that don't sound like the author and don't say what they wanted to say. Run these steps for every post, even when the topic is clear. Skip them only if the author explicitly says so ("skip the dialogue, just draft it").
 
-**Rules of the dialogue**
+Before step 1, run the voice check from "Match the Author's Voice" and check the agent's memory for stored author bio and style preferences.
 
-- **One question per turn.** Ask exactly one question, wait for the answer, then ask the next. Each answer changes what the next question should be — you cannot know the right next question until the prior answer lands. Never batch.
-- **Every question has 4 to 8 options.** Always a numbered menu, tailored to the conversation so far. Options must span a real range, not near-duplicates. The last option is always "none of these — I'll describe it myself".
-- **Always run this dialogue.** Run it for every post, even when the user provides a clear topic or source material. The topic is the starting point of the dialogue, not a shortcut past it. Only skip if the user explicitly says something like "skip the dialogue, just draft it".
-- **Suggest actual prose at paragraph level.** When drafting a section, propose 4-8 *written paragraphs* — not outlines or bullets. The user picks, edits, or asks for more variants. (Analogous to how slides propose the actual words on the slide; blog posts propose the actual paragraphs.)
-- **The user owns the story.** You help formalize, suggest phrasings, and catch inconsistencies. You do not decide the narrative arc, the stance, or the voice.
+1. **The author talks.** Ask them to dictate or type the post in their own words: what happened, what they think, what they want the reader to take away. Rough, unordered and half-finished is fine. Do not propose prose before this.
+2. **You shape it.** Order it, cut repetition, fix grammar, add headings and visuals (see [`references/what-makes-a-post-good.md`](references/what-makes-a-post-good.md)). Keep the author's sentences and words wherever possible; change a phrase only when it is unclear or wrong, and never swap their word for a more polished one. Show the shaped draft with what you moved, cut or reworded.
+3. **You interview.** Fill the gaps, one question per turn (rules below). Ask only what the dictation leaves open: who the post is for, the author's stance, the one sentence the reader should walk away with, a missing step or example.
+4. **Push for the author's own input.** If a section reads soulless (no personal experience, opinion, story or surprise), stop and ask the author for one, with a pointed question ("What broke the first time you ran it?"). Never fill the gap yourself; a smooth paragraph with nothing of the author in it is the failure this step exists to catch.
 
-**If the user rejects all options in a turn**, the options missed the real axis. Do not simplify to a binary, and do not re-paraphrase the same set. Ask what dimension was missed, then regenerate along that dimension.
+**Rules of the interview**
 
-#### Phase A — Intent & frame
+- **One question per turn.** Ask exactly one question, wait for the answer, then ask the next. Each answer changes what the next question should be. Never batch.
+- **Every question has 4 to 8 options.** Always a numbered menu, tailored to the conversation so far, spanning a real range, not near-duplicates. The last option is always "none of these — I'll describe it myself". For personal input (step 4), the options are angles to answer from ("when it broke", "what surprised you", "what you'd do differently"), never made-up answers.
+- **Prose options only where the author's words run out.** For a transition, a title or an opener, offer 4-8 written candidates built from the author's own sentences. Never write personal content (experience, opinion, story) as an option.
+- **The author owns the story.** You formalize, suggest phrasings and catch inconsistencies. You do not decide the narrative arc, the stance or the voice.
 
-One turn per bullet, in this order:
+**If the author rejects all options in a turn**, the options missed the real axis. Do not simplify to a binary, and do not re-paraphrase the same set. Ask what dimension was missed, then regenerate along that dimension.
 
-- **What the post *does* for the reader** (introduces a tool, walks through a technique, reflects on a failed experiment, compares approaches, pushes back on a common view, answers a recurring question, documents a working pattern, retrospective on a longer effort, etc.).
-- **Target audience** (peers on the same stack, newcomers needing step-by-step, skeptics, a named community, the user's future self as reference, mixed with a primary target, etc.).
-- **User's stance on the topic** (enthusiast / cautious / critical / undecided / curious observer / ambivalent / other).
-- **Tone calibration** (dry-factual, warm-personal, technical-narrative, conversational-brief, reflective, polemical, etc. — tie options to short example phrasings when useful).
-- **The single sentence the reader should walk away with**: generate 4-8 candidate takeaway sentences built from the prior answers. User picks or reshapes.
+Save new answers as `user` type memories with descriptive titles, and fold durable voice observations back into the base profile (or the relevant variant).
 
-Before Phase A, run the voice check from "Match the Author's Voice": pick the voice (ask the user which one when more than one exists) and load its base profile plus any chosen variant. Also check the agent's memory for stored author bio / style preferences. Ask only for what's missing. Save new answers as `user` type memories with descriptive titles, and fold durable voice observations back into the base profile (or the relevant variant) so the next post reuses them.
-
-#### Phase B — Structure
-
-One turn per bullet:
-
-- **Outline**: offer 4-8 *full outlines*, each a short list of sections with a one-line description per section. Each outline should embody a real structural choice (chronological / problem-solution / thesis-and-evidence / compare-and-contrast / Q&A / walkthrough / annotated example / retrospective timeline / etc.), not just reshuffled titles.
-- **Title**: 4-8 title candidates derived from the chosen outline and takeaway sentence.
-- **Opening paragraph**: 4-8 actual prose openers spanning real angles (direct thesis / question / quote / definition / observation / a one-line anecdote from the source material), not outlines. Whatever the angle, the first two sentences still deliver the point.
-
-#### Phase C — Drafting, section by section
-
-For each section in the chosen outline:
-
-1. Restate the section's job in one sentence (from the outline).
-2. Offer 4-8 *full draft paragraphs* (or multi-paragraph blocks) for the section. Drafts must span real angles — one might open with a one-line anecdote from the source material, another with a definition, another with a direct claim, another with a question, another with a code example and minimal framing.
-3. User picks, edits inline, asks for more variants, or asks you to merge two. Iterate until they accept.
-4. Move to the next section.
-
-When every section is accepted, assemble the full draft with frontmatter:
+When the author accepts the shaped draft, assemble it with frontmatter:
 
 ```yaml
 ---
@@ -263,13 +254,14 @@ After assembling the draft, verify:
 - [ ] Tone is humble and non-pretentious
 - [ ] No over-selling, inflated language, or false paternity claims
 - [ ] All links are valid
+- [ ] Fresh: right before publishing, every claim about the author's setup is re-checked against the current code, and every ecosystem claim (versions, features, other projects) against its live source. The source audit records the check date per claim. Drop what is stale, or common knowledge by now
 - [ ] Code examples are correct and runnable
 
 ### 2b. Voice Check Before Showing the Assembled Draft
 
 Answer yes to every item before showing the assembled draft, and again after each rewrite:
 
-For the openers and paragraphs offered in Phases B and C, items 1, 3 and 5 are the quick check; skip item 9 when there is no register reference.
+For the openers and transitions offered during the interview, items 1, 3 and 5 are the quick check; skip item 9 when there is no register reference.
 
 - [ ] Do the first two sentences deliver a point (a rule, an answer, what the reader can do), with no "this post covers"?
 - [ ] Is the first person sparing (about one paragraph in three, or the register reference's share; never two sentences with "I", "my" or "me" in one paragraph), each placed where a decision, plan or limit of the author's own is stated?
@@ -277,13 +269,13 @@ For the openers and paragraphs offered in Phases B and C, items 1, 3 and 5 are t
 - [ ] If the author gave a decision, plan or limit of their own, does at least one sentence state it with "I"?
 - [ ] Is the author's own system described as its builder would, with no "I found no", "I looked", "it turns out" or "the author" (outside things excepted)?
 - [ ] Is every limit the reader needs stated once, as a plain fact in the sentence it limits and naming what is covered (no label line, limits paragraph, double negative or "I haven't measured")?
-- [ ] Are headings plain statements or the reader's question, with each term defined in one clause on first use?
+- [ ] Are headings plain claims, contrasts or the reader's question, with each term defined in one clause on first use?
 - [ ] Does the close ask a question or make an offer the author stated, not a generic appeal, summary or teaser?
 - [ ] If a register reference exists, do the draft's measurements match it (the hard limits in "First Person" still apply)?
 
 ### 3. Final Full-Draft Review
 
-Phase C iterates section by section. This step reads the *assembled* article as a whole and checks what turn-by-turn review can't catch:
+Shaping and the interview work piece by piece. This step reads the *assembled* article as a whole and checks what turn-by-turn review can't catch:
 
 - Cross-section coherence (does section 3 still make sense after the user changed section 1?)
 - Redundancy across sections
@@ -291,7 +283,7 @@ Phase C iterates section by section. This step reads the *assembled* article as 
 - Consistency of tense, voice, and level of detail
 - Length — is every paragraph load-bearing? Run the compression pass from "Straight and Short" and confirm the draft is meaningfully shorter than the natural first version.
 
-Present the assembled draft to the user and ask what to adjust. If changes touch the structure, loop back into Phase B/C for the affected sections rather than rewriting inline.
+Present the assembled draft to the user and ask what to adjust. If changes touch the structure, go back to the shaping and interview steps for the affected sections rather than rewriting inline.
 
 ### 3b. Reviewing an Existing Draft Together (Non-Negotiable Protocol)
 
@@ -473,9 +465,11 @@ The blog CLI should support a `pull` command (or equivalent) that:
 - **dev.to:** no public image upload API — images must be hosted externally.
 - **dev.to frontmatter parser is stricter than YAML** (observed June 2026): a folded multi-line `description:` value that a YAML normalizer happily emits makes the API reject the whole document (422 "Title can't be blank"). Keep frontmatter values on a single line — or sidestep frontmatter entirely by sending the API's structured fields (`title`, `description`, `tags`, `series`, `published`, `body_markdown` without frontmatter) on create/update. The structured-field path is the more robust default for programmatic publishing.
 - **Medium:** deprecated their write API, stopped issuing new tokens in January 2025.
+- **What dev.to renders and strips** (embeds, collapsibles, inline SVG): see [`references/what-makes-a-post-good.md`](references/what-makes-a-post-good.md#platform-devto).
 
 ## References
 
 - [`references/devto-publishing.md`](references/devto-publishing.md) — two-repo publishing architecture
 - [`references/publish-devto.yml`](references/publish-devto.yml) — reference GitHub Actions workflow
 - [`references/promotion.md`](references/promotion.md) — per-outlet submission guide and config format
+- [`references/what-makes-a-post-good.md`](references/what-makes-a-post-good.md) — structure and visuals checklist, examples worth reading, what dev.to renders

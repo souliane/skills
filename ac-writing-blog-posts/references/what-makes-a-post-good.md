@@ -1,0 +1,62 @@
+# What Makes a Post Good
+
+A checklist for the shaping step. The rules in `SKILL.md` win where they are
+stricter (sources, first person, tone).
+
+## Checklist
+
+- **Open with one sentence that states the claim or the question.** No
+  background first.
+- **One visual per idea,** placed right after the paragraph that introduces it.
+- **Headings are plain claims or contrasts,** not labels like "Results".
+- **Show 2-4 concrete cases side by side, with real numbers,** instead of an
+  abstract claim. Numbers come from a source, as `SKILL.md` requires.
+- **One headline number, once, in a callout.** The other figures go in a table.
+- **Put detail and full data in a collapsible section** (dev.to:
+  `{% details %}`), so the main path stays short.
+- **Captions and alt text carry the point.** Many readers only look at the
+  figures.
+- **Define each term on first use** with a short everyday analogy, then keep it
+  to one meaning for the whole post.
+- **Say what failed and what you changed.** Only real failures, from the author
+  or the history.
+- **Medium sentences to explain, short ones for the point to remember.**
+- **"I" for what you did, "you" for advice,** within the "First Person" limits
+  in `SKILL.md`.
+- **End with one or two lines the reader keeps,** not a recap.
+- **Motion only for one idea,** with a static fallback (a still image, or
+  `prefers-reduced-motion` on a page you host).
+
+## Examples worth reading
+
+- [FreeHand](https://microsoft.github.io/FreeHand/): one hand-written HTML page
+  with a scroll-driven SVG comic, charts drawn from data, and a reduced-motion
+  fallback. Its confident tone is not the humble tone this skill asks for.
+- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+  and [Writing tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents):
+  one static diagram per pattern, terms defined with analogies, and honest lists
+  of what failed.
+
+## Platform: dev.to
+
+Sources: the [editor guide](https://dev.to/p/editor_guide) and the forem
+sanitizer, `RENDERED_MARKDOWN_SCRUBBER` in
+[`app/services/markdown_processor.rb`](https://github.com/forem/forem/blob/main/app/services/markdown_processor.rb)
+(checked 2026-12-09; re-check before relying on it).
+
+Works:
+
+- Markdown, images and GIFs.
+- `{% embed URL %}` for CodePen, StackBlitz, YouTube, GitHub and many more.
+- `{% details Summary %}...{% enddetails %}` for a collapsible section. Use the
+  liquid tag; raw `<details>` is not on the allowed tag list.
+- `<figcaption>` for image captions.
+
+Stripped:
+
+- `<script>`, `<style>`, raw `<iframe>`.
+- Most inline SVG: paths, circles, lines and polygons keep their geometry, but
+  `rect` and `use` lose `x`/`y`, `text` and `animate` elements and the
+  `transform`, `style` and `class` attributes are removed, and filter elements
+  lose their attributes. Export diagrams as images.
+- Animation therefore ships only as a GIF or MP4, or through an embed.
