@@ -145,7 +145,7 @@ Deep cross-repo analysis acting as a **software architect** for the portfolio.
 
 - **Duplication detection** across repos.
 - **Dead code** — unused modules, scripts, config entries.
-- **Shared patterns** — when 3+ repos implement the same pattern differently, recommend standardization.
+- **Shared patterns** — when two repos implement the same pattern differently, align them on one home (`codebase-assessment.md` § 2j).
 
 ### 5c. Tech Stack & Framework Review
 
