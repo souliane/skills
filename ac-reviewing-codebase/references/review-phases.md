@@ -126,11 +126,10 @@ Verify agent platform hook scripts are correct and functional. Check event types
 
 - **Dead code.** Grep for unused functions, unreachable branches, commented-out blocks.
 - **Complexity.** Flag functions >50 lines or with 3+ nesting levels.
-- **Duplication across scripts.** Extract shared logic when 3+ copies exist.
 - **Test quality.** Verify tests cover important paths, not just happy path.
 - **Readability.** Meaningful names, consistent conventions, self-explanatory code.
 - **Comments as code — one line, or none (report, never gate).** Every comment the change ADDS is one line carrying a non-obvious *why*. A multi-line block narrating what the code below already says is a finding; the fix is a rename or a split, not shorter prose. Legitimate exceptions (threat model, protocol quirk, measured constant) are judged, not banned. Grep the diff for runs of 3+ consecutive comment lines and for docstrings that merely echo the signature. Judge only what the change adds — rewriting pre-existing comments is unrelated churn. Never propose a lint rule or CI gate on comment length; advisory warnings are the ceiling (see SKILL.md Rule 16).
-- **Factorization (Non-Negotiable).** Duplicated logic across scripts, repos, or skills is a finding. Extract to shared module or tool. When unsure if duplication is intentional — ask the user.
+- **Factorization (Non-Negotiable).** One home and one entry point per concept, judged by [`codebase-assessment.md`](codebase-assessment.md) § 2j. A copy, a hand-copied constant or list, or a second entry point the change adds is a finding.
 - **Fallbacks are code smells (Non-Negotiable).** Code that tries multiple approaches ("if this fails, try that") hides real issues. Stick to one way of doing things. Fallbacks are especially common in agent-generated code — agents workaround for hours with dirty hacks instead of fixing the root cause. Flag every fallback and ask: "Why does the primary path fail? Fix that instead."
 - **Legacy compatibility shims are code smells.** Code that preserves old behavior (deprecated aliases, backward-compat wrappers, unused re-exports) accumulates silently. When found, ask the user: "Is this still needed, or can we remove it?" If removal requires deprecation, propose a timeline. Default stance: remove unless the user explicitly says to keep.
 
@@ -163,7 +162,7 @@ Any hit inside a method that the core extension API names (e.g., overlay base cl
 
 **Worked example.** A plugin's `get_issue_title(url)` calls `urllib.request.Request(api_url)` with a `PRIVATE-TOKEN` header for GitLab and `subprocess.run(["gh", "issue", "view", ...])` for GitHub. The core protocol already exposes `IssueTracker.get_issue(url)` with the same intent. Recommendation: change the default `OverlayMetadata.get_issue_title()` to delegate to `IssueTracker.get_issue(url).get("title", "")` and delete the plugin override.
 
-**Why this is not just "factorization" (3.5).** Factorization catches duplicate code within one repo. This check catches duplication across the **plugin boundary**, where the core has already provided a typed extension API but the plugin author either didn't know about it or grew the wrapper organically before the protocol existed. The first instance looks legitimate; the second instance is the pattern.
+**Why this is not just "factorization" (§ 2j).** Factorization catches a copy once a second one exists. This check catches duplication across the **plugin boundary**, where the core has already provided a typed extension API but the plugin author either didn't know about it or grew the wrapper organically before the protocol existed. The first instance looks legitimate; the second instance is the pattern.
 
 ### 3.6 Security Review
 
@@ -223,7 +222,7 @@ Every codebase has entrypoints — CLI commands, API endpoints, module paths, fi
 
 - **Directory structure.** Does the file hierarchy mirror the logical structure? Are files where you'd expect them?
 - **Naming coherence.** Are modules, directories, and files named consistently? Same naming convention (kebab-case dirs, snake_case modules, etc.) throughout.
-- **Single entrypoint per skill/package.** One CLI entrypoint (`cli.py`), one main module, one `__init__.py` that exports the public API. Multiple competing entrypoints = confusion.
+- **Single entrypoint per skill/package.** One CLI entrypoint (`cli.py`), one main module, one `__init__.py` that exports the public API. A second, competing entry point is a [`codebase-assessment.md`](codebase-assessment.md) § 2j finding.
 - **Private vs public.** Functions/classes not intended for external use should be prefixed with `_`. Public functions that are only called internally are a finding.
 - **Whole-tree organization → § 2h.** This block focuses on entrypoint/CLI coherence. The full file-hierarchy assessment — cohesion/scoping, misplaced files, root clutter, god-module splits, flat-vs-nested balance, test-mirrors-source, and the concrete prioritized `from -> to` reorganization moves — lives in [`codebase-assessment.md`](codebase-assessment.md) § 2h (Phase A), fed by the cheap tree signals in that file's Part 1. Run it for any reorganization finding heavier than a single misplaced entrypoint.
 

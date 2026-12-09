@@ -180,7 +180,7 @@ skipping it is what this file prevents.
       evidence:
 - [ ] `A.5b` §2i prose about code: comment proportionality and documentation currency judged; reported, never gated
       evidence:
-- [ ] `A.5c` §2j duplication & factorization: repeated logic across scripts/modules/repos judged; extraction target named or duplication recorded as deliberate (non-negotiable)
+- [ ] `A.5c` §2j factorization: one home and one entry point per concept; surface inventory listed for each changed concept; copies, hand-copied constants/lists and second entry points folded and pinned, or recorded as deliberate; variant checks confined to one module (non-negotiable)
       evidence:
 - [ ] `A.6` Three scores produced: cleanliness, maintainability, architecture (1-10) (non-negotiable)
       evidence:
@@ -195,7 +195,7 @@ skipping it is what this file prevents.
       evidence:
 - [ ] `5.3` Ownership checked against MAINTAINED_SKILLS before each file edit (non-negotiable)
       evidence:
-- [ ] `5.4` Approved changes implemented this session, not postponed (non-negotiable)
+- [ ] `5.4` Approved changes implemented this session, not postponed; net lines reported per change (non-negotiable)
       evidence:
 
 ## Phase 6 — Regression & Delivery
