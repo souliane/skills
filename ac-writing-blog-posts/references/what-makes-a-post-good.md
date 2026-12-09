@@ -55,7 +55,8 @@ Works:
 Stripped:
 
 - `<script>`, `<style>`, raw `<iframe>`.
-- Most inline SVG: basic shapes survive, but `text` and `animate` elements and
-  the `transform`, `style` and `class` attributes are removed, and filter
-  elements lose their attributes. Export diagrams as images.
+- Most inline SVG: paths, circles, lines and polygons keep their geometry, but
+  `rect` and `use` lose `x`/`y`, `text` and `animate` elements and the
+  `transform`, `style` and `class` attributes are removed, and filter elements
+  lose their attributes. Export diagrams as images.
 - Animation therefore ships only as a GIF or MP4, or through an embed.
