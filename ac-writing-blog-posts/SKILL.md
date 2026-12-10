@@ -259,13 +259,14 @@ After assembling the draft, verify:
 
 ### 2a. Fact-Check (Non-Negotiable)
 
-Run it on every draft before publishing, and on every existing post (published or not) when the author asks for a review. A fact-check looks for statements a careful reader could call untrue. It does not judge style.
+Run it on every draft before publishing, and on every existing post (published or not) when the author asks for a review. A fact-check looks for any statement a careful reader could call untrue, not only claims about code. It does not judge style.
 
+- **General statements too.** Flag sweeping or overstated claims ("software engineering is dead", "coding is solved", "a simple loop can't do that"), absolute words (always, never, everyone, solved), opinions written as facts, and one person's experience written as a rule for everyone. For each, ask the author what they mean, or suggest a wording that is true as written.
 - **Each claim against its source.** Claims about the author's own system: the code. External claims (quotes, attributions, other products, commands, flags, config keys, prices, numbers): the live source, fetched now. Record the evidence (`file:line`, commit, URL) and the check date per claim.
 - **Judge a post at the right date.** A new draft must be true today. A published post describes things as they were when it went out: a claim that was true then and changed later is not an error, unless the post presents it as permanent. Check those against the repository history at the publication date (`git log --before=<date>`, `git show <commit>:<path>`).
 - **Comparisons.** When a post says something only one kind of tool can do, check the tools it is compared with. Drop the claim if any of them already does it.
 - **Links.** A new post has no dead link. In older posts, dead links are acceptable.
-- **Report, then ask.** List the findings worst first, with the quote, why it is wrong, the evidence and a minimal correction. Ask the author about them one at a time. Never edit a published post or change its status without the author's yes on that exact change.
+- **Report, then ask.** List the findings worst first, with the quote, why a reader could object, the evidence and a suggested correction or clarifying question. Ask the author about them one at a time. Never edit a published post or change its status without the author's yes on that exact change.
 - **Security wording.** If a sentence about a security mechanism is wrong, say only that it needs a check, in the conversation. Never describe a weakness or a bypass.
 
 Large reviews can be split across sub-agents, one group of posts each, with these rules in each brief.
