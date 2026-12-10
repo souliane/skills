@@ -81,7 +81,7 @@ class ArticleViewSet(viewsets.ModelViewSet):
 
 ### 9.1 Native template partials
 
-- `{% partialdef name %} ... {% endpartialdef %}` defines a fragment
+- `{% partialdef name %} ... {% endpartialdef %}` defines a fragment; add `inline` to also render it where it is defined
 - `{% partial name %}` renders it wherever you need it in the same template
 - render it as a response on its own via `template.html#partial_name`
 
@@ -91,7 +91,7 @@ class ArticleViewSet(viewsets.ModelViewSet):
 <!-- video.html -->
 <h1>{{ video.title }}</h1>
 
-{% partialdef view_count %}
+{% partialdef view_count inline %}
   <span id="view-count">{{ video.view_count }} views</span>
 {% endpartialdef %}
 
@@ -113,7 +113,7 @@ render(request, "video.html#view_count", {"video": video})
 ```html
 <!-- list.html -->
 {% for item in items %}
-  {% partialdef item_row %}
+  {% partialdef item_row inline %}
   <tr id="item-{{ item.pk }}" hx-target="this" hx-swap="outerHTML">
     <td>{{ item.name }}</td>
     <td>
@@ -177,7 +177,7 @@ class Document(models.Model):
 ### 16a.3 Storage backends
 
 - Use `django-storages` for S3/GCS/Azure.
-- Configure `STORAGES["default"]`. The legacy `DEFAULT_FILE_STORAGE` setting is deprecated.
+- Configure `STORAGES["default"]`.
 - Use signed URLs for private file access instead of serving files through Django.
 
 ---
@@ -189,7 +189,6 @@ class Document(models.Model):
 ```py
 # settings.py
 USE_I18N = True
-USE_L10N = True
 LANGUAGE_CODE = "en"
 LANGUAGES = [("en", "English"), ("de", "German"), ("fr", "French")]
 LOCALE_PATHS = [BASE_DIR / "locale"]

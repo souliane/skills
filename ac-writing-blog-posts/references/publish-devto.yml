@@ -39,11 +39,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "26"
           cache: "npm"
 
       - run: npm ci
@@ -156,13 +156,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main  # Pick up manifest commit from sync-assets.
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "26"
           cache: "npm"
 
       - run: npm ci
@@ -211,11 +211,11 @@ jobs:
         run: |
           npx devto-cli push output/devto/*.md \
             --devto-key "$DEVTO_TOKEN" \
-            ${{ inputs.dry_run == 'true' && '--dry-run' || '' }}
+            ${{ inputs.dry_run && '--dry-run' || '' }}
 
       # Write article IDs back to both posts/ and output/devto/.
       - name: Write article IDs back
-        if: inputs.dry_run != 'true'
+        if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
           CHANGED=false

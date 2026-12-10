@@ -28,7 +28,8 @@ BANNED_PHRASING = re.compile(
     r"|on python 3\.[0-9]+\+"
     r"|^#+ +(Django|Python) [0-9]"
     r"|as of (django|python) [0-9]"
-    r"|new in (django|python)",
+    r"|new in (django|python)"
+    r"|on older versions|; before that",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -40,6 +41,8 @@ BANNED_SAMPLES = (
     "This is the default as of Django 6.1.",
     "`JSONNull` is new in Django 6.1.",
     "Django 5.2 lacking native Tasks means Celery.",
+    "`autocommit=` needs Python 3.12+; on older versions pass `isolation_level=None`.",
+    "(6.1+); before that, the first call consumed the stream",
 )
 
 ALLOWED_SAMPLES = (

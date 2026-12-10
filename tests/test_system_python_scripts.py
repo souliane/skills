@@ -7,7 +7,6 @@ fails when a new one is missing from it or uses syntax its pinned version cannot
 
 import ast
 import fnmatch
-import subprocess
 import tomllib
 from pathlib import Path
 
@@ -24,10 +23,16 @@ def _pinned_globs() -> dict[str, tuple[int, int]]:
 
 
 def _system_python_scripts() -> list[str]:
-    tracked = subprocess.run(
-        ["git", "ls-files", "*.py"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
-    ).stdout.split()
-    return sorted(path for path in tracked if (REPO_ROOT / path).read_text(encoding="utf-8").startswith(SHEBANG))
+    candidates = (
+        path
+        for path in REPO_ROOT.rglob("*.py")
+        if not any(part.startswith(".") for part in path.relative_to(REPO_ROOT).parts)
+    )
+    return sorted(
+        path.relative_to(REPO_ROOT).as_posix()
+        for path in candidates
+        if path.read_text(encoding="utf-8").startswith(SHEBANG)
+    )
 
 
 def _lazy_import_lines(tree: ast.Module) -> list[int]:

@@ -87,13 +87,14 @@ With a DB-backed queue specifically, `.enqueue()` is an ordinary ORM write — c
 ```py
 @task
 def process_payment(payment_id: int) -> None:
-    payment = Payment.objects.select_for_update().get(pk=payment_id)
-    if payment.status == "processed":
-        return  # idempotent: already done
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().get(pk=payment_id)
+        if payment.status == "processed":
+            return  # idempotent: already done
 
-    result = payment_gateway.charge(payment.amount, payment.token)
-    payment.status = "processed" if result.success else "failed"
-    payment.save(update_fields=["status"])
+        result = payment_gateway.charge(payment.amount, payment.token)
+        payment.status = "processed" if result.success else "failed"
+        payment.save(update_fields=["status"])
 ```
 
 ### 10.4 Rules
@@ -338,7 +339,7 @@ Async docs: <https://docs.djangoproject.com/en/6.1/topics/async/>
 
 ### 16.1 Async safety rule
 
-- ORM is generally sync; avoid calling sync ORM from async contexts unless using Django's documented patterns.
+- In async code use the async ORM API (`aget()`, `acreate()`, `async for` over a queryset). Calling the sync ORM from an async context raises `SynchronousOnlyOperation`.
 
 ### 16.2 When to use async views
 
@@ -375,11 +376,10 @@ async def dashboard_data(request):
 ### 16.5 Example: sync_to_async bridge for ORM access in async views
 
 ```py
-from asgiref.sync import sync_to_async
 from django.http import JsonResponse
 
 
 async def user_detail(request, pk):
-    user = await sync_to_async(User.objects.get)(pk=pk)
+    user = await User.objects.aget(pk=pk)
     return JsonResponse({"email": user.email, "name": user.get_full_name()})
 ```

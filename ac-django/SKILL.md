@@ -39,9 +39,9 @@ you update it.
 - **Rotation.** When Django releases the next line, the current trailing section
   is replaced by the line being retired, unmarked prose is re-based on the new
   line's first release, and markers below that release are dropped. Django 6.2 is
-  the last release under the `A.B` scheme; feature releases after it use a
-  calendar `YYYY` format, one every January. "Current line" then means the newest
-  `YYYY` release, and the same rules apply unchanged.
+  the last release under the `A.B` scheme; the next feature releases are Django
+  2028 and 2029. "Current line" then means the newest such release, and the same
+  rules apply unchanged.
 
 ## Canonical Sources
 
@@ -162,7 +162,7 @@ Not allowed at boundaries:
 - workflow rules
 - state transitions that define correctness
 
-## Deprecation Watch (flagged in 6.1, removal in the next major)
+## Deprecation Watch (flagged in 6.1, removed in Django 2028)
 
 Avoid writing new code against these:
 
@@ -176,10 +176,9 @@ Avoid writing new code against these:
 - `django.db.transaction.savepoint()` — use `savepoint_create()`.
 - The default HMAC algorithm for `salted_hmac()`/`base64_hmac()` flips from `sha1` to `sha256` — don't hardcode `sha1` expectations.
 
-Django's 6.1 notes name Django 7.0 as the removal release. Django's release page
-states that 6.2 is the last release under the `A.B` scheme and that feature
-releases after it use a `YYYY` format. Upstream does not spell out how "7.0" maps
-onto that scheme.
+Django's 6.1 notes rename `RemovedInDjango70Warning` to `RemovedInDjango2028Warning`:
+the releases once planned as 7.0 and 7.1 are now Django 2028 and 2029, and the
+features above are removed in Django 2028.
 
 ## Project Layout & Boundaries
 

@@ -195,7 +195,7 @@ Django projects use ty with `django-types`, or Mantle (see `ac-django`).
 `prek` is a faster drop-in replacement for `pre-commit`. Install once:
 
 ```bash
-uv tool install pre-commit --with prek
+uv tool install prek
 ```
 
 Standard `.pre-commit-config.yaml` hook set (organized by phase):

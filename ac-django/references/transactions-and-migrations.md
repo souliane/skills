@@ -164,9 +164,9 @@ Django's `post_migrate` signal — which auto-creates `Permission` objects for n
 - A `RunPython` step **in the same migration** that creates a model will **not** find the auto-generated `Permission` rows; they don't exist yet.
 - Code that does `Permission.objects.filter(codename=...).first()` will silently return `None`, and group assignments will be skipped with no error.
 
-**Two safe patterns:**
+**The safe pattern:** create the `ContentType` and `Permission` rows explicitly in the migration.
 
-#### Pattern A: Explicitly create ContentType + Permission in the migration
+#### Explicitly create ContentType + Permission in the migration
 
 Use `get_or_create` so the `RunPython` doesn't depend on the signal:
 
@@ -196,14 +196,7 @@ def assign_permissions(apps, schema_editor):
             group.permissions.add(perms["view"])
 ```
 
-#### Pattern B: Use two separate migrations
-
-1. **Migration N** — `CreateModel` only (schema).
-2. **Migration N+1** — `RunPython` for data seeding + permission assignment.
-
-Because `post_migrate` fires between `migrate` invocations in dev (and between migration files when the full batch completes in CI), the second migration will find the auto-created `Permission` objects.
-
-> **Prefer Pattern A** — it is self-contained, works in all environments, and doesn't rely on signal timing. Use Pattern B only when you intentionally want a clean separation between schema and data.
+Splitting schema and permission assignment into two migrations does not help: `post_migrate` is sent once, at the end of the whole `migrate` command, so on a fresh or CI database the second migration still finds no `Permission` rows and silently assigns nothing.
 
 ### 7.8 ForeignKey + index migrations (Postgres: avoid accidental constraint rebuilds)
 
