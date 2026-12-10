@@ -1,7 +1,8 @@
 """Scan Phase 2 enforcement queue for real violation counts.
 
-Reads the queue rules between the Phase 1/Phase 2 markers in pyproject.toml,
-temporarily clears lint.ignore to get accurate counts, then restores the file.
+Reads the queue rules between the Phase 1/Phase 2 markers in pyproject.toml and
+runs ruff with `--select` on exactly those rules. `--select` on the command line
+takes precedence over `lint.ignore`, so the file is never modified.
 
 Usage:
     ./scan_queue.py [PATH]          # scan cwd or PATH
@@ -43,23 +44,6 @@ def _extract_queue_rules(toml_content: str) -> list[str]:
     if QUEUE_END in section:
         section = section[: section.index(QUEUE_END)]
     return sorted(set(re.findall(r'"([A-Z]+\d+)"', section)))
-
-
-def _clear_lint_ignore(toml_content: str) -> str:
-    lines = toml_content.split("\n")
-    new_lines: list[str] = []
-    in_ignore = False
-    for line in lines:
-        if "lint.ignore" in line and "=" in line and "extend" not in line and "per-file" not in line:
-            new_lines.append("lint.ignore = []")
-            in_ignore = True
-            continue
-        if in_ignore:
-            if line.strip() == "]":
-                in_ignore = False
-            continue
-        new_lines.append(line)
-    return "\n".join(new_lines)
 
 
 def _load_rule_names() -> dict[str, str]:
@@ -146,32 +130,10 @@ def main(
         print("ERROR: pyproject.toml not found in cwd", file=sys.stderr)
         raise typer.Exit(1)
 
-    original = pyproject.read_text(encoding="utf-8")
-    queue = _extract_queue_rules(original)
-
-    # Temporarily clear lint.ignore to get real violation counts
-    pyproject.write_text(_clear_lint_ignore(original), encoding="utf-8")
-    try:
-        cmd = [
-            "ruff",
-            "check",
-            "--select",
-            ",".join(queue),
-            "--preview",
-            "--no-fix",
-            "--output-format",
-            "json",
-            str(path),
-        ]
-        proc = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        data = json.loads(proc.stdout) if proc.stdout else []
-    finally:
-        pyproject.write_text(original, encoding="utf-8")
+    queue = _extract_queue_rules(pyproject.read_text(encoding="utf-8"))
+    cmd = ["ruff", "check", "--select", ",".join(queue), "--preview", "--no-fix", "--output-format", "json", str(path)]
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    data = json.loads(proc.stdout) if proc.stdout else []
 
     results = _categorize(data, queue)
     if as_json:

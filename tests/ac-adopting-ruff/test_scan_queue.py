@@ -1,13 +1,8 @@
-"""The scan temporarily rewrites the caller's pyproject.toml.
-
-That is the whole risk of this script: it clears `lint.ignore` to get honest
-violation counts, and if it fails to put the file back, the consuming repo is
-left with its lint config silently deleted. Every test here runs against a real
-file on disk for that reason.
-"""
+"""The scan counts queue violations with `ruff --select` and never edits pyproject.toml."""
 
 import importlib
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -64,40 +59,35 @@ class TestQueueExtraction:
             scan_queue._extract_queue_rules("[tool.ruff]\nlint.ignore = []\n")
 
 
-class TestClearLintIgnore:
-    def test_clears_lint_ignore_only(self) -> None:
-        cleared = scan_queue._clear_lint_ignore(PYPROJECT)
-        assert "lint.ignore = []" in cleared
-        assert "ANN001" not in cleared
-        # The two neighbouring keys must survive: clearing them would change
-        # which rules ruff reports and make every count wrong.
-        assert 'lint.extend-ignore = [ "COM812" ]' in cleared
-        assert 'lint.per-file-ignores."tests/**/*.py" = [ "S101" ]' in cleared
+class TestScanLeavesPyprojectAlone:
+    def test_pyproject_is_untouched_and_ruff_selects_the_queue(self, project: Path, monkeypatch) -> None:
+        seen: dict[str, object] = {}
 
-
-class TestPyprojectIsAlwaysRestored:
-    def test_restored_byte_for_byte_after_a_successful_scan(self, project: Path, monkeypatch) -> None:
-        _stub_ruff(monkeypatch, _violations(("ANN001", "a.py", True)))
-        scan_queue.main(Path(), as_json=True)
-        assert project.read_text(encoding="utf-8") == PYPROJECT
-
-    def test_restored_even_when_ruff_returns_garbage(self, project: Path, monkeypatch) -> None:
-        _stub_ruff(monkeypatch, "not json at all")
-        with pytest.raises(json.JSONDecodeError):
-            scan_queue.main(Path(), as_json=True)
-        assert project.read_text(encoding="utf-8") == PYPROJECT
-
-    def test_the_cleared_file_is_what_ruff_actually_sees(self, project: Path, monkeypatch) -> None:
-        seen: dict[str, str] = {}
-
-        def _run(_cmd, **_kwargs):
+        def _run(cmd, **_kwargs):
+            seen["cmd"] = cmd
             seen["pyproject"] = project.read_text(encoding="utf-8")
             return subprocess.CompletedProcess(args=[], returncode=0, stdout="[]", stderr="")
 
         monkeypatch.setattr(scan_queue.subprocess, "run", _run)
         scan_queue.main(Path(), as_json=True)
-        assert "lint.ignore = []" in seen["pyproject"]
-        assert "ANN001" not in seen["pyproject"]
+        assert seen["pyproject"] == PYPROJECT
+        assert project.read_text(encoding="utf-8") == PYPROJECT
+        assert seen["cmd"][2:4] == ["--select", "ANN001,D401,PLR2004"]
+
+    def test_select_reports_rules_listed_in_lint_ignore(self, project: Path) -> None:
+        ruff = shutil.which("ruff")
+        if ruff is None:
+            pytest.skip("ruff is not on PATH")
+        (project.parent / "a.py").write_text("import os\n", encoding="utf-8")
+        project.write_text('[tool.ruff]\nlint.ignore = ["F401"]\n', encoding="utf-8")
+        out = subprocess.run(
+            [ruff, "check", "--select", "F401", "--no-fix", "--output-format", "json", "a.py"],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=project.parent,
+        ).stdout
+        assert [v["code"] for v in json.loads(out)] == ["F401"]
 
     def test_no_pyproject_in_cwd_is_an_error_not_a_crash(self, tmp_path: Path, monkeypatch) -> None:
         monkeypatch.chdir(tmp_path)
