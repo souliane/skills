@@ -99,7 +99,7 @@ DRF docs: <https://www.django-rest-framework.org/>
 - always call `is_valid()` before `.save()`
 - prefer `is_valid(raise_exception=True)`
 - use `validate_<field>()` and `validate()` for input validation
-- map to domain calls in `create()`/`update()` (or override `save()` for non-CRUD)
+- when a rule applies, `create()`/`update()` call the model or manager method; plain CRUD keeps the default save
 
 ### 17.3 ViewSets and routers
 

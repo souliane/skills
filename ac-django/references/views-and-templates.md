@@ -24,7 +24,7 @@ redirected POST stays a POST.
 
 - forms validate request payload
 - forms normalize values
-- domain mutation happens through model methods
+- rule-carrying domain mutation happens through model or manager methods
 - the blank entry in a `choices` list renders `BLANK_CHOICE_LABEL` (6.1+), a translatable label instead of a dash; `USE_BLANK_CHOICE_DASH` restores the old one but is itself deprecated, so treat it as a migration aid only
 
 ### 8.3 Templates are presentation
@@ -267,9 +267,12 @@ The write lives on the QuerySet; the command only parses arguments and reports.
 ```py
 # myapp/models.py
 class ArticleQuerySet(models.QuerySet):
+    def missing_slug(self) -> "ArticleQuerySet":
+        return self.filter(slug="")
+
     def backfill_slugs(self, batch_size: int = 500) -> int:
         processed, last_pk = 0, 0
-        while batch := list(self.filter(slug="", pk__gt=last_pk).order_by("pk")[:batch_size]):
+        while batch := list(self.missing_slug().filter(pk__gt=last_pk).order_by("pk")[:batch_size]):
             for article in batch:
                 article.slug = slugify(article.title)
             self.bulk_update(batch, ["slug"])
@@ -296,7 +299,7 @@ class Command(BaseCommand):
     # Options arrive as keyword arguments, so they can be typed.
     def handle(self, *args: object, batch_size: int, dry_run: bool, **options: object) -> None:
         if dry_run:
-            self.stdout.write(f"{Article.objects.filter(slug='').count()} articles without slugs")
+            self.stdout.write(f"{Article.objects.missing_slug().count()} articles without slugs")
             return
         processed = Article.objects.backfill_slugs(batch_size=batch_size)
         self.stdout.write(f"Backfilled {processed} slugs")
@@ -330,7 +333,7 @@ DATABASES = {
 ### 16e.2 Rules
 
 - Enable connection pooling in production to avoid per-request connection overhead.
-- For pooling across processes, or transaction-level pooling, use `django-db-connection-pool` or PgBouncer.
+- For pooling across processes, or transaction-level pooling, use PgBouncer.
 - Set `CONN_MAX_AGE` to a reasonable value (e.g., 600 seconds) if not using pooling.
 - Monitor connection counts; pool size should match expected concurrency.
 
@@ -365,5 +368,5 @@ def resize_video(video_id: int) -> None:
 
 def upload_video(request):
     ...
-    resize_video.enqueue(video.id)
+    transaction.on_commit(lambda: resize_video.enqueue(video.id))  # see background-and-infra.md 10.2
     ...

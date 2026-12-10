@@ -41,6 +41,8 @@ lint.ignore = [
   # Namespace packages are intentional under skills/.
   "INP001", # implicit-namespace-package
   "ISC002", # multi-line-implicit-string-concatenation
+  # Preview rule asking for rule names instead of codes in selectors; revisit when stable.
+  "RUF201", # rule-codes-in-selectors
 ]
 # Formatter-conflicting rules — must be disabled when using ruff format.
 # Reference: https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules
@@ -155,6 +157,7 @@ rules.unused-ignore-comment = "error"
 terminal = { error-on-warning = true }
 # External deps from uv script headers (not installed in the skill repo)
 analysis.allowed-unresolved-imports = [
+  "PIL",
   "defusedxml",
   "golden_diff",
   "requests",

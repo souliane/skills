@@ -17,13 +17,12 @@ Write against `django.tasks` (`@task`, `.enqueue()`).
 
 ### 10.1a Production backend: `django-tasks-db`
 
-Default to `django-tasks-db`'s `DatabaseBackend` absent a project-specific reason for Celery/RQ/etc. — a DB-backed queue needs no extra broker infrastructure, and it's what real production Django apps land on ([Haki Benita's writeup](https://hakibenita.com/django-reliable-signals) reaches the same choice independently).
+Default to `django-tasks-db`'s `DatabaseBackend` absent a project-specific reason for Celery/RQ/etc. — a DB-backed queue needs no extra broker infrastructure, and [Haki Benita's writeup](https://hakibenita.com/django-reliable-signals) describes the same choice.
 
 ```py
 # settings.py
 INSTALLED_APPS = [
     ...,
-    "django_tasks",
     "django_tasks_db",
 ]
 
@@ -73,10 +72,17 @@ def send_welcome_email(user_id: int) -> None:
     )
 
 
-# Enqueue after commit (safe pattern)
+# Enqueue after commit, inside the manager method that owns the rule
+class UserManager(BaseUserManager):
+    def register(self, **fields) -> User:
+        with transaction.atomic():
+            user = self.create_user(**fields)
+            transaction.on_commit(lambda: send_welcome_email.enqueue(user.pk))
+        return user
+
+
 def register_user(request):
-    user = User.objects.create_user(...)
-    transaction.on_commit(lambda: send_welcome_email.enqueue(user.pk))
+    User.objects.register(...)
     return redirect("dashboard")
 ```
 
@@ -336,7 +342,7 @@ class Product(models.Model):
 
     def save(self, **kwargs):
         super().save(**kwargs)
-        cache.delete(f"product_stats_{self.pk}")  # invalidate on write
+        transaction.on_commit(lambda: cache.delete(f"product_stats_{self.pk}"))  # invalidate after the write commits
 ```
 
 QuerySet `update()` and bulk operations do not call `save()`, so they skip this invalidation; clear the key in the queryset method that does the bulk write too.

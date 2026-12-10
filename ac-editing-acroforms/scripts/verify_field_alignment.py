@@ -18,6 +18,7 @@ import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import pikepdf  # ty: ignore[import-not-found]
 import typer
@@ -277,7 +278,7 @@ def _match_column(
     results: list[AlignmentResult] = []
     for fi, f in col_fields:
         best_ui, best_u = _best_underline(f, col_uls, state.matched_uls, tolerance)
-        if best_u is None:
+        if best_u is None or best_ui is None:
             results.append(AlignmentResult(field=f, nearest_underline=None, offset=999, aligned=False))
             continue
 
@@ -346,7 +347,7 @@ def render_pdf_page(pdf_path: str | Path, page: int, out_png: Path, dpi: int = 3
 
 @dataclass
 class PageRaster:
-    img: object
+    img: Any  # PIL.Image.Image; PIL is an optional runtime dependency
     width: int
     height: int
     pdf_h: float
@@ -586,7 +587,9 @@ def format_fix_commands(report: TemplateReport) -> str:
     )
 
     for a in misaligned:
-        sy1, sy2 = a.suggested_rect  # type: ignore[misc]
+        if a.suggested_rect is None or a.nearest_underline is None:
+            continue
+        sy1, sy2 = a.suggested_rect
         lines.extend(
             [
                 f"    if name == {a.field.name!r}:",

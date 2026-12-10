@@ -57,6 +57,8 @@ User says: "Add a `LoanApplication` data model with validation"
 - Omit the brackets in a multi-type `except` when there is no `as` clause (PEP 758): `except TimeoutError, ConnectionRefusedError:`. With `as`, the brackets are still required.
 - Flatten with unpacking in a comprehension (PEP 798): `[*row for row in rows]`, `{**layer for layer in layers}`, rather than `itertools.chain.from_iterable` or a nested `for` clause.
 - Use the built-in `frozendict` (PEP 814) for read-only mappings: constants, defaults, lookup tables. It is hashable when its keys and values are, and it is not a `dict` subclass, so `isinstance(x, dict)` does not accept it.
+- Type a dict with a fixed key set as `TypedDict(..., closed=True)`, or allow typed extra keys with `extra_items=` (PEP 728).
+- Profile with the stdlib `profiling` package: `python -m profiling.sampling run script.py` (PEP 799).
 - Use the built-in `sentinel` (PEP 661) for a "no value given" marker: `MISSING = sentinel("MISSING")`, not a bare `object()`.
 - `open()`, stdio and pipes use UTF-8 by default (PEP 686, UTF-8 mode on). Pass `encoding=` only for a file that is not UTF-8.
 - Never `return`, `break`, or `continue` out of a `finally` block — it swallows the in-flight exception, and the compiler emits a `SyntaxWarning` for it (PEP 765).
@@ -171,13 +173,13 @@ Tests must be easy to read and maintain. Verbose tests get skimmed, misunderstoo
 - **Parametrize over copy-paste.** When multiple tests differ only in input/output values, use `@pytest.mark.parametrize`. Five test methods that differ by one string are one parametrized test.
 - **Name tests after the behavior, not the method.** `test_returns_error_when_db_missing` beats `test_db_import_3`.
 - **No unnecessary mocks.** Only mock what you cannot control (network, clock, external processes). Over-mocking makes tests tautological — they test the mocks, not the code.
-- **Flat over nested.** Prefer module-level test functions or flat test classes. Deeply nested class hierarchies in tests add complexity without value.
+- **Flat over nested.** Flat test classes, one per subject; no nested classes. Deeply nested class hierarchies in tests add complexity without value.
 - **Prefer context managers (`with patch(...)`) over `monkeypatch`.** Context managers clearly isolate the scope that needs the mock. Use `monkeypatch` only when it genuinely simplifies the test (e.g., env vars, `chdir`, patching attributes on fixtures that outlive the test body).
 
 #### Checklist
 
 - [ ] test file mirrors `src` module path
-- [ ] test class and method names describe the behavior under test
+- [ ] test class named after the subject; method name states the behaviour
 - [ ] happy path covered by integration test; unit tests cover edge cases
 - [ ] no duplicated coverage between integration and unit tests
 - [ ] `@pytest.mark.parametrize` used where 3+ tests differ only by input/output

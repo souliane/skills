@@ -1,4 +1,7 @@
-"""Each coding rule in ac-python / ac-django is defined once; other places point at it."""
+"""Each coding rule in ac-python / ac-django is defined once; other places point at it.
+
+This pins the defining sentences verbatim, so it catches copies, not paraphrases.
+"""
 
 from pathlib import Path
 

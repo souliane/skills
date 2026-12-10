@@ -103,7 +103,7 @@ you update it.
   the library reference first. Then the sources already cited under Canonical
   Sources. Blogs and newsletters last, briefly, for what the docs do not cover.
 - **Rotation.** Each October a new line ships: re-base unmarked prose on it,
-  replace the trailing section with the line being retired, drop stale markers.
+  replace the trailing section with the line being retired.
 
 ### `ac-django`
 

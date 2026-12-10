@@ -57,12 +57,11 @@ class Order(models.Model):
     def mark_paid(self) -> None:
         with transaction.atomic():
             order = Order.objects.select_for_update(of=("self",)).get(pk=self.pk)
-            if order.status == self.Status.PAID:
-                return  # idempotent: already paid
-            order.status = self.Status.PAID
-            order.paid_at = timezone.now()
-            order.save(update_fields=["status", "paid_at"])
-            transaction.on_commit(lambda: send_receipt.enqueue(order.pk))
+            if order.status != self.Status.PAID:
+                order.status = self.Status.PAID
+                order.paid_at = timezone.now()
+                order.save(update_fields=["status", "paid_at"])
+                transaction.on_commit(lambda: send_receipt.enqueue(order.pk))
         self.refresh_from_db(fields=["status", "paid_at"])
 ```
 
@@ -98,7 +97,7 @@ class PendingMigrationsTests(TestCase):
         call_command("makemigrations", check=True)  # check=True implies dry-run, no files written
 ```
 
-- Linear migrations: [`django-linear-migrations`](https://adamj.eu/tech/2020/12/10/introducing-django-linear-migrations/) enforces one leaf migration per app at dev time via `max_migration.txt` files and Django system checks (`dlm.E001`–`dlm.E004`). Not a CI step — it prevents conflicts locally before they reach CI.
+- Linear migrations: [`django-linear-migrations`](https://adamj.eu/tech/2020/12/10/introducing-django-linear-migrations/) enforces one leaf migration per app at dev time via `max_migration.txt` files and Django system checks (`dlm.E001`–`dlm.E005`). Not a CI step — it prevents conflicts locally before they reach CI.
 
 ### 7.2 Migration merge conflicts (Non-Negotiable)
 
@@ -108,7 +107,7 @@ When CI fails with "Conflicting migrations detected; multiple leaf nodes in the 
 
 When the main branch gains a new migration with the **same number** as one on your branch (e.g., both have `0297_…`), the fix is to **renumber your migration** — not `git rebase` the branch. "Rebase the migration" is Django terminology, not git terminology.
 
-If the project uses [`django-linear-migrations`](https://adamj.eu/tech/2020/12/10/introducing-django-linear-migrations/), run `python manage.py rebase_migration <app_label> <migration_name>` — it handles renumbering and dependency updates automatically.
+If the project uses [`django-linear-migrations`](https://adamj.eu/tech/2020/12/10/introducing-django-linear-migrations/), run `python manage.py rebase_migration <app_label>` while git reports the conflicted merge or rebase on `max_migration.txt` — it renumbers your migration and updates its dependency. It handles one migration per app at a time.
 
 Manual steps (when `django-linear-migrations` is not installed):
 

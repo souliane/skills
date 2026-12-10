@@ -24,14 +24,15 @@ The class is named after the class or module under test. The method says what sh
 ### Use `build_...` factories for test data
 
 ```python
-def test_invoice_total() -> None:
-    invoice = Invoice(
-        lines=[
-            build_line_item(price=Decimal("10.00"), qty=2),
-            build_line_item(price=Decimal("5.00"), qty=1),
-        ]
-    )
-    assert invoice.total == Decimal("25.00")
+class TestInvoice:
+    def test_total_sums_line_items(self) -> None:
+        invoice = Invoice(
+            lines=[
+                build_line_item(price=Decimal("10.00"), qty=2),
+                build_line_item(price=Decimal("5.00"), qty=1),
+            ]
+        )
+        assert invoice.total == Decimal("25.00")
 ```
 
 ### Standard pytest plugins

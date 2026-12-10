@@ -68,7 +68,7 @@ When both ac-django and ac-python are loaded, the following Django-specific rule
 | Parametrization | `pytest.mark.parametrize` | `unittest_parametrize` |
 | Test data factories | `build_...()` plain functions | Factory Boy with `DjangoModelFactory`, traits, `build()` / `create()` |
 | Shared setup | pytest fixtures | `setUpTestData()` (class-level, faster for DB-backed tests) |
-| Time mocking | any (`freezegun`, `time_machine`, etc.) | `time_machine` (house default) |
+| Time mocking | not specified | `time_machine` (house default) |
 | CLI entry points | standalone `typer` scripts | management commands on Django's `BaseCommand`: `add_arguments()` plus a typed `handle()`; `django-typer` only where the project already uses it |
 
 All other ac-python guidelines (style, typing, OOP, imports, ruff config) apply unchanged in Django projects.
@@ -116,7 +116,7 @@ Allowed at boundaries (views/forms/serializers):
 
 - sequencing calls
 - selecting aggregate root objects
-- transaction bracketing when spanning multiple domain calls
+- calling one model/manager method or one `operations.py` function
 
 Not allowed at boundaries:
 
@@ -236,7 +236,7 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 
 - [ ] business rules live on models/querysets (the default home)
 - [ ] boundaries only orchestrate
-- [ ] no field writes / `save()` / bulk ops from outside model + manager methods
+- [ ] no rule-carrying field writes / `save()` / bulk ops in views, tasks or commands; forms and serializers save plain validated input only
 - [ ] no god-object: a model showing the god-object signals has climbed the escalation ladder rather than just growing
 
 ### ORM performance
@@ -310,9 +310,7 @@ the diff.
 ### Upgrading
 
 - Run `django-upgrade` before any manual refactor.
-- Leave explicit upgrade TODOs where a shim is in use:
-  - `# TODO(Django6): switch @shared_task -> @task and .delay() -> .enqueue()`
-  - `# TODO(Django6): remove {% load partials %} (partials become native)`
-  - `# TODO(Django6): replace django-csp with built-in CSP middleware`
-- Django 5.2 is the last line supporting Python 3.10 and 3.11; Django 6.x needs
-  Python 3.12+.
+- Track each shim in an issue rather than a `TODO` comment (the ruff config flags those): switch `@shared_task` → `@task` and `.delay()` → `.enqueue()`; remove `{% load partials %}`; replace `django-csp` with the built-in CSP middleware.
+- Django 5.2 supports Python 3.10–3.14 and does not run on 3.15: use Python 3.14
+  and `ac-python`'s previous-line section. Django 6.x needs Python 3.12+.
+- Type checking is unchanged: `django-stubs` 6.1.3 also covers Django 5.2.
