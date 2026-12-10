@@ -288,6 +288,10 @@ For the openers and transitions offered during the interview, items 1, 3 and 5 a
 - [ ] Does the close ask a question or make an offer the author stated, not a generic appeal, summary or teaser?
 - [ ] If a register reference exists, do the draft's measurements match it (the hard limits in "First Person" still apply)?
 
+### 2c. Think Before Applying a Change Request
+
+An author's change request is a direction, not a patch to paste. Before applying it, ask what it does to the whole post: does the sequence still make sense, does each section still have one job, does the reader still learn something at each step? If the change shows the structure is wrong (sections in no clear order, the key idea buried mid-post, two sections saying the same thing), propose the better structure to the author instead of patching one spot.
+
 ### 3. Final Full-Draft Review
 
 Shaping and the interview work piece by piece. This step reads the *assembled* article as a whole and checks what turn-by-turn review can't catch:

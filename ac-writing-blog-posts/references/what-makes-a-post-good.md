@@ -29,6 +29,11 @@ stricter (sources, first person, tone).
 
 ## Diagrams
 
+- **Only when it beats a table.** A diagram earns its place when it shows what a
+  table or a bullet list cannot: an order, a cycle, things that send the work
+  back, parts that depend on each other. Two boxes side by side, or a list in a
+  frame, are a table: use a table or bullets. Never draw one because it looks
+  nicer.
 - **The diagram is the post at a glance.** Someone who only looks at it gets the
   whole argument: the problem, the main ideas, the conclusion. A diagram that only
   repeats the headings is decoration; drop it or redo it.
