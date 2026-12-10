@@ -27,6 +27,34 @@ stricter (sources, first person, tone).
 - **Motion only for one idea,** with a static fallback (a still image, or
   `prefers-reduced-motion` on a page you host).
 
+## Diagrams
+
+- **Only when it beats a table.** A diagram earns its place when it shows what a
+  table or a bullet list cannot: an order, a cycle, things that send the work
+  back, parts that depend on each other. Two boxes side by side, or a list in a
+  frame, are a table: use a table or bullets. Never draw one because it looks
+  nicer.
+- **Look for the story over time.** Most technical posts describe something that
+  moves: one item going through steps, with events that interrupt it or send it
+  back, and what catches each event. Draw that: the main path in one column, the
+  events beside it, arrows for where each one sends the work. This is usually the
+  diagram worth drawing, and it should be proposed without the author asking.
+- **The diagram is the post at a glance.** Someone who only looks at it gets the
+  whole argument: the problem, the main ideas, the conclusion. A diagram that only
+  repeats the headings is decoration; drop it or redo it.
+- **Every box comes from the post's own text.** No idea, label or framing that the
+  post does not state.
+- **Clean at blog width (about 700 pixels).** One sans-serif font, short lines
+  that do not wrap mid-phrase, one small palette, a list in one box rather than a
+  tall stack of boxes, no arrow that suggests something the post does not say.
+  With Mermaid, set the theme in an `%%{init: ...}%%` line (`theme: base`,
+  `fontFamily`, `wrappingWidth`) and style nodes with `classDef`.
+- **Sharp and readable everywhere.** Export at two to three times the display
+  width (a column is about 700 pixels, so 1,400 to 2,100 pixels wide) and on a
+  white background, never transparent: dark text disappears in a dark theme.
+- **Render it and look at it before showing it.** Then send the image to the author
+  for review, next to the current version when you replace one.
+
 ## Examples worth reading
 
 - [FreeHand](https://microsoft.github.io/FreeHand/): one hand-written HTML page
