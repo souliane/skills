@@ -75,6 +75,8 @@ class ArticleViewSet(viewsets.ModelViewSet):
         serializer.save(author=self.request.user)
 ```
 
+When creating an article carries a rule, `ArticleSerializer.create()` calls the manager method (`Article.objects.create_draft(**validated_data)`) instead of the default save.
+
 ---
 
 ## 9. Templates, partials, HTMX ergonomics
@@ -260,7 +262,26 @@ class TimingMiddleware:
 
 ### 16d.1 Command structure
 
+The write lives on the QuerySet; the command only parses arguments and reports.
+
 ```py
+# myapp/models.py
+class ArticleQuerySet(models.QuerySet):
+    def backfill_slugs(self, batch_size: int = 500) -> int:
+        processed, last_pk = 0, 0
+        while batch := list(self.filter(slug="", pk__gt=last_pk).order_by("pk")[:batch_size]):
+            for article in batch:
+                article.slug = slugify(article.title)
+            self.bulk_update(batch, ["slug"])
+            processed += len(batch)
+            last_pk = batch[-1].pk
+        return processed
+
+
+class Article(models.Model):
+    objects = ArticleQuerySet.as_manager()
+
+
 # myapp/management/commands/backfill_slugs.py
 from django.core.management.base import BaseCommand
 
@@ -273,21 +294,11 @@ class Command(BaseCommand):
         parser.add_argument("--dry-run", action="store_true")
 
     def handle(self, *args, **options):
-        batch_size = options["batch_size"]
-        total = Article.objects.filter(slug="").count()
-        self.stdout.write(f"Found {total} articles without slugs")
-
-        processed = 0
-        while True:
-            batch = list(Article.objects.filter(slug="")[:batch_size])
-            if not batch:
-                break
-            for article in batch:
-                article.slug = slugify(article.title)
-            if not options["dry_run"]:
-                Article.objects.bulk_update(batch, ["slug"])
-            processed += len(batch)
-            self.stdout.write(f"Processed {processed}/{total}")
+        if options["dry_run"]:
+            self.stdout.write(f"{Article.objects.filter(slug='').count()} articles without slugs")
+            return
+        processed = Article.objects.backfill_slugs(batch_size=options["batch_size"])
+        self.stdout.write(f"Backfilled {processed} slugs")
 ```
 
 ### 16d.2 Rules

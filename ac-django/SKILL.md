@@ -59,7 +59,7 @@ you update it.
 - Haki Benita — Reliable Django Signals (django-tasks-db production pattern): <https://hakibenita.com/django-reliable-signals>
 - James Bennett — Fat Model / "no service layer" (default) + followup on breaking up god-methods: <https://www.b-list.org/weblog/2020/mar/16/no-service/> · <https://www.b-list.org/weblog/2020/mar/23/still-no-service/>
 - James Bennett — "Litestar is worth a look" (reaffirms no-service-layer specifically for Django, while allowing it for less-opinionated frameworks): <https://www.b-list.org/weblog/2025/aug/06/litestar/>
-- DabApps — model encapsulation (never write a field / `save()` from outside): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
+- DabApps — model encapsulation (rule-carrying state changes go through model or manager methods): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
 - HackSoft Django Styleguide — the service-layer / `selectors.py` camp (one option, not this skill's default): <https://github.com/HackSoftware/Django-Styleguide>
 - DRF docs: <https://www.django-rest-framework.org/>
 - Factory Boy best practices: <https://github.com/camilamaia/factory-boy-best-practices>
@@ -237,7 +237,7 @@ Some style choices are equally valid — the "right" answer depends on the team.
 
 Expose domain methods that: validate state → perform mutation → persist changes → schedule side effects safely (after commit).
 
-Encapsulation rule that keeps fat models honest (DabApps): **never write to a model field or call `save()`/`create()`/bulk ops directly from outside the model** — go through a model method or manager method. View/template code may _read_ any field, but state changes always go through one of those methods. This is what makes "fat model" mean "the model owns its invariants", not "the model has lots of code".
+Encapsulation rule that keeps fat models honest ([DabApps](https://www.dabapps.com/insights/django-models-and-encapsulation/)): **state changes that carry a rule** (a status transition, fields that must change together, related rows created together, side effects, bulk writes) **live in a model or manager/QuerySet method**; views, tasks and commands call that method and never set those fields or call `save()`, `create()`, `update()` or bulk operations themselves. A ModelForm or DRF serializer may save validated plain input, and the view may add request values through the documented hooks (`form.instance.x = ...` in `form_valid`, `serializer.save(x=...)` in `perform_create`). Once creating or updating carries a rule, the serializer's `create()`/`update()` or the form's `save()` calls the model or manager method. Tests may build instances directly. This is what makes "fat model" mean "the model owns its invariants", not "the model has lots of code".
 
 ### When a fat model becomes a god object
 
@@ -280,7 +280,7 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 - Django docs — Managers: row-level → Model methods, table-level → Manager/QuerySet methods: <https://docs.djangoproject.com/en/6.1/topics/db/managers/#adding-extra-manager-methods>
 - James Bennett — "Against service layers in Django" + followup ("More on service layers"): <https://www.b-list.org/weblog/2020/mar/16/no-service/> · <https://www.b-list.org/weblog/2020/mar/23/still-no-service/>
 - James Bennett — "Litestar is worth a look" (reaffirms the no-service-layer position specifically for Django): <https://www.b-list.org/weblog/2025/aug/06/litestar/>
-- DabApps — "Django models, encapsulation and data integrity" (never write a field / `save()` from outside): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
+- DabApps — "Django models, encapsulation and data integrity" (rule-carrying state changes go through model or manager methods): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
 - Luke Plant — "Django Views — The Right Way" (functions over classes, anti-over-abstraction): <https://spookylukey.github.io/django-views-the-right-way/>
 - HackSoft Django Styleguide — the service-layer / `selectors.py` camp (the rung-(e) style, presented as one option not the default): <https://github.com/HackSoftware/Django-Styleguide>
 - Simon Crowe — "Django Service Layers: Beyond Fat Models vs. Enterprise Patterns" (argues for a simple function-based service layer; only the plain-function shape is used here): <https://simoncrowe.hashnode.dev/django-service-layers-beyond-fat-models-vs-enterprise-patterns>
