@@ -278,7 +278,7 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 - DabApps — "Django models, encapsulation and data integrity" (never write a field / `save()` from outside): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
 - Luke Plant — "Django Views — The Right Way" (functions over classes, anti-over-abstraction): <https://spookylukey.github.io/django-views-the-right-way/>
 - HackSoft Django Styleguide — the service-layer / `selectors.py` camp (the rung-(d) style, presented as one option not the default): <https://github.com/HackSoftware/Django-Styleguide>
-- Carlton Gibson / Vinta — "beyond the Fat Models vs. service-layer binary" (module-level functions as the middle ground): <https://www.vintasoftware.com/lessons-learned/djangoservicelayersbeyondfatmodelsvsenterprisepatterns>
+- Simon Crowe — "Django Service Layers: Beyond Fat Models vs. Enterprise Patterns" (module-level functions as the middle ground): <https://simoncrowe.hashnode.dev/django-service-layers-beyond-fat-models-vs-enterprise-patterns>
 
 ## Review Checklists
 
