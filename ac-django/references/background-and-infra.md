@@ -80,7 +80,7 @@ def register_user(request):
     return redirect("dashboard")
 ```
 
-With a DB-backed queue specifically, `.enqueue()` is an ordinary ORM write — calling it directly inside `transaction.atomic()` already commits or rolls back with the rest of the transaction, and other connections (including a worker polling for `READY` rows) only see it after commit, by ordinary transaction isolation. The `transaction.on_commit()` wrap above is Django's generic, backend-agnostic pattern — needed because a broker-based backend (Celery/Redis/RQ) sits *outside* Django's transaction, so a task could otherwise fire before the triggering write is even committed. `django-tasks-db` doesn't have that problem, so plain `atomic()`-block placement is sufficient with it.
+Always enqueue through `transaction.on_commit()`, whatever the backend. With a DB-backed queue a plain `.enqueue()` inside `atomic()` happens to be safe, but a broker-based backend (Celery, Redis, RQ) sits outside Django's transaction and could run the task before the triggering write is committed; `on_commit` keeps the code correct if the backend changes.
 
 ### 10.3 Retry and idempotency patterns
 
@@ -338,6 +338,8 @@ class Product(models.Model):
         super().save(**kwargs)
         cache.delete(f"product_stats_{self.pk}")  # invalidate on write
 ```
+
+QuerySet `update()` and bulk operations do not call `save()`, so they skip this invalidation; clear the key in the queryset method that does the bulk write too.
 
 ---
 

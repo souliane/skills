@@ -49,16 +49,16 @@ def test_invoice_total() -> None:
 
 ### Mock scoping
 
-**Prefer `patch.object` over string-based `patch` (Non-Negotiable).** String-based `patch("dotted.path")` silently succeeds even when the target was renamed or removed — the mock just patches a new attribute that nothing reads. `patch.object` validates the attribute exists at patch time, so stale patches fail immediately.
+**Prefer `patch.object` over string-based `patch` (Non-Negotiable).** `patch.object(module, "attr")` names the module as a real import, so a rename or move shows up in the type checker, in the editor's rename and in grep; a dotted string is only checked when the test runs, and goes stale silently in docs and helpers.
 
 ```python
 import mypackage.cli as cli_mod
 
-# WRONG — string path; silently succeeds even if shutil was removed from cli.py
+# WRONG — a string path that the type checker and renames do not see
 with patch("mypackage.cli.shutil.which", return_value=None):
     ...
 
-# RIGHT — fails immediately if cli_mod.shutil doesn't exist
+# RIGHT — a checked reference to the module
 with patch.object(cli_mod.shutil, "which", return_value=None):
     ...
 ```
@@ -140,6 +140,7 @@ lint.per-file-ignores."tests/**/*.py" = [
 lint.flake8-implicit-str-concat.allow-multiline = false
 lint.flake8-tidy-imports.banned-api."__future__.annotations" = { msg = "Use X | Y syntax" }
 lint.fixable = ["ALL"]
+lint.unfixable = ["F401", "RUF100"]  # removals: review them, never auto-apply
 lint.pylint.max-args = 5
 lint.pylint.max-bool-expr = 5
 lint.pylint.max-branches = 12
@@ -152,7 +153,7 @@ lint.preview = true
 
 ### Linter/type-checker suppression discipline (Non-Negotiable)
 
-**Fix the issue, don't suppress it.** `# noqa`, `# ty: ignore`, and per-file ignores exist for *legitimate* cases, not convenience. Suppressing a warning because you're too lazy to fix it creates technical debt that compounds silently.
+**Fix the issue, don't suppress it.** `# noqa`, `# ty: ignore`, and per-file ignores exist for *legitimate* cases, not convenience. A suppression added to save time creates technical debt that compounds silently.
 
 **Legitimate suppressions:**
 
@@ -202,6 +203,7 @@ uv tool install prek
 Standard `.pre-commit-config.yaml` hook set (organized by phase):
 
 ```yaml
+# Hook order only: pin every repo with a `rev:` (`prek autoupdate --freeze`).
 repos:
   # Phase 1 - Init
   - repo: https://github.com/astral-sh/uv-pre-commit
@@ -234,9 +236,9 @@ repos:
   # Phase 6 - Security & custom
   - repo: https://github.com/gitleaks/gitleaks
     hooks: [{ id: gitleaks }]
-  # Phase 8 - Slow (safety, pytest)
+  # Phase 7 - Slow (safety, pytest)
   # (local hooks: safety, pytest)
-  # Phase 10 - Commit-msg
+  # Phase 8 - Commit-msg
   - repo: https://github.com/compilerla/conventional-pre-commit
     hooks: [{ id: conventional-pre-commit, stages: [commit-msg], args: [--verbose] }]
 ```
@@ -294,12 +296,11 @@ Key conventions:
 
 ### Import linting: `import-linter`
 
-For larger projects, use `import-linter` to enforce layer boundaries:
+For larger projects, use `import-linter` to keep independent features from importing each other:
 
 ```toml
 [[tool.importlinter.contracts]]
-name = "Layered architecture"
-type = "layers"
-layers = ["api", "domain", "infra"]
-containers = "src"
+name = "Features stay independent"
+type = "independence"
+modules = ["myproject.billing", "myproject.shipping", "myproject.reporting"]
 ```

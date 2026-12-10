@@ -43,23 +43,27 @@ When writes trigger tasks/emails/webhooks:
 
 ```py
 from django.db import models, transaction
+from django.utils import timezone
 
 
 class Order(models.Model):
-    status = models.CharField(max_length=20, default="pending")
+    class Status(models.TextChoices):
+        PENDING = "pending"
+        PAID = "paid"
+
+    status = models.CharField(max_length=20, choices=Status, default=Status.PENDING)
     paid_at = models.DateTimeField(null=True, blank=True)
 
-    def mark_paid(self):
-        """Idempotent: no-op if already paid."""
+    def mark_paid(self) -> None:
         with transaction.atomic():
             order = Order.objects.select_for_update(of=("self",)).get(pk=self.pk)
-            if order.status == "paid":
-                return  # idempotent
-            order.status = "paid"
+            if order.status == self.Status.PAID:
+                return  # idempotent: already paid
+            order.status = self.Status.PAID
             order.paid_at = timezone.now()
             order.save(update_fields=["status", "paid_at"])
-
             transaction.on_commit(lambda: send_receipt.enqueue(order.pk))
+        self.refresh_from_db(fields=["status", "paid_at"])
 ```
 
 ### 6.6 The DB is the arbiter for shared state (Non-Negotiable)
@@ -100,24 +104,24 @@ class PendingMigrationsTests(TestCase):
 
 ### 7.2 Migration merge conflicts (Non-Negotiable)
 
-When CI fails with "Conflicting migrations detected; multiple leaf nodes in the migration graph", the fix (`makemigrations --merge`) must go through its **own dedicated MR/ticket** — never piggybacked onto an unrelated feature or fix branch. Merge migrations affect the entire migration graph and must be reviewed independently.
+When CI fails with "Conflicting migrations detected; multiple leaf nodes in the migration graph", renumber your branch's migration (7.3) so the graph stays linear. If a merge migration (`makemigrations --merge`) is truly unavoidable, it goes in its **own pull request** — never piggybacked onto an unrelated feature or fix branch, because it changes the whole migration graph and needs its own review.
 
-### 7.3 Rebasing a migration (renumbering after master moves ahead)
+### 7.3 Rebasing a migration (renumbering after the main branch moves ahead)
 
-When master gains a new migration with the **same number** as one on your branch (e.g., both have `0297_…`), the fix is to **renumber your migration** — not `git rebase` the branch. "Rebase the migration" is Django terminology, not git terminology.
+When the main branch gains a new migration with the **same number** as one on your branch (e.g., both have `0297_…`), the fix is to **renumber your migration** — not `git rebase` the branch. "Rebase the migration" is Django terminology, not git terminology.
 
 If the project uses [`django-linear-migrations`](https://adamj.eu/tech/2020/12/10/introducing-django-linear-migrations/), run `python manage.py rebase_migration <app_label> <migration_name>` — it handles renumbering and dependency updates automatically.
 
 Manual steps (when `django-linear-migrations` is not installed):
 
-1. `git fetch origin master` (get the latest migration list).
+1. `git fetch origin main` (get the latest migration list).
 2. Identify the conflict: `ls <app>/migrations/<number>*` shows two files with the same prefix.
 3. Rename your file to the next available number (e.g., `0297_…` → `0298_…`).
-4. Update the `dependencies` list inside the renamed migration to point to master's new migration (the one that now precedes yours).
+4. Update the `dependencies` list inside the renamed migration to point to the main branch's new migration (the one that now precedes yours).
 5. Check if any **other** migration on the branch depends on the old name (`grep -r "old_name"`) and update those too.
 6. Commit the rename + dependency update as a standalone commit.
 
-**Do NOT `git rebase origin/master`** unless the user explicitly asks for a branch rebase. Rebasing rewrites all commit SHAs and is a much heavier operation.
+**Do NOT `git rebase origin/main`** unless the user explicitly asks for a branch rebase. Rebasing rewrites all commit SHAs and is a much heavier operation.
 
 ### 7.4 Migration hygiene
 

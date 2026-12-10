@@ -111,7 +111,7 @@ class Invoice:
 
     @property
     def total(self) -> Decimal:
-        return sum(line.total for line in self.lines)
+        return sum((line.total for line in self.lines), Decimal(0))
 ```
 
 Use `@cached_property` when the computation is deterministic and expensive, and the object is not mutated after construction:

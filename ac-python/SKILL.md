@@ -1,6 +1,6 @@
 ---
 name: ac-python
-description: Generic Python coding guidelines covering style, typing, OOP design, testing, and tooling. Use when writing Python code outside of a Django context — scripts, CLIs, microservices, data pipelines, tooling. Do NOT use for Django-specific patterns (use ac-django instead).
+description: Generic Python coding guidelines covering style, typing, OOP design, testing, and tooling. Use when writing any Python code — scripts, CLIs, microservices, data pipelines, tooling. With Django, load ac-django too: it builds on this skill and lists where it differs.
 compatibility: python3. Knowledge-only skill with no external tool requirements beyond a Python codebase.
 metadata:
   version: 0.3.0
@@ -56,9 +56,7 @@ you update it.
 
 ## Dependencies
 
-Standalone. No dependencies on other skills.
-
-When used alongside ac-django, provides generic Python guidelines that complement Django-specific patterns.
+Standalone. `ac-django` builds on this skill: for Django code load both, and its Overrides table says where Django differs.
 
 ## Trigger QA (Release Gate)
 
@@ -93,7 +91,7 @@ User says: "Add a `LoanApplication` data model with validation"
 - Prefer the idiomatic Python solution over a generic one.
 - Use list comprehensions, walrus operator (`:=`), `itertools`, `operator` where they clarify intent.
 - Avoid intermediate variables that are only used once.
-- Prefer t-strings (`t"..."`, PEP 750) over f-strings when building SQL, HTML, shell commands, or templates from interpolated values. A t-string evaluates to a `string.templatelib.Template`, not a `str`: the static text and each `Interpolation` stay separable, so a processing function can escape every interpolated value for its target grammar. The safety is in that function — the stdlib ships none, so use a library's or write one. A `Template` passed where a `str` is expected is an error, not an escape.
+- Prefer t-strings (`t"..."`, PEP 750) over f-strings when building SQL, HTML, shell commands, or templates from interpolated values. A t-string evaluates to a `string.templatelib.Template`, not a `str`: the static text and each `Interpolation` stay separable, so a processing function can escape every interpolated value for its target grammar. The safety is in that function and the stdlib ships none: for SQL use the driver's parameters or its own template support, for HTML a maintained library; never write your own escaper. A `Template` passed where a `str` is expected is an error, not an escape.
 - Use the stdlib `compression.zstd` for zstd rather than the third-party `zstandard` package. `compression.lzma`, `compression.bz2`, `compression.gzip` and `compression.zlib` are the preferred import names for those modules too; the originals still work and are not deprecated. `tarfile`, `zipfile` and `shutil` read and write zstd archives.
 - Omit the brackets in a multi-type `except` when there is no `as` clause (PEP 758): `except TimeoutError, ConnectionRefusedError:`. With `as`, the brackets are still required.
 - Flatten with unpacking in a comprehension (PEP 798): `[*row for row in rows]`, `{**layer for layer in layers}`, rather than `itertools.chain.from_iterable` or a nested `for` clause.

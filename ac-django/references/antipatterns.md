@@ -86,10 +86,11 @@
 
   # GOOD: explicit call in domain method
   class Order(models.Model):
-      def place(self):
-          self.status = "placed"
-          self.save(update_fields=["status"])
-          Invoice.objects.create(order=self, amount=self.total)
+      def place(self) -> None:
+          with transaction.atomic():
+              self.status = "placed"
+              self.save(update_fields=["status"])
+              Invoice.objects.create(order=self, amount=self.total)
   ```
 
 - **Use `datetime.now` as `default=...` for a `created_on` field**: Use `auto_now_add=True` (and `auto_now=True` for updates) or a callable like `timezone.now`.

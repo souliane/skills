@@ -275,15 +275,8 @@ def render(obj: Any) -> str:
     return str(obj)
 
 
-# good — use a Protocol or Union
-from typing import Protocol
-
-
-class Labeled(Protocol):
-    label: str
-
-
-def render(obj: Labeled | str) -> str:
+# good — name the types the function accepts
+def render(obj: Tag | str) -> str:
     if isinstance(obj, str):
         return obj
     return obj.label

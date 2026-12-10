@@ -215,8 +215,8 @@ In templates:
 
 ```html
 {% load i18n %}
-<h1>{% trans "Welcome" %}</h1>
-<p>{% blocktrans with name=user.first_name %}Hello, {{ name }}!{% endblocktrans %}</p>
+<h1>{% translate "Welcome" %}</h1>
+<p>{% blocktranslate with name=user.first_name %}Hello, {{ name }}!{% endblocktranslate %}</p>
 ```
 
 ### 16b.3 Rules
@@ -232,13 +232,14 @@ In templates:
 ### 16c.1 Middleware structure
 
 ```py
+import time
+
+
 class TimingMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        import time
-
         start = time.monotonic()
         response = self.get_response(request)
         duration = time.monotonic() - start
