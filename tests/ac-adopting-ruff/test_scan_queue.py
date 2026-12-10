@@ -61,18 +61,19 @@ class TestQueueExtraction:
 
 class TestScanLeavesPyprojectAlone:
     def test_pyproject_is_untouched_and_ruff_selects_the_queue(self, project: Path, monkeypatch) -> None:
-        seen: dict[str, object] = {}
+        seen_cmd: list[str] = []
+        seen_pyproject: list[str] = []
 
-        def _run(cmd, **_kwargs):
-            seen["cmd"] = cmd
-            seen["pyproject"] = project.read_text(encoding="utf-8")
+        def _run(cmd: list[str], **_kwargs):
+            seen_cmd.extend(cmd)
+            seen_pyproject.append(project.read_text(encoding="utf-8"))
             return subprocess.CompletedProcess(args=[], returncode=0, stdout="[]", stderr="")
 
         monkeypatch.setattr(scan_queue.subprocess, "run", _run)
         scan_queue.main(Path(), as_json=True)
-        assert seen["pyproject"] == PYPROJECT
+        assert seen_pyproject == [PYPROJECT]
         assert project.read_text(encoding="utf-8") == PYPROJECT
-        assert seen["cmd"][2:4] == ["--select", "ANN001,D401,PLR2004"]
+        assert seen_cmd[2:4] == ["--select", "ANN001,D401,PLR2004"]
 
     def test_select_reports_rules_listed_in_lint_ignore(self, project: Path) -> None:
         ruff = shutil.which("ruff")
