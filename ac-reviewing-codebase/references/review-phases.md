@@ -124,14 +124,14 @@ Verify agent platform hook scripts are correct and functional. Check event types
 
 ### 3.5 Code Quality & Simplification
 
-- **Dead code.** Grep for unused functions, unreachable branches, commented-out blocks.
+- **Dead code.** Grep for unused functions, unreachable branches, commented-out blocks. Code that exists but is not in force is dormant: SKILL.md Rule 17 decides what happens to it.
 - **Complexity.** Flag functions >50 lines or with 3+ nesting levels.
 - **Test quality.** Verify tests cover important paths, not just happy path.
 - **Readability.** Meaningful names, consistent conventions, self-explanatory code.
 - **Comments as code — one line, or none (report, never gate).** Every comment the change ADDS is one line carrying a non-obvious *why*. A multi-line block narrating what the code below already says is a finding; the fix is a rename or a split, not shorter prose. Legitimate exceptions (threat model, protocol quirk, measured constant) are judged, not banned. Grep the diff for runs of 3+ consecutive comment lines and for docstrings that merely echo the signature. Judge only what the change adds — rewriting pre-existing comments is unrelated churn. Never propose a lint rule or CI gate on comment length; advisory warnings are the ceiling (see SKILL.md Rule 16).
 - **Factorization (Non-Negotiable).** One home and one entry point per concept, judged by [`codebase-assessment.md`](codebase-assessment.md) § 2j. A copy, a hand-copied constant or list, or a second entry point the change adds is a finding.
 - **Fallbacks are code smells (Non-Negotiable).** Code that tries multiple approaches ("if this fails, try that") hides real issues. Stick to one way of doing things. Fallbacks are especially common in agent-generated code — agents workaround for hours with dirty hacks instead of fixing the root cause. Flag every fallback and ask: "Why does the primary path fail? Fix that instead."
-- **Legacy compatibility shims are code smells.** Code that preserves old behavior (deprecated aliases, backward-compat wrappers, unused re-exports) accumulates silently. When found, ask the user: "Is this still needed, or can we remove it?" If removal requires deprecation, propose a timeline. Default stance: remove unless the user explicitly says to keep.
+- **Legacy compatibility shims are code smells.** Code that preserves old behavior (deprecated aliases, backward-compat wrappers, unused re-exports) accumulates silently. When found, ask the user as SKILL.md Rule 17 says, recommending removal unless something still needs it. If removal requires deprecation, propose a timeline.
 
 ### 3.5b Promote Plugin/Overlay Wrappers to Core Backends (Non-Negotiable)
 

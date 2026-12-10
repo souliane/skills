@@ -128,6 +128,8 @@ skipping it is what this file prevents.
       evidence:
 - [ ] `3.5c` Comment proportionality: added comments are one line each; multi-line narration flagged as a finding, never gated (Rule 16)
       evidence:
+- [ ] `3.5d` Dormant code listed and routed per Rule 17: the repo's own record where one exists, else one question to the user (non-negotiable)
+      evidence:
 - [ ] `3.6` Security review: secrets, unsafe shell, destructive ops, safety bypasses, licences (non-negotiable)
       evidence:
 - [ ] `3.7` CLI-over-MCP preference checked
