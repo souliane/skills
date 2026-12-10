@@ -141,8 +141,8 @@ lint.pylint.max-nested-blocks = 5
 lint.pylint.max-returns = 6
 lint.pylint.max-statements = 50
 lint.preview = true
-# The press-review scripts run under the VPS system python3, not uv.
-per-file-target-version = { "ac-openclaw/references/scripts/*.py" = "py313" }
+# Scripts with a python3 shebang run under the consumer's own Python, not uv (tests/test_system_python_scripts.py).
+per-file-target-version = { "ac-django/rules/*.py" = "py313", "ac-openclaw/references/scripts/*.py" = "py313" }
 
 [tool.codespell]
 
