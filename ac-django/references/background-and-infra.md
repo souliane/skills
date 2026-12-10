@@ -61,6 +61,7 @@ python manage.py db_worker --queue-name default
 from django.tasks import task
 from django.db import transaction
 
+
 @task
 def send_welcome_email(user_id: int) -> None:
     user = User.objects.get(pk=user_id)
@@ -70,6 +71,7 @@ def send_welcome_email(user_id: int) -> None:
         from_email=None,
         recipient_list=[user.email],
     )
+
 
 # Enqueue after commit (safe pattern)
 def register_user(request):
@@ -241,6 +243,7 @@ structlog.configure(
 import uuid
 import structlog
 
+
 class RequestIDMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -300,6 +303,7 @@ Before caching:
 ```py
 from django.views.decorators.cache import cache_page
 
+
 @cache_page(60 * 15)  # 15 minutes
 def product_list(request):
     products = Product.objects.for_list()
@@ -310,6 +314,7 @@ def product_list(request):
 
 ```py
 from django.core.cache import cache
+
 
 class Product(models.Model):
     def get_stats(self):
@@ -352,16 +357,19 @@ import asyncio
 import httpx
 from django.http import JsonResponse
 
+
 async def dashboard_data(request):
     async with httpx.AsyncClient() as client:
         weather, news = await asyncio.gather(
             client.get("https://api.weather.example.com/current"),
             client.get("https://api.news.example.com/headlines"),
         )
-    return JsonResponse({
-        "weather": weather.json(),
-        "news": news.json(),
-    })
+    return JsonResponse(
+        {
+            "weather": weather.json(),
+            "news": news.json(),
+        }
+    )
 ```
 
 ### 16.5 Example: sync_to_async bridge for ORM access in async views
@@ -369,6 +377,7 @@ async def dashboard_data(request):
 ```py
 from asgiref.sync import sync_to_async
 from django.http import JsonResponse
+
 
 async def user_detail(request, pk):
     user = await sync_to_async(User.objects.get)(pk=pk)

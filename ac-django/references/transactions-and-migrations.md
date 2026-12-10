@@ -44,6 +44,7 @@ When writes trigger tasks/emails/webhooks:
 ```py
 from django.db import models, transaction
 
+
 class Order(models.Model):
     status = models.CharField(max_length=20, default="pending")
     paid_at = models.DateTimeField(null=True, blank=True)
@@ -51,11 +52,7 @@ class Order(models.Model):
     def mark_paid(self):
         """Idempotent: no-op if already paid."""
         with transaction.atomic():
-            order = (
-                Order.objects
-                .select_for_update(of=("self",))
-                .get(pk=self.pk)
-            )
+            order = Order.objects.select_for_update(of=("self",)).get(pk=self.pk)
             if order.status == "paid":
                 return  # idempotent
             order.status = "paid"
@@ -92,6 +89,7 @@ python manage.py makemigrations --check
 ```py
 from django.core.management import call_command
 from django.test import TestCase
+
 
 class PendingMigrationsTests(TestCase):
     def test_no_pending_migrations(self):
@@ -181,7 +179,8 @@ def assign_permissions(apps, schema_editor):
 
     for model_name in ["mymodel"]:
         ct, _ = ContentType.objects.using(db_alias).get_or_create(
-            app_label="myapp", model=model_name,
+            app_label="myapp",
+            model=model_name,
         )
         perms = {}
         for action in ("add", "change", "delete", "view"):

@@ -64,6 +64,7 @@ Example (Postgres partial index for a sparse nullable FK):
 from django.db import models
 from django.db.models import Q
 
+
 class Event(models.Model):
     customer = models.ForeignKey(
         "Customer",
@@ -170,6 +171,7 @@ class BookManager(models.Manager):
 from django.db import models
 from django.db.models import QuerySet, Prefetch
 
+
 class InvoiceQuerySet(QuerySet):
     def overdue(self):
         return self.filter(due_date__lt=timezone.now(), paid_at__isnull=True)
@@ -183,6 +185,7 @@ class InvoiceQuerySet(QuerySet):
         if user.is_staff:
             return self
         return self.filter(customer__user=user)
+
 
 class Invoice(models.Model):
     objects = InvoiceQuerySet.as_manager()

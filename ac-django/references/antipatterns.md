@@ -15,6 +15,7 @@
       Item.objects.filter(pk=pk).delete()
       return redirect("item-list")
 
+
   # GOOD: require POST
   @require_POST
   def delete_item(request, pk):
@@ -51,6 +52,7 @@
       author_id = models.ForeignKey(User, on_delete=models.CASCADE)
       # creates DB column author_id_id
 
+
   # GOOD: semantic name
   class Article(models.Model):
       author = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -81,6 +83,7 @@
       if created:
           Invoice.objects.create(order=instance, amount=instance.total)
 
+
   # GOOD: explicit call in domain method
   class Order(models.Model):
       def place(self):
@@ -98,6 +101,7 @@
   # BAD: floating point rounding errors
   class Product(models.Model):
       price = models.FloatField()  # 0.1 + 0.2 != 0.3
+
 
   # GOOD: exact decimal arithmetic
   class Product(models.Model):

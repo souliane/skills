@@ -17,6 +17,7 @@ src/mypackage/utils/parser.py  → tests/utils/test_parser.py
 class AssetService:
     def average_percent(self) -> Decimal: ...
 
+
 # tests/test_api.py
 class TestAssetService:
     def test_average_percent(self) -> None: ...
@@ -27,10 +28,12 @@ class TestAssetService:
 
 ```python
 def test_invoice_total() -> None:
-    invoice = Invoice(lines=[
-        build_line_item(price=Decimal("10.00"), qty=2),
-        build_line_item(price=Decimal("5.00"), qty=1),
-    ])
+    invoice = Invoice(
+        lines=[
+            build_line_item(price=Decimal("10.00"), qty=2),
+            build_line_item(price=Decimal("5.00"), qty=1),
+        ]
+    )
     assert invoice.total == Decimal("25.00")
 ```
 
@@ -273,12 +276,13 @@ import typer
 
 app = typer.Typer(add_completion=False)
 
+
 @app.command()
 def main(
     name: str = typer.Argument(..., help="Required positional arg"),
     verbose: bool = typer.Option(False, "--verbose", help="Enable verbose output"),
-) -> None:
-    ...
+) -> None: ...
+
 
 if __name__ == "__main__":
     app()

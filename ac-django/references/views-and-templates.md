@@ -42,6 +42,7 @@ from django.views.generic import CreateView
 from .models import Article
 from .forms import ArticleForm
 
+
 class ArticleCreateView(CreateView):
     model = Article
     form_class = ArticleForm
@@ -58,14 +59,14 @@ from rest_framework import viewsets, permissions
 from .models import Article
 from .serializers import ArticleSerializer
 
+
 class ArticleViewSet(viewsets.ModelViewSet):
     serializer_class = ArticleSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         return (
-            Article.objects
-            .filter(author=self.request.user)
+            Article.objects.filter(author=self.request.user)
             .select_related("author", "category")
             .prefetch_related("tags")
         )
@@ -161,6 +162,7 @@ class Document(models.Model):
 ```py
 from django.core.validators import FileExtensionValidator
 
+
 class Document(models.Model):
     file = models.FileField(
         upload_to="documents/%Y/%m/",
@@ -197,6 +199,7 @@ LOCALE_PATHS = [BASE_DIR / "locale"]
 
 ```py
 from django.utils.translation import gettext_lazy as _
+
 
 class Order(models.Model):
     status = models.CharField(
@@ -236,6 +239,7 @@ class TimingMiddleware:
 
     def __call__(self, request):
         import time
+
         start = time.monotonic()
         response = self.get_response(request)
         duration = time.monotonic() - start
@@ -259,6 +263,7 @@ class TimingMiddleware:
 ```py
 # myapp/management/commands/backfill_slugs.py
 from django.core.management.base import BaseCommand
+
 
 class Command(BaseCommand):
     help = "Backfill slugs for articles missing them"
@@ -325,9 +330,11 @@ DATABASES = {
 ```py
 from django.shortcuts import render
 
+
 def page(request):
     ...
     return render(request, "video.html", {...})
+
 
 def fragment(request):
     ...

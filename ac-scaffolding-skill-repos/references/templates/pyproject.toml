@@ -85,7 +85,7 @@ lint.extend-ignore = [
 ]
 lint.preview = true
 lint.flake8-implicit-str-concat.allow-multiline = false
-lint.flake8-tidy-imports.banned-api."__future__.annotations" = {msg = "Use native 3.10+ syntax (X | Y)"}
+lint.flake8-tidy-imports.banned-api."__future__.annotations" = { msg = "Use native 3.10+ syntax (X | Y)" }
 # Scripts: CLI tools use print, subprocess, deferred imports, typer patterns.
 lint.per-file-ignores."*/scripts/**/*.py" = [
   "B008", # function-call-in-default-argument (typer patterns)
@@ -121,7 +121,7 @@ lint.pylint.max-returns = 6
 lint.pylint.max-statements = 50
 
 [tool.ty]
-terminal = {error-on-warning = true}
+terminal = { error-on-warning = true }
 
 [tool.ty.analysis]
 allowed-unresolved-imports = ["requests", "typer", "pytest", "tomlkit"]

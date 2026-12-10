@@ -158,6 +158,7 @@ def validate(items: list[Item]) -> None:
     for item in items:
         item.validate()  # raises on the first bad item; later items never checked
 
+
 # good — collect every failure, report them all
 def validate(items: list[Item]) -> None:
     errors = [e for item in items if (e := _validate_one(item)) is not None]
@@ -219,12 +220,12 @@ Any time a value may legitimately be `null` from an external source (API payload
 # bad (old style)
 from typing import Dict, List, Optional, Tuple
 
-def process(items: List[str]) -> Optional[Dict[str, int]]:
-    ...
+
+def process(items: List[str]) -> Optional[Dict[str, int]]: ...
+
 
 # good
-def process(items: list[str]) -> dict[str, int] | None:
-    ...
+def process(items: list[str]) -> dict[str, int] | None: ...
 ```
 
 ### Union syntax with `|`
@@ -240,6 +241,7 @@ def merge(a: str | bytes) -> str: ...
 type Matrix = list[list[float]]
 type Headers = dict[str, str]
 
+
 def apply(m: Matrix, headers: Headers) -> Matrix: ...
 ```
 
@@ -253,7 +255,9 @@ from typing import NewType
 UserId = NewType("UserId", int)
 OrderId = NewType("OrderId", int)
 
+
 def cancel_order(order: OrderId) -> None: ...
+
 
 uid = UserId(42)
 cancel_order(uid)  # type error — UserId is not OrderId
@@ -270,11 +274,14 @@ def render(obj: Any) -> str:
         return obj.label
     return str(obj)
 
+
 # good — use a Protocol or Union
 from typing import Protocol
 
+
 class Labeled(Protocol):
     label: str
+
 
 def render(obj: Labeled | str) -> str:
     if isinstance(obj, str):
@@ -348,7 +355,10 @@ Exception: public library APIs exposed to external consumers may include docstri
 # bad — caller has no idea what True means
 send_email(user, True, False)
 
+
 # good
 def send_email(user: User, *, notify: bool, archive: bool) -> None: ...
+
+
 send_email(user, notify=True, archive=False)
 ```

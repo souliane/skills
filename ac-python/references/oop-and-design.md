@@ -9,6 +9,7 @@ Avoid passing raw dicts or tuples across module boundaries. Model your domain wi
 def process(data: dict) -> dict:
     return {"total": data["price"] * data["qty"], "sku": data["sku"]}
 
+
 # good
 @dataclass(frozen=True)
 class LineItem:
@@ -55,13 +56,12 @@ Application logic belongs on a class, not floating at module scope.
 
 ```python
 # bad — module-scope function taking a dict
-def calculate_discount(order: dict) -> Decimal:
-    ...
+def calculate_discount(order: dict) -> Decimal: ...
+
 
 # good — method on the domain object
 class Order:
-    def calculate_discount(self) -> Decimal:
-        ...
+    def calculate_discount(self) -> Decimal: ...
 ```
 
 Module-scope functions are appropriate for:
@@ -82,6 +82,7 @@ class Invoice:
         self.lines = lines
         self.total = sum(l.total for l in lines)  # stale if lines mutates
 
+
 # good
 class Invoice:
     def __init__(self, lines: list[LineItem]) -> None:
@@ -96,6 +97,7 @@ Use `@cached_property` when the computation is deterministic and expensive, and 
 
 ```python
 from functools import cached_property
+
 
 class ReportData:
     def __init__(self, rows: list[Row]) -> None:
@@ -134,13 +136,15 @@ All `import` statements must be at the top of the file. No function-level import
 # bad
 def process() -> None:
     import json  # forbidden
+
     ...
+
 
 # good (always at top)
 import json
 
-def process() -> None:
-    ...
+
+def process() -> None: ...
 ```
 
 No `try...except ImportError` compatibility guards:

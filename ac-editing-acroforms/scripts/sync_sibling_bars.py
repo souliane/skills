@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-import pikepdf  # ty: ignore[unresolved-import]
+import pikepdf  # ty: ignore[import-not-found]
 import typer
 
 BAR_PATTERN = re.compile(

@@ -19,7 +19,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import pikepdf  # ty: ignore[unresolved-import]
+import pikepdf  # ty: ignore[import-not-found]
 import typer
 
 # ---------------------------------------------------------------------------

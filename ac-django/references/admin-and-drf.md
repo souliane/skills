@@ -29,6 +29,7 @@ Admin docs: <https://docs.djangoproject.com/en/6.1/ref/contrib/admin/>
 ```py
 from django.contrib import admin
 
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     list_display = ["id", "customer", "status", "created_at", "total"]
@@ -52,6 +53,7 @@ When it is on both surfaces, `description` labels it on the change form and
 
 ```py
 from django.contrib.admin import ActionLocation
+
 
 @admin.action(
     location=[ActionLocation.CHANGE_FORM, ActionLocation.CHANGE_LIST],
