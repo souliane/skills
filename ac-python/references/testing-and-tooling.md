@@ -263,10 +263,13 @@ Every script must start with the uv shebang and inline metadata block:
 ```python
 #!/usr/bin/env -S uv run --script
 # /// script
+# requires-python = ">=3.15"
 # dependencies = [
-#   "typer>=0.12",
+#   "typer>=0.29",
 # ]
 # ///
+
+from typing import Annotated
 
 import typer
 
@@ -275,8 +278,9 @@ app = typer.Typer(add_completion=False)
 
 @app.command()
 def main(
-    name: str = typer.Argument(..., help="Required positional arg"),
-    verbose: bool = typer.Option(False, "--verbose", help="Enable verbose output"),
+    name: Annotated[str, typer.Argument(help="Required positional arg")],
+    *,
+    verbose: Annotated[bool, typer.Option("--verbose", help="Enable verbose output")] = False,
 ) -> None: ...
 
 
@@ -287,7 +291,7 @@ if __name__ == "__main__":
 Key conventions:
 
 - Always use `add_completion=False` (our scripts don't need shell completion).
-- Use `typer.Argument()` for positional args, `typer.Option()` for flags.
+- Declare parameters with `Annotated[..., typer.Argument()]` for positional args and `Annotated[..., typer.Option()]` for flags; booleans are keyword-only (ruff B008, FBT).
 - Keep the core logic in a separate function; the `@app.command()` function just parses args and calls it.
 - Use `sys.exit(return_code)` for exit codes — cleaner than `raise typer.Exit()` when the core function returns an int.
 - For passthrough args (e.g. pytest flags), use `context_settings={"allow_extra_args": True, "ignore_unknown_options": True}` and read `ctx.args`.

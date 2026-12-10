@@ -283,21 +283,25 @@ class Article(models.Model):
 
 
 # myapp/management/commands/backfill_slugs.py
-from django.core.management.base import BaseCommand
+from typing import Annotated
+
+import typer
+from django_typer.management import TyperCommand
 
 
-class Command(BaseCommand):
+class Command(TyperCommand):
     help = "Backfill slugs for articles missing them"
 
-    def add_arguments(self, parser):
-        parser.add_argument("--batch-size", type=int, default=500)
-        parser.add_argument("--dry-run", action="store_true")
-
-    def handle(self, *args, **options):
-        if options["dry_run"]:
+    def handle(
+        self,
+        *,
+        batch_size: Annotated[int, typer.Option(help="Rows per bulk update")] = 500,
+        dry_run: Annotated[bool, typer.Option("--dry-run", help="Only count")] = False,
+    ) -> None:
+        if dry_run:
             self.stdout.write(f"{Article.objects.filter(slug='').count()} articles without slugs")
             return
-        processed = Article.objects.backfill_slugs(batch_size=options["batch_size"])
+        processed = Article.objects.backfill_slugs(batch_size=batch_size)
         self.stdout.write(f"Backfilled {processed} slugs")
 ```
 
