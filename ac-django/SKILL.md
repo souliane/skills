@@ -222,6 +222,8 @@ Do not ask the user about these. If existing code consistently does otherwise, m
 | --- | --- | --- |
 | invariants, transitions, domain calculations | model methods | "tell, don't ask" |
 | collection logic | QuerySet methods | chainable |
+| workflow across models, one model owns the others | method on that root model | ladder rung (c) |
+| workflow across models, no owner | plain function named after it, `app/operations.py` | ladder rung (d); a class only when steps share state |
 | graph loading | QuerySet methods | `for_api()`, `for_list()`, `with_*()` |
 | request validation | forms / DRF serializers | boundary validation |
 | authorization | views / DRF permissions | check early |
@@ -260,7 +262,7 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 - **(d) Plain functions named after the workflow, or a processor class when steps share state.** _WHEN:_ the work **orchestrates several models** and no model owns it — the cross-aggregate / `save()`-doing-orchestration signals. Breaking the over-complex method up, not relocating the mess (see also Bennett's follow-up).
   - Default form: **plain module-level functions** in the app (e.g. `app/operations.py`) named after the workflow, that take the participating objects as arguments, do the sequencing inside one `transaction.atomic()`, and schedule side effects via `on_commit`. This is the general rule from `ac-python` ("Behaviour Lives With the Data It Owns"): functions over classes when there is no state to hold (Luke Plant).
   - `operations.py` only sequences model and manager calls: no invariants, no direct field writes. A function there that touches a single model is a review finding — it moves onto that model (rung c or the model's own methods).
-  - Reach for a **dedicated processor/handler class** only when there genuinely is multi-step state to carry across the orchestration (a builder, a multi-phase import). Name it for the operation (`OrderCheckoutProcessor`), keep it stateless-by-default, and keep the invariants on the models it drives — the processor sequences, the models still own correctness.
+  - Reach for a **dedicated processor/handler class** only when there genuinely is multi-step state to carry across the orchestration (a builder, a multi-phase import). Name it for the operation (`OrderCheckoutProcessor`) and keep the invariants on the models it drives — the processor sequences, the models still own correctness.
   - This rung is _coordination_, not a domain service layer: it calls model/manager methods, it does not re-implement the business rules that live on them.
 
 - **(e) Service layer — last resort, external-API orchestration only.** _WHEN:_ the orchestration is dominated by **talking to the outside world** (Stripe, AWS, a third-party API) and the sequencing/error-handling/retry of those calls is the actual complexity. Then a `services.py` _scoped to that external integration_ is fine.
@@ -286,7 +288,7 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 - [ ] business rules live on models/querysets (the default home)
 - [ ] boundaries only orchestrate
 - [ ] no field writes / `save()` / bulk ops from outside model + manager methods
-- [ ] no god-object: a fat model touching mixed domains, or a `save()`/method driving multi-model orchestration, has climbed the escalation ladder (queryset → mixin/split → aggregate-root method → workflow function, or a class when steps share state → service for external APIs only) rather than just growing
+- [ ] no god-object: a model showing the god-object signals has climbed the escalation ladder rather than just growing
 
 ### ORM performance
 
@@ -325,7 +327,7 @@ Apply to **full files** touched by the diff, not just changed lines:
 - [ ] Fat Model is the default: business logic on models/querysets, not in views/commands/CLI
 - [ ] views and management commands only orchestrate — no invariants, no workflow rules
 - [ ] no god-module (single file mixing unrelated concerns) and no god-object (single model that has accreted unrelated concerns / multi-model orchestration)
-- [ ] multi-model orchestration sits on the aggregate-root model's method, or in a plain workflow function when no model owns it, not crammed into one model's `save()`; `operations.py` holds no rules of its own
+- [ ] multi-model workflows are placed as the placement table says (rungs c and d), never in `save()`
 - [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml` beyond the `python-boilerplate` baseline
 - [ ] `services.py` (if present) is scoped to external API orchestration (Stripe, AWS) and holds no DB business logic — a project-wide service layer is a documented team decision, not the default
 

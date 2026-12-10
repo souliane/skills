@@ -184,7 +184,7 @@ code shape that helps them is the one that helps a new teammate:
 Apply to **full files** touched by the diff, not just changed lines:
 
 - [ ] no module with >500 LOC (split by concern)
-- [ ] behaviour on one object's data is a method on it; a workflow across objects is a method on the object that owns the others, else a plain named function; no class used only as a namespace
+- [ ] behaviour is placed as "Behaviour Lives With the Data It Owns" says (`references/oop-and-design.md`)
 - [ ] no ports-and-adapters or repository layer over the project's own code; a `Protocol` only at an outside edge with several implementations or a test double
 - [ ] no god-module (single file mixing unrelated concerns — CLI wiring + business logic + subprocess management = split)
 - [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml` beyond the `python-boilerplate` baseline
