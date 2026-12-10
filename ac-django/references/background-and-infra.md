@@ -87,15 +87,23 @@ With a DB-backed queue specifically, `.enqueue()` is an ordinary ORM write — c
 ```py
 @task
 def process_payment(payment_id: int) -> None:
-    with transaction.atomic():
-        payment = Payment.objects.select_for_update().get(pk=payment_id)
-        if payment.status == "processed":
-            return  # idempotent: already done
+    Payment.objects.get(pk=payment_id).process()
 
-        result = payment_gateway.charge(payment.amount, payment.token)
-        payment.status = "processed" if result.success else "failed"
-        payment.save(update_fields=["status"])
+
+class Payment(models.Model):
+    def process(self) -> None:
+        if self.status != self.Status.PENDING:
+            return  # idempotent: already done
+        # The gateway dedupes on the key, so a retry after a crash never charges twice.
+        result = payment_gateway.charge(self.amount, self.token, idempotency_key=f"payment-{self.pk}")
+        with transaction.atomic():
+            payment = Payment.objects.select_for_update().get(pk=self.pk)
+            if payment.status == self.Status.PENDING:
+                payment.status = self.Status.PROCESSED if result.success else self.Status.FAILED
+                payment.save(update_fields=["status"])
 ```
+
+The external call stays outside `atomic()`: a lock held across a network call blocks other writers, and a rollback cannot undo a charge. The short locked block only records the result once.
 
 ### 10.4 Rules
 
@@ -340,6 +348,7 @@ Async docs: <https://docs.djangoproject.com/en/6.1/topics/async/>
 ### 16.1 Async safety rule
 
 - In async code use the async ORM API (`aget()`, `acreate()`, `async for` over a queryset). Calling the sync ORM from an async context raises `SynchronousOnlyOperation`.
+- Transactions do not work in async code: put a multi-step write in one sync model method with `atomic()` and call it through `sync_to_async()`.
 
 ### 16.2 When to use async views
 
@@ -373,7 +382,7 @@ async def dashboard_data(request):
     )
 ```
 
-### 16.5 Example: sync_to_async bridge for ORM access in async views
+### 16.5 Example: async ORM access in an async view
 
 ```py
 from django.http import JsonResponse

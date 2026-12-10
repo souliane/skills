@@ -71,7 +71,7 @@ When performance matters:
 - package manager: **uv**
 - lint: **ruff**
 - formatting: **ruff format**
-- type checking: **ty** with `django-types` (19.3)
+- type checking: **ty** with `django-stubs` (19.3)
 - pre-commit includes `django-upgrade`
 
 ### 19.2 CI safety rails
@@ -80,16 +80,16 @@ When performance matters:
 - enforce migration rules (linear + pending migrations)
 - enforce formatting/lint
 
-### 19.3 Type checking: ty + `django-types`
+### 19.3 Type checking: ty + `django-stubs`
 
-- Type-check with **ty** and add the `django-types` stubs as a dev dependency. They are plain stubs, so no checker plugin is needed: managers, querysets, related fields and `<fk>_id` attributes are typed.
-- Without the stubs, ty reports `objects` as a missing attribute on every model.
-- Annotate your own code; do not add per-model typing boilerplate to cover what the stubs leave out. If a Django name still does not resolve, list its module in `[tool.ty.analysis] allowed-unresolved-imports` with a one-line reason instead of silencing whole files.
-- [Mantle](https://noumenal.es/mantle/) (`django-mantle`) is another route: a type-safe layer of its own classes over the models. It is not the default here because it adds code alongside each model, where ty with the stubs works from plain annotations.
+- Type-check with **ty** and add `django-stubs` 6.1.3 or later as a dev dependency (`uv add --dev django-stubs`). ty then infers model types itself, with no plugin: managers, querysets, foreign keys, `<fk>_id` and `id` are typed ([ty: Django](https://docs.astral.sh/ty/features/third-party/django/)).
+- Two gaps to know: a foreign key declared with a string target (`ForeignKey("Author", ...)`) is not inferred, so annotate it (`author: "models.ForeignKey[Author]" = models.ForeignKey("Author", ...)`); reverse relations (`related_name`) are not recognised, so query them through the manager (`Book.objects.filter(author=author)`) where ty must check the result.
+- If a Django name still does not resolve, list its module in `[tool.ty.analysis] allowed-unresolved-imports` with a one-line reason instead of silencing whole files.
+- [Mantle](https://noumenal.es/mantle/) (`django-mantle`) is a different architecture rather than a typing add-on: business logic moves into type-safe classes decoupled from the ORM. It is not this skill's default, which keeps logic on the models.
 
 ```toml
 [dependency-groups]
-dev = ["django-types", "ty"]
+dev = ["django-stubs>=6.1.3", "ty"]
 
 [tool.ty.environment]
 python-version = "3.15"

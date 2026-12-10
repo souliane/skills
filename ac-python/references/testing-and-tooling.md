@@ -114,6 +114,7 @@ lint.ignore = [
   "DOC201", "DOC402", "DOC501",  # docstring content (docstrings are optional)
   "INP001",  # implicit-namespace-package (scripts are not packages)
   "ISC002",  # implicit-str-concat-in-sequence
+  "PLW1514", # unspecified-encoding: UTF-8 is the default on 3.15 (PEP 686)
 ]
 # Formatter-conflicting rules — must be disabled when using ruff format.
 # https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules
@@ -151,7 +152,7 @@ lint.preview = true
 
 ### Linter/type-checker suppression discipline (Non-Negotiable)
 
-**Fix the issue, don't suppress it.** `# noqa`, `# type: ignore`, and per-file ignores exist for *legitimate* cases, not convenience. Suppressing a warning because you're too lazy to fix it creates technical debt that compounds silently.
+**Fix the issue, don't suppress it.** `# noqa`, `# ty: ignore`, and per-file ignores exist for *legitimate* cases, not convenience. Suppressing a warning because you're too lazy to fix it creates technical debt that compounds silently.
 
 **Legitimate suppressions:**
 
@@ -166,7 +167,7 @@ lint.preview = true
 - Suppressing security warnings (`S`) in production code without justification.
 - Global or per-file suppression of a rule that only fires on 1-2 lines — use inline `# noqa` instead.
 
-**Every `# noqa` and `# type: ignore` must include the rule code** (`# noqa: S603`, not bare `# noqa`). Bare suppressions hide what's being silenced and prevent `warn_unused_ignores` from catching stale suppressions.
+**Every `# noqa` and `# ty: ignore` must include the rule code** (`# noqa: S603`, `# ty: ignore[invalid-assignment]`, not a bare `# noqa`). Bare suppressions hide what's being silenced and stop ruff's `RUF100` and ty's `unused-ignore-comment` from catching stale suppressions.
 
 ### Ruff safety: auto-fix
 
@@ -188,7 +189,7 @@ possibly-unresolved-reference = "error"
 unused-ignore-comment = "error"
 ```
 
-Django projects use ty with `django-types`, or Mantle (see `ac-django`).
+Django projects use ty with `django-stubs` (see `ac-django`).
 
 ### Pre-commit: `prek`
 

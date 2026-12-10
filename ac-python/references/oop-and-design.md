@@ -53,8 +53,9 @@ This naming is deliberate: it distinguishes construction helpers from domain ope
 ## Behaviour Lives With the Data It Owns
 
 Behaviour that reads or changes one object's data is a method on that object.
-Behaviour that coordinates several objects, or has no owning object, is a plain
-module-level function named after what it does. Write a class only to hold state
+Behaviour that coordinates several objects is a method on the object that owns
+the others, when there is one; otherwise it is a plain module-level function
+named after what it does. Write a class only to hold state
 or for polymorphism, never as a namespace for functions.
 
 ```python
@@ -69,7 +70,7 @@ class Order:
 
 Module-scope functions are also the right shape for:
 
-- Workflows across several objects (`close_account(account, ledger)`), when no single object owns them
+- Workflows across several objects that no single object owns (`transfer(source, target, amount)` between two accounts)
 - Pure utilities with no domain state (`parse_date`, `slugify`, `truncate`)
 - Adapters / glue code at integration boundaries
 

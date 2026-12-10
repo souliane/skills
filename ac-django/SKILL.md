@@ -245,7 +245,7 @@ Fat models are good for small/medium models. The rule does not scale to a model 
 
 - **Size:** model class body over ~200 LOC, or more than ~15-20 public methods.
 - **Mixed domains:** methods on one model touch concerns that aren't that model's own data (e.g. `Order` with billing-provider calls _and_ shipping-label generation _and_ loyalty-points math).
-- **Orchestration in `save()`:** `save()` (or a single method) drives a multi-step workflow across several other models / sends notifications / calls external APIs — the "cancelling a billing agreement updates a half-dozen other things in one method" smell.
+- **Orchestration in `save()`:** `save()`, or a method on a model that is not their root (rung c), drives a multi-step workflow across other models / calls external APIs — the "cancelling a billing agreement updates a half-dozen other things in one method" smell.
 - **Method count by responsibility:** clusters of methods that obviously belong to different responsibilities (a `User` that is also auth, also profile, also billing, also feature-flagging).
 - **Tests scream:** unit-testing one method forces you to set up half the schema, or a single test module for one model grows unmanageable.
 
@@ -261,7 +261,7 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
   - First reach: extract each cohesive cluster into an **abstract model mixin** (`BillingMixin`, `AuditMixin`) so each concern is its own readable unit while the table stays one row. Mixins must be genuinely cohesive — a mixin that is just "the rest of the methods" is the god object with extra files.
   - Bigger reach: if the concerns are really _separate aggregates_, **split the model** (and often the app) along the bounded context — e.g. pull `Subscription`/`Invoice` out of a god `Account`. Splitting apps by domain capability is the real scaling move; see "Domain-first apps" above.
 
-- **(c) A method on the aggregate root.** _WHEN:_ the work spans several models but one of them is the natural root — the others exist because of it (`Loan.close()` updates the loan, creates its `LedgerEntry` and schedules the notification). Put the workflow on that model as a method that calls the other models' own methods, inside one `transaction.atomic()`. The god-object signals above still apply to the root.
+- **(c) A method on the aggregate root.** _WHEN:_ the work spans several models but one of them is the natural root — the others hold a foreign key to it and are never changed without it (`Loan.close()` updates the loan, creates its `LedgerEntry` and schedules the notification). Put the workflow on that model as a method that calls the other models' own methods, inside one `transaction.atomic()`. The god-object signals above still apply to the root.
 
 - **(d) Plain functions named after the workflow, or a processor class when steps share state.** _WHEN:_ the work **orchestrates several models** and no model owns it — the cross-aggregate / `save()`-doing-orchestration signals. Breaking the over-complex method up, not relocating the mess (see also Bennett's follow-up).
   - Default form: **plain module-level functions** in the app (e.g. `app/operations.py`) named after the workflow, that take the participating objects as arguments, do the sequencing inside one `transaction.atomic()`, and schedule side effects via `on_commit`. This is the general rule from `ac-python` ("Behaviour Lives With the Data It Owns"): functions over classes when there is no state to hold (Luke Plant).
@@ -283,7 +283,7 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 - DabApps — "Django models, encapsulation and data integrity" (never write a field / `save()` from outside): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
 - Luke Plant — "Django Views — The Right Way" (functions over classes, anti-over-abstraction): <https://spookylukey.github.io/django-views-the-right-way/>
 - HackSoft Django Styleguide — the service-layer / `selectors.py` camp (the rung-(e) style, presented as one option not the default): <https://github.com/HackSoftware/Django-Styleguide>
-- Simon Crowe — "Django Service Layers: Beyond Fat Models vs. Enterprise Patterns" (module-level functions as the middle ground): <https://simoncrowe.hashnode.dev/django-service-layers-beyond-fat-models-vs-enterprise-patterns>
+- Simon Crowe — "Django Service Layers: Beyond Fat Models vs. Enterprise Patterns" (argues for a simple function-based service layer; only the plain-function shape is used here): <https://simoncrowe.hashnode.dev/django-service-layers-beyond-fat-models-vs-enterprise-patterns>
 
 ## Review Checklists
 

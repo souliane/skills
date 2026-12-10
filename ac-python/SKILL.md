@@ -119,7 +119,7 @@ User says: "Add a `LoanApplication` data model with validation"
 
 - All `import` statements at the top of the file.
 - No function-level imports, no `try...except ImportError` guards. (Repo-specific conventions may relax this for established circular-import patterns.)
-- For a module that is costly to import and needed only on some paths, or a type used only in annotations, write `lazy import x` / `lazy from x import y` at the top (PEP 810). The module loads on first use of the name. `lazy` is allowed only at module level, not inside functions, classes or `try` blocks.
+- For a module that is costly to import and needed only on some paths, or a type used only in annotations, write `lazy import x` / `lazy from x import y` at the top (PEP 810). The module loads on first use of the name, so a missing or broken module fails there, not at start-up: keep plain imports unless the import cost is measured or the name is annotation-only. `lazy` is allowed only at module level, not inside functions, classes or `try` blocks.
 - Assume all dependencies are installed.
 
 ### No dirty hacks
@@ -173,7 +173,6 @@ code shape that helps them is the one that helps a new teammate:
 
 - [ ] data models are first-class (not plain dicts passed around)
 - [ ] factories named `build_...`
-- [ ] application logic in methods, not module-scope functions
 - [ ] `@property` / `@cached_property` for derived attributes
 
 ### Best Practices
@@ -187,7 +186,7 @@ code shape that helps them is the one that helps a new teammate:
 Apply to **full files** touched by the diff, not just changed lines:
 
 - [ ] no module with >500 LOC (split by concern)
-- [ ] behaviour on one object's data is a method on it; a workflow across objects is a plain named function; no class used only as a namespace
+- [ ] behaviour on one object's data is a method on it; a workflow across objects is a method on the object that owns the others, else a plain named function; no class used only as a namespace
 - [ ] no ports-and-adapters or repository layer over the project's own code; a `Protocol` only at an outside edge with several implementations or a test double
 - [ ] no god-module (single file mixing unrelated concerns — CLI wiring + business logic + subprocess management = split)
 - [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml` beyond the `python-boilerplate` baseline
@@ -246,5 +245,5 @@ Everything above targets Python 3.15. On 3.14:
 - **`TypedDict` has no `closed` / `extra_items`.** Import `TypedDict` from
   `typing_extensions` to use them.
 - **No `profiling` package.** Use `python -m cProfile`.
-- Set ruff `target-version = "py314"` and `python-version` / `python_version` to
-  `"3.14"` in the ty config while the project targets it.
+- Set ruff `target-version = "py314"` and ty's `python-version` to `"3.14"`
+  while the project targets it.
