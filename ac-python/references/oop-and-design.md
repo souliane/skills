@@ -75,6 +75,22 @@ Module-scope functions are also the right shape for:
 
 ---
 
+## Interfaces Only at Outside Edges
+
+No ports-and-adapters layer by default. Define a `typing.Protocol` only at an
+edge to the outside world that has, or will soon have, more than one
+implementation (a payment provider, a code forge, a message bus), or that tests
+must replace. Never wrap your own models or ORM behind repository classes: the
+extra layer is one more place to read and change for every feature, with
+nothing to swap.
+
+```python
+class PaymentGateway(Protocol):
+    def charge(self, amount: Decimal, token: str) -> ChargeResult: ...
+```
+
+---
+
 ## `@property` and `@cached_property` for Derived Attributes
 
 Do not compute derived values in `__init__` and store them as plain attributes. Use `@property` so derivation is transparent, or `@cached_property` when computation is expensive:
