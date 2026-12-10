@@ -53,3 +53,24 @@ def verify_items(items: list[ReviewItem]) -> list[str]:
     # one keystroke and looks identical to real work in a diff.
     failures += [f"{i.id}: checked but no evidence recorded" for i in items if i.checked and not i.evidence]
     return failures
+
+
+def verify_against_manifest(items: list[ReviewItem], manifest: list[ReviewItem]) -> list[str]:
+    """Reasons the checklist does not cover the manifest, then `verify_items` on the manifest's terms.
+
+    The manifest decides which items exist and which are non-negotiable, so a
+    checklist that drops items or edits out "(non-negotiable)" does not pass.
+    """
+    by_id = {i.id: i for i in items}
+    failures = [f"{m.id}: missing from the checklist — {m.description}" for m in manifest if m.id not in by_id]
+    known = {m.id for m in manifest}
+    failures += [
+        f"{i.id}: not in the manifest — re-render with `review-checklist --force`" for i in items if i.id not in known
+    ]
+    for m in manifest:
+        item = by_id.get(m.id)
+        if item is not None:
+            merged = ReviewItem(m.id, m.description, checked=item.checked)
+            merged.evidence = item.evidence
+            failures += verify_items([merged])
+    return failures

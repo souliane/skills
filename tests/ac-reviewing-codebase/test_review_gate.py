@@ -73,6 +73,30 @@ class TestReviewVerifyCommand:
         assert runner.invoke(cli.app, ["review-checklist", "--out", str(out)]).exit_code == 0
         assert runner.invoke(cli.app, ["review-verify", str(out)]).exit_code == 1
 
+    def test_a_short_fake_checklist_does_not_pass(self, tmp_path: Path) -> None:
+        fake = tmp_path / "fake.md"
+        fake.write_text(_checklist(("x", "0.1", "Rendered the checklist", " done")), encoding="utf-8")
+        result = runner.invoke(cli.app, ["review-verify", str(fake)])
+        assert result.exit_code == 1
+        assert "missing from the checklist" in result.output
+
+    def test_editing_out_non_negotiable_does_not_make_an_item_optional(self) -> None:
+        manifest = review_gate.parse_manifest(_checklist((" ", "1.1", "A thing (non-negotiable)", "")))
+        edited = review_gate.parse_manifest(_checklist((" ", "1.1", "A thing", "")))
+        assert review_gate.verify_against_manifest(edited, manifest)
+
+    def test_a_complete_evidenced_checklist_passes_against_the_manifest(self) -> None:
+        manifest = review_gate.parse_manifest(_checklist((" ", "1.1", "A thing (non-negotiable)", "")))
+        done = review_gate.parse_manifest(_checklist(("x", "1.1", "A thing (non-negotiable)", " ran it")))
+        assert review_gate.verify_against_manifest(done, manifest) == []
+
+    def test_rendering_refuses_to_overwrite_a_checklist(self, tmp_path: Path) -> None:
+        out = tmp_path / "checklist.md"
+        out.write_text("ticked work\n", encoding="utf-8")
+        assert runner.invoke(cli.app, ["review-checklist", "--out", str(out)]).exit_code == 1
+        assert out.read_text(encoding="utf-8") == "ticked work\n"
+        assert runner.invoke(cli.app, ["review-checklist", "--out", str(out), "--force"]).exit_code == 0
+
     def test_exits_nonzero_when_the_file_parses_to_nothing(self, tmp_path: Path) -> None:
         empty = tmp_path / "empty.md"
         empty.write_text("# not a checklist\n", encoding="utf-8")

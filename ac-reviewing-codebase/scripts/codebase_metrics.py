@@ -43,7 +43,7 @@ class RuffRun:
 
 
 def run_ruff(root: Path, select: str = "") -> RuffRun:
-    args = [*ruff_cmd(), "check", NO_FIX, *(["--select", select] if select else []), "--output-format", "json", "."]
+    args = [*ruff_cmd(root), "check", NO_FIX, *(["--select", select] if select else []), "--output-format", "json", "."]
     result = run_tool(args, cwd=root)
     if result.returncode == 0:
         return RuffRun()
