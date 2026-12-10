@@ -19,9 +19,7 @@ V1_PDF = FIXTURES / "fixture_v1.pdf"
 V2_PDF = FIXTURES / "fixture_v2.pdf"
 
 
-@pytest.fixture(autouse=True)
-def _check_fixtures():
-    """Ensure fixture PDFs exist."""
+def test_fixture_pdfs_exist():
     assert V1_PDF.exists(), f"Missing fixture: {V1_PDF}. Run: uv run fixtures/create_test_pdfs.py"
     assert V2_PDF.exists(), f"Missing fixture: {V2_PDF}. Run: uv run fixtures/create_test_pdfs.py"
 
