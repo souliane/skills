@@ -85,6 +85,7 @@ When performance matters:
 - Type-check with **ty** and add the `django-types` stubs as a dev dependency. They are plain stubs, so no checker plugin is needed: managers, querysets, related fields and `<fk>_id` attributes are typed.
 - Without the stubs, ty reports `objects` as a missing attribute on every model.
 - Annotate your own code; do not add per-model typing boilerplate to cover what the stubs leave out. If a Django name still does not resolve, list its module in `[tool.ty.analysis] allowed-unresolved-imports` with a one-line reason instead of silencing whole files.
+- [Mantle](https://noumenal.es/mantle/) (`django-mantle`) is another route: a type-safe layer of its own classes over the models. It is not the default here because it adds code alongside each model, where ty with the stubs works from plain annotations.
 
 ```toml
 [dependency-groups]
