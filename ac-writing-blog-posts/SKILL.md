@@ -3,7 +3,7 @@ name: ac-writing-blog-posts
 description: Write blog articles and generate social media posts to promote them. Use when user says "blog", "article", "write post", "blog post", or wants to create/update a blog article or generate social media content.
 compatibility: Any agent that can read/write files.
 metadata:
-  version: 0.3.0
+  version: 0.4.0
   subagent_safe: true
 ---
 
@@ -32,6 +32,7 @@ This skill is published in a public repository. It must **never** contain user-s
 - **Quantitative claims about the author's experience** ("fifteen percent of my reads", "ten worktrees, half stale", "the hook is twenty lines"). Either come from a measurement the agent ran in this session, or from a user-supplied number, or they're deleted.
 - **Experiments the author did not run** ("when I disabled X for an A/B test", "the first time I ran with metrics", "I tried briefly to give both lanes the same lease"). Fabricated experimental evidence is the highest-stakes invention — it makes a post sound rigorously empirical when it isn't.
 - **Past states of the author's system** ("the file used to be 600 lines", "my first version had X", "after a few weeks I had ten of them"). Verify against `git log -S` / `git blame` / the actual current state of the file before claiming a "before" picture, or ask.
+- **Plans turned into facts.** Keep the author's hedges: "maybe a good idea" or "I want the agent to" stays a wish, never "the agent does". And never imply the author already uses something they are still building, or a disclaimer about what they don't use yet.
 - **Code snippets attributed to the author's codebase.** Copy from the actual file via `Read`. Never reconstruct from a remembered description of what the function does — the reconstruction will be plausible-shaped and wrong.
 
 A design choice that the code, a commit or a ticket shows is not an opinion, so it may be stated; "First Person" below says when to say "I".

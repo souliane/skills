@@ -27,6 +27,21 @@ stricter (sources, first person, tone).
 - **Motion only for one idea,** with a static fallback (a still image, or
   `prefers-reduced-motion` on a page you host).
 
+## Diagrams
+
+- **The diagram is the post at a glance.** Someone who only looks at it gets the
+  whole argument: the problem, the main ideas, the conclusion. A diagram that only
+  repeats the headings is decoration; drop it or redo it.
+- **Every box comes from the post's own text.** No idea, label or framing that the
+  post does not state.
+- **Clean at blog width (about 700 pixels).** One sans-serif font, short lines
+  that do not wrap mid-phrase, one small palette, a list in one box rather than a
+  tall stack of boxes, no arrow that suggests something the post does not say.
+  With Mermaid, set the theme in an `%%{init: ...}%%` line (`theme: base`,
+  `fontFamily`, `wrappingWidth`) and style nodes with `classDef`.
+- **Render it and look at it before showing it.** Then send the image to the author
+  for review, next to the current version when you replace one.
+
 ## Examples worth reading
 
 - [FreeHand](https://microsoft.github.io/FreeHand/): one hand-written HTML page
