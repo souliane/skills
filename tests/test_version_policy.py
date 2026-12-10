@@ -45,8 +45,8 @@ BANNED_SAMPLES = (
 ALLOWED_SAMPLES = (
     "`QuerySet.fetch_mode()` (6.1+) picks how related objects load.",
     "## Previous line: Django 5.2 LTS",
-    "## Previous line: Python 3.13",
-    "**Targets:** Django **6.1** on Python **3.14**",
+    "## Previous line: Python 3.14",
+    "**Targets:** Django **6.1** on Python **3.15**",
     "### 15.2 Admin performance",
 )
 

@@ -289,34 +289,34 @@ def render(obj: Labeled | str) -> str:
     return obj.label
 ```
 
-### `TYPE_CHECKING` guard for import cycles
+### Lazy imports for annotation-only types and import cycles
 
-Import a type that appears only in annotations under a `TYPE_CHECKING` guard, so the
-import never runs at runtime and cannot close a cycle.
+Import a type that appears only in annotations with `lazy from` (PEP 810). The module
+loads on first use of the name, so the import costs nothing until then and cannot close
+a cycle while the importing module loads.
 
 ```python
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from collections.abc import Sequence
+lazy from collections.abc import Sequence
 ```
+
+Unlike a `TYPE_CHECKING` guard, the name is bound at runtime: code that reads the
+annotation back resolves it instead of raising `NameError`. ruff's
+`typing-only-*-import` rules apply this rewrite.
 
 PEP 649 makes annotation evaluation lazy, so a forward reference in a signature resolves
 without quoting and `from __future__ import annotations` is not needed for the annotations
 themselves.
 
-**Lazy is not the same as never evaluated.** Anything that *materializes* annotations
-evaluates them for real, and a name imported only under `TYPE_CHECKING` is not bound at
-runtime — so it raises `NameError` at the point of materialization, not at import. The
+**Deferred is not the same as never evaluated.** Anything that *materializes*
+annotations evaluates them for real, which also triggers any lazy import they name. The
 eager readers to watch for:
 
 - `typing.get_type_hints()` and anything built on it
 - `dataclasses.dataclass` field resolution, and Pydantic model construction
 - Django's `as_view()` and system checks, which walk annotations during startup
 
-So the `TYPE_CHECKING` guard still earns its place: it keeps the import cost out of the
-runtime path. If a type is read back at runtime by any of the above, import it normally
-rather than under the guard.
+So an annotation-only lazy import moves the import cost to the first such reader; it
+does not remove it.
 
 Read deferred annotations back with `annotationlib.get_annotations(obj, format=...)`.
 `Format.VALUE` evaluates them, `Format.FORWARDREF` substitutes a `ForwardRef` proxy for a

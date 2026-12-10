@@ -3,21 +3,21 @@ name: ac-python
 description: Generic Python coding guidelines covering style, typing, OOP design, testing, and tooling. Use when writing Python code outside of a Django context — scripts, CLIs, microservices, data pipelines, tooling. Do NOT use for Django-specific patterns (use ac-django instead).
 compatibility: python3. Knowledge-only skill with no external tool requirements beyond a Python codebase.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   subagent_safe: true
 ---
 
-# Python Bible (Python 3.14)
+# Python Bible (Python 3.15)
 
-**Targets:** Python **3.14** · **Previous line:** Python **3.13** (trailing section) · **Tooling:** uv · ruff · mypy/ty · prek · pytest
+**Targets:** Python **3.15** · **Previous line:** Python **3.14** (trailing section) · **Tooling:** uv · ruff · ty/mypy · prek · pytest
 
 ## Version Policy
 
 This skill documents **one** Python line: the current one. Keep it that way when
 you update it.
 
-- **Main path = the current feature release.** Today that is Python **3.14**. When
-  3.15 ships, the main path moves to it in the same edit.
+- **Main path = the current feature release.** Today that is Python **3.15**. When
+  3.16 ships, the main path moves to it in the same edit.
 - **Unmarked prose means the current line, and there is no marker form.** Python
   ships features only in a feature release, and the main path always *is* the
   current feature release — so nothing in it can post-date the line, and a version
@@ -28,7 +28,7 @@ you update it.
   exists to stop.
 - **Older lines get one trailing section each, at the end of `SKILL.md`**, and
   nothing anywhere else — the reference files carry the current line only and get
-  no trailing section of their own. Today that is `## Previous line: Python 3.13`.
+  no trailing section of their own. Today that is `## Previous line: Python 3.14`.
   It carries the diff a reader on that version needs: what is missing, what to
   use instead, and what to change on upgrade.
 - **Research order when refreshing.** `https://docs.python.org/3/whatsnew/` and
@@ -42,6 +42,7 @@ you update it.
 - Python docs: <https://docs.python.org/3/>
 - Ruff docs: <https://docs.astral.sh/ruff/>
 - uv docs: <https://docs.astral.sh/uv/>
+- ty docs: <https://docs.astral.sh/ty/>
 - mypy docs: <https://mypy.readthedocs.io/>
 - pytest docs: <https://docs.pytest.org/>
 - Typer (CLI): <https://typer.tiangolo.com/>
@@ -52,7 +53,7 @@ you update it.
 | --- | --- | --- |
 | [`references/style-and-typing.md`](references/style-and-typing.md) | Style, Pythonic idioms, type annotations, readability rules | Writing or reviewing any Python code |
 | [`references/oop-and-design.md`](references/oop-and-design.md) | OOP patterns, data models, factories, properties, design principles | Designing classes, data models, module structure |
-| [`references/testing-and-tooling.md`](references/testing-and-tooling.md) | Testing patterns, pytest setup, tooling (uv/ruff/mypy/prek), quality gates | Writing tests, setting up a project, CI |
+| [`references/testing-and-tooling.md`](references/testing-and-tooling.md) | Testing patterns, pytest setup, tooling (uv/ruff/ty/mypy/prek), quality gates | Writing tests, setting up a project, CI |
 
 ## Dependencies
 
@@ -96,6 +97,10 @@ User says: "Add a `LoanApplication` data model with validation"
 - Prefer t-strings (`t"..."`, PEP 750) over f-strings when building SQL, HTML, shell commands, or templates from interpolated values. A t-string evaluates to a `string.templatelib.Template`, not a `str`: the static text and each `Interpolation` stay separable, so a processing function can escape every interpolated value for its target grammar. The safety is in that function — the stdlib ships none, so use a library's or write one. A `Template` passed where a `str` is expected is an error, not an escape.
 - Use the stdlib `compression.zstd` for zstd rather than the third-party `zstandard` package. `compression.lzma`, `compression.bz2`, `compression.gzip` and `compression.zlib` are the preferred import names for those modules too; the originals still work and are not deprecated. `tarfile`, `zipfile` and `shutil` read and write zstd archives.
 - Omit the brackets in a multi-type `except` when there is no `as` clause (PEP 758): `except TimeoutError, ConnectionRefusedError:`. With `as`, the brackets are still required.
+- Flatten with unpacking in a comprehension (PEP 798): `[*row for row in rows]`, `{**layer for layer in layers}`, rather than `itertools.chain.from_iterable` or a nested `for` clause.
+- Use the built-in `frozendict` (PEP 814) for read-only mappings: constants, defaults, lookup tables. It is hashable when its keys and values are, and it is not a `dict` subclass, so `isinstance(x, dict)` does not accept it.
+- Use the built-in `sentinel` (PEP 661) for a "no value given" marker: `MISSING = sentinel("MISSING")`, not a bare `object()`.
+- `open()`, stdio and pipes use UTF-8 by default (PEP 686, UTF-8 mode on). Pass `encoding=` only for a file that is not UTF-8.
 - Never `return`, `break`, or `continue` out of a `finally` block — it swallows the in-flight exception, and the compiler emits a `SyntaxWarning` for it (PEP 765).
 
 ### Types are documentation
@@ -115,6 +120,7 @@ User says: "Add a `LoanApplication` data model with validation"
 
 - All `import` statements at the top of the file.
 - No function-level imports, no `try...except ImportError` guards. (Repo-specific conventions may relax this for established circular-import patterns.)
+- For a module that is costly to import and needed only on some paths, or a type used only in annotations, write `lazy import x` / `lazy from x import y` at the top (PEP 810). The module loads on first use of the name. `lazy` is allowed only at module level, not inside functions, classes or `try` blocks.
 - Assume all dependencies are installed.
 
 ### No dirty hacks
@@ -199,24 +205,25 @@ Tests must be easy to read and maintain. Verbose tests get skimmed, misunderstoo
 - [ ] fixtures used for repeated setup — no copy-pasted boilerplate
 - [ ] mocks only for external boundaries (subprocess, network, clock)
 
-## Previous line: Python 3.13
+## Previous line: Python 3.14
 
-Everything above targets Python 3.14. On 3.13:
+Everything above targets Python 3.15. On 3.14:
 
-- **No t-strings.** Build SQL/HTML with the target library's own parameterisation
-  or escaping (`cursor.execute(sql, params)`, `markupsafe`), never f-string
-  interpolation.
-- **No `compression.zstd`.** The third-party `zstandard` package is the option;
-  `tarfile`/`zipfile`/`shutil` do not read or write zstd.
-- **Annotations are evaluated eagerly.** `from __future__ import annotations` is
-  still needed for forward references, and there is no `annotationlib` — use
-  `typing.get_type_hints()`. The main path's ruff config bans that import
-  (`lint.flake8-tidy-imports.banned-api."__future__.annotations"` in
-  [`references/testing-and-tooling.md`](references/testing-and-tooling.md)); drop
-  that one entry while the project targets 3.13, and restore it on 3.14.
-- **`except` needs brackets** for multiple types:
-  `except (TimeoutError, ConnectionRefusedError):`.
-- **Free-threading is experimental**, not officially supported, and carries a much
-  larger single-threaded penalty than 3.14's ~5–10%.
-- Pin `python_version` / `python-version` to `"3.13"` in the mypy/ty config while
-  the project targets it.
+- **No `lazy import`.** Import normally at the top. For a type used only in
+  annotations, import it under `if TYPE_CHECKING:`. A name imported that way is not
+  bound at runtime, so anything that materializes annotations
+  (`typing.get_type_hints()`, dataclass or Pydantic field resolution) raises
+  `NameError` on it: import such types normally.
+- **No unpacking in comprehensions.** Use `itertools.chain.from_iterable(rows)` or
+  `[x for row in rows for x in row]`.
+- **No `frozendict`.** `types.MappingProxyType(d)` gives a read-only view; it is not
+  hashable, and the underlying dict can still change.
+- **No `sentinel` built-in.** Use a module-level `MISSING = object()`.
+- **UTF-8 is not the default everywhere.** The default encoding follows the locale,
+  which is often not UTF-8 on Windows: pass `encoding="utf-8"`, or run with
+  `PYTHONUTF8=1`.
+- **`TypedDict` has no `closed` / `extra_items`.** Import `TypedDict` from
+  `typing_extensions` to use them.
+- **No `profiling` package.** Use `python -m cProfile`.
+- Set ruff `target-version = "py314"` and `python-version` / `python_version` to
+  `"3.14"` in the ty/mypy config while the project targets it.

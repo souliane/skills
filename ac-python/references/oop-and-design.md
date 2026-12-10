@@ -143,6 +143,9 @@ def process() -> None:
 # good (always at top)
 import json
 
+# good: costly to import and needed on one path only, loaded on first use
+lazy import pandas
+
 
 def process() -> None: ...
 ```

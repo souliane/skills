@@ -102,7 +102,7 @@ Standard `pyproject.toml` configuration:
 
 ```toml
 [tool.ruff]
-target-version = "py313"
+target-version = "py315"
 line-length = 120
 fix = true
 lint.select = ["ALL"]
@@ -172,22 +172,13 @@ lint.preview = true
 
 **Destructive auto-fix:** Never run `ruff check` with `fix = true` for rules that **remove** code (e.g., RUF100 removes noqa comments, F401 removes imports). Always preview with `--no-fix` first, verify the removals are safe, then apply selectively.
 
-### Type checking: `mypy` (production) / `ty` (experimental)
+### Type checking: `ty` (default) / `mypy`
 
-Use `mypy` for production projects. `ty` is Astral's type checker — fast but still in beta, pre-1.0:
-
-```toml
-[tool.mypy]
-python_version = "3.14"
-strict = true
-warn_unused_ignores = true
-```
-
-Or with `ty` (experimental):
+Use `ty`, Astral's type checker:
 
 ```toml
 [tool.ty]
-environment = { python-version = "3.14" }
+environment = { python-version = "3.15" }
 terminal = { error-on-warning = true }
 
 [tool.ty.rules]
@@ -195,6 +186,15 @@ division-by-zero = "error"
 no-matching-overload = "error"
 possibly-unresolved-reference = "error"
 unused-ignore-comment = "error"
+```
+
+Keep `mypy` where the project depends on a mypy plugin (for example the `django-stubs` plugin):
+
+```toml
+[tool.mypy]
+python_version = "3.15"
+strict = true
+warn_unused_ignores = true
 ```
 
 ### Pre-commit: `prek`

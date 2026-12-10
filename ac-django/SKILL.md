@@ -11,7 +11,7 @@ metadata:
 
 # Django Bible (Django 6 · optional DRF)
 
-**Targets:** Django **6.1** on Python **3.14** · **Previous line:** Django **5.2 LTS** (trailing section) · **API:** DRF _when you choose it_
+**Targets:** Django **6.1** on Python **3.15** (Django 6.1.3 or later) · **Previous line:** Django **5.2 LTS** (trailing section) · **API:** DRF _when you choose it_
 
 ## Version Policy
 
