@@ -50,9 +50,12 @@ This naming is deliberate: it distinguishes construction helpers from domain ope
 
 ---
 
-## Methods Over Module-Scope Functions
+## Behaviour Lives With the Data It Owns
 
-Application logic belongs on a class, not floating at module scope.
+Behaviour that reads or changes one object's data is a method on that object.
+Behaviour that coordinates several objects, or has no owning object, is a plain
+module-level function named after what it does. Write a class only to hold state
+or for polymorphism, never as a namespace for functions.
 
 ```python
 # bad — module-scope function taking a dict
@@ -64,8 +67,9 @@ class Order:
     def calculate_discount(self) -> Decimal: ...
 ```
 
-Module-scope functions are appropriate for:
+Module-scope functions are also the right shape for:
 
+- Workflows across several objects (`close_account(account, ledger)`), when no single object owns them
 - Pure utilities with no domain state (`parse_date`, `slugify`, `truncate`)
 - Adapters / glue code at integration boundaries
 

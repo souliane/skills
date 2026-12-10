@@ -5,7 +5,7 @@ compatibility: python3. Knowledge-only skill with no external tool requirements 
 requires:
   - ac-python
 metadata:
-  version: 0.3.0
+  version: 0.4.0
   subagent_safe: true
 ---
 
@@ -259,12 +259,15 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
   - First reach: extract each cohesive cluster into an **abstract model mixin** (`BillingMixin`, `AuditMixin`) so each concern is its own readable unit while the table stays one row. Mixins must be genuinely cohesive — a mixin that is just "the rest of the methods" is the god object with extra files.
   - Bigger reach: if the concerns are really _separate aggregates_, **split the model** (and often the app) along the bounded context — e.g. pull `Subscription`/`Invoice` out of a god `Account`. Splitting apps by domain capability is the real scaling move; see "Domain-first apps" above.
 
-- **(c) Stateless processor functions (module-level), or a dedicated processor class.** _WHEN:_ the work **orchestrates several models** and has no natural single aggregate root to own it — the cross-aggregate / `save()`-doing-orchestration signals. This is the "broke the over-complex method up" answer (Bennett's followup), not a relocation of the mess.
-  - Default form: **stateless module-level functions** in the app (e.g. `app/operations.py` / `app/processors.py`) that take the participating objects as arguments, do the sequencing inside one `transaction.atomic()`, and schedule side effects via `on_commit`. Functions over classes when there is no state to hold (Luke Plant).
+- **(c) A method on the aggregate root.** _WHEN:_ the work spans several models but one of them is the natural root — the others exist because of it (`Loan.close()` updates the loan, creates its `LedgerEntry` and schedules the notification). Put the workflow on that model as a method that calls the other models' own methods, inside one `transaction.atomic()`. The god-object signals above still apply to the root.
+
+- **(d) Plain functions named after the workflow, or a processor class when steps share state.** _WHEN:_ the work **orchestrates several models** and no model owns it — the cross-aggregate / `save()`-doing-orchestration signals. Breaking the over-complex method up, not relocating the mess (see also Bennett's follow-up).
+  - Default form: **plain module-level functions** in the app (e.g. `app/operations.py`) named after the workflow, that take the participating objects as arguments, do the sequencing inside one `transaction.atomic()`, and schedule side effects via `on_commit`. This is the general rule from `ac-python` ("Behaviour Lives With the Data It Owns"): functions over classes when there is no state to hold (Luke Plant).
+  - `operations.py` only sequences model and manager calls: no invariants, no direct field writes. A function there that touches a single model is a review finding — it moves onto that model (rung c or the model's own methods).
   - Reach for a **dedicated processor/handler class** only when there genuinely is multi-step state to carry across the orchestration (a builder, a multi-phase import). Name it for the operation (`OrderCheckoutProcessor`), keep it stateless-by-default, and keep the invariants on the models it drives — the processor sequences, the models still own correctness.
   - This rung is _coordination_, not a domain service layer: it calls model/manager methods, it does not re-implement the business rules that live on them.
 
-- **(d) Service layer — last resort, external-API orchestration only.** _WHEN:_ the orchestration is dominated by **talking to the outside world** (Stripe, AWS, a third-party API) and the sequencing/error-handling/retry of those calls is the actual complexity. Then a `services.py` _scoped to that external integration_ is fine.
+- **(e) Service layer — last resort, external-API orchestration only.** _WHEN:_ the orchestration is dominated by **talking to the outside world** (Stripe, AWS, a third-party API) and the sequencing/error-handling/retry of those calls is the actual complexity. Then a `services.py` _scoped to that external integration_ is fine.
   - Constraint: `services.py` holds **no DB business logic / no invariants** — those still live on the models. The service orchestrates external calls and hands results to model/manager methods.
   - This is deliberately the top of the ladder: a general "all business logic goes in `services.py`" layer (the HackSoft / enterprise pattern) is a real, defensible style, but it is **not** this skill's default — it trades the model-as-API for a parallel layer, and for most apps the rungs above cover the need. Adopt a project-wide service layer only as an explicit, documented team decision, not as a default reflex when one model got fat.
 
@@ -277,7 +280,7 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 - James Bennett — "Litestar is worth a look" (reaffirms the no-service-layer position specifically for Django): <https://www.b-list.org/weblog/2025/aug/06/litestar/>
 - DabApps — "Django models, encapsulation and data integrity" (never write a field / `save()` from outside): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
 - Luke Plant — "Django Views — The Right Way" (functions over classes, anti-over-abstraction): <https://spookylukey.github.io/django-views-the-right-way/>
-- HackSoft Django Styleguide — the service-layer / `selectors.py` camp (the rung-(d) style, presented as one option not the default): <https://github.com/HackSoftware/Django-Styleguide>
+- HackSoft Django Styleguide — the service-layer / `selectors.py` camp (the rung-(e) style, presented as one option not the default): <https://github.com/HackSoftware/Django-Styleguide>
 - Simon Crowe — "Django Service Layers: Beyond Fat Models vs. Enterprise Patterns" (module-level functions as the middle ground): <https://simoncrowe.hashnode.dev/django-service-layers-beyond-fat-models-vs-enterprise-patterns>
 
 ## Review Checklists
@@ -287,7 +290,7 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 - [ ] business rules live on models/querysets (the default home)
 - [ ] boundaries only orchestrate
 - [ ] no field writes / `save()` / bulk ops from outside model + manager methods
-- [ ] no god-object: a fat model touching mixed domains, or a `save()`/method driving multi-model orchestration, has climbed the escalation ladder (queryset → mixin/split → processor function/class → service for external APIs only) rather than just growing
+- [ ] no god-object: a fat model touching mixed domains, or a `save()`/method driving multi-model orchestration, has climbed the escalation ladder (queryset → mixin/split → aggregate-root method → workflow function, or a class when steps share state → service for external APIs only) rather than just growing
 
 ### ORM performance
 
@@ -326,7 +329,7 @@ Apply to **full files** touched by the diff, not just changed lines:
 - [ ] Fat Model is the default: business logic on models/querysets, not in views/commands/CLI
 - [ ] views and management commands only orchestrate — no invariants, no workflow rules
 - [ ] no god-module (single file mixing unrelated concerns) and no god-object (single model that has accreted unrelated concerns / multi-model orchestration)
-- [ ] multi-model orchestration sits in a stateless processor function / class (or on an aggregate-root method), not crammed onto one model's `save()`
+- [ ] multi-model orchestration sits on the aggregate-root model's method, or in a plain workflow function when no model owns it, not crammed into one model's `save()`; `operations.py` holds no rules of its own
 - [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml` beyond the `python-boilerplate` baseline
 - [ ] `services.py` (if present) is scoped to external API orchestration (Stripe, AWS) and holds no DB business logic — a project-wide service layer is a documented team decision, not the default
 

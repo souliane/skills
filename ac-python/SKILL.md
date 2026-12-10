@@ -3,7 +3,7 @@ name: ac-python
 description: Generic Python coding guidelines covering style, typing, OOP design, testing, and tooling. Use when writing Python code outside of a Django context — scripts, CLIs, microservices, data pipelines, tooling. Do NOT use for Django-specific patterns (use ac-django instead).
 compatibility: python3. Knowledge-only skill with no external tool requirements beyond a Python codebase.
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   subagent_safe: true
 ---
 
@@ -165,8 +165,7 @@ User says: "Add a `LoanApplication` data model with validation"
 Apply to **full files** touched by the diff, not just changed lines:
 
 - [ ] no module with >500 LOC (split by concern)
-- [ ] no module with >10 module-level functions (use classes)
-- [ ] module-level functions are justified — default is methods on a class
+- [ ] behaviour on one object's data is a method on it; a workflow across objects is a plain named function; no class used only as a namespace
 - [ ] no god-module (single file mixing unrelated concerns — CLI wiring + business logic + subprocess management = split)
 - [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml` beyond the `python-boilerplate` baseline
 - [ ] tests assert behavior through public interfaces, not by patching private functions or asserting subprocess command lists
