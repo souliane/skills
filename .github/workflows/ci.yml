@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - uses: actions/setup-python@v7
@@ -33,7 +33,7 @@ jobs:
           else
             printf '%s\n' '# No T3_BANNED_TERMS secret readable in this run.' > "$HOME/.skills"
           fi
-      - uses: j178/prek-action@v3
+      - uses: j178/prek-action@v3.1.2
         env:
           SKIP: uv-audit
 
@@ -44,7 +44,7 @@ jobs:
         python-version: ["3.15"]
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - uses: actions/setup-python@v7
