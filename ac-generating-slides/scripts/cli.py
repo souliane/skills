@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.12"
+# requires-python = ">=3.15"
 # dependencies = ["typer>=0.12"]
 # ///
 """Detect a Chromium browser and render Marp slides to PDF.

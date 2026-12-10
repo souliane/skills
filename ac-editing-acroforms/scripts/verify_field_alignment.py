@@ -772,7 +772,7 @@ class AlignSpec:
     section: str | None = None
 
     @classmethod
-    def parse(cls, raw: str) -> "AlignSpec":
+    def parse(cls, raw: str) -> AlignSpec:
         if not raw:
             return cls()
         tol_part, _, section = raw.partition(",")
@@ -788,7 +788,7 @@ class ReportSpec:
     verbose: bool = False
 
     @classmethod
-    def parse(cls, raw: str) -> "ReportSpec":
+    def parse(cls, raw: str) -> ReportSpec:
         flags = {p.strip() for p in raw.split(",") if p.strip()}
         return cls(cross="cross" in flags, fix="fix" in flags, verbose="verbose" in flags)
 

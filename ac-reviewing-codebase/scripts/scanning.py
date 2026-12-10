@@ -3,7 +3,7 @@
 import functools
 import shutil
 import subprocess
-from pathlib import Path
+lazy from pathlib import Path
 
 SCAN_INCLUDES = ("*.py", "*.ts", "*.js")
 

@@ -1,7 +1,7 @@
 ---
 name: ac-scaffolding-skill-repos
 description: Scaffold a new AI agent skill repository or update an existing one to align with current best practices. Use when user says "new skill", "create skill", "scaffold skill", "skill boilerplate", "update skill repo", "align repo", "audit repo config", or wants to start or modernize a skill project.
-compatibility: macOS/Linux, Python 3.12+, uv, git.
+compatibility: macOS/Linux, Python 3.15+, uv, git.
 metadata:
   version: 0.0.1
   subagent_safe: true

@@ -10,7 +10,7 @@ wrong location, which silently invalidates every `--grandfather` entry a
 consuming repo has pinned — fails here.
 """
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pyproject_complexity
 

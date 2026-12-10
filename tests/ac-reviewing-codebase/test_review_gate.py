@@ -5,7 +5,7 @@ its scope. Every assertion here is about the gate REFUSING — a gate that only
 passes is indistinguishable from no gate.
 """
 
-from pathlib import Path
+lazy from pathlib import Path
 
 from _cli_import import load, load_cli
 from typer.testing import CliRunner

@@ -23,8 +23,8 @@ string, e.g. ``--grandfather "C901@lint.per-file-ignores.scripts/**/*.py"``.
 
 import re
 import sys
-from collections.abc import Iterable
 from pathlib import Path
+lazy from collections.abc import Iterable
 
 COMPLEXITY_CODES_RE = re.compile(r"\b(C901|PLR09\d{2})\b")
 SECTION_RE = re.compile(r"^\s*\[([^\]]+)\]\s*(?:#.*)?$")

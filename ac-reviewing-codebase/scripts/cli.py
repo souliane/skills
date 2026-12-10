@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # dependencies = ["typer>=0.15", "rich"]
-# requires-python = ">=3.12"
+# requires-python = ">=3.15"
 # ///
 """Deterministic checks and metrics for codebase review.
 

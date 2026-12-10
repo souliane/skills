@@ -236,7 +236,7 @@ class ColumnSpec:
     tolerance: float = 5.0
 
     @classmethod
-    def parse(cls, raw: str | None) -> "ColumnSpec":
+    def parse(cls, raw: str | None) -> ColumnSpec:
         if not raw:
             return cls()
         parts = [float(p) for p in raw.split(",")]

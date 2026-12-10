@@ -1,11 +1,9 @@
 [project]
 name = "skills"
 version = "0.0.1"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 classifiers = [
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.13",
-  "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15",
 ]
 
@@ -18,7 +16,7 @@ dev = [
 ]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py315"
 line-length = 120
 fix = true
 lint.select = [ "ALL" ]
@@ -143,11 +141,13 @@ lint.pylint.max-nested-blocks = 5
 lint.pylint.max-returns = 6
 lint.pylint.max-statements = 50
 lint.preview = true
+# The press-review scripts run under the VPS system python3, not uv.
+per-file-target-version = { "ac-openclaw/references/scripts/*.py" = "py313" }
 
 [tool.codespell]
 
 [tool.ty]
-environment.python-version = "3.13"
+environment.python-version = "3.15"
 rules.division-by-zero = "error"
 rules.no-matching-overload = "error"
 rules.possibly-unresolved-reference = "error"
@@ -215,10 +215,9 @@ run.source = [
 ]
 run.branch = true
 # A ratchet, not a target: this is the number the suite MEASURED, rounded down.
-# CI measures both interpreters and 3.14 is the lower of the two (the observed
-# gap is ~0.4pt), so the floor tracks 3.14 and rounding down keeps the margin.
+# Rounding down keeps the margin.
 # Raise it when a change measures higher; never lower it to make a red run
-# green. See AGENTS.md "Coverage floor". Last measured: 35.97% (3.14), 36.31% (3.13).
+# green. See AGENTS.md "Coverage floor". Last measured: 35.98% (3.15).
 report.fail_under = 35
 report.precision = 2
 report.exclude_also = [ "if __name__ == .__main__.:" ]

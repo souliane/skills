@@ -1,6 +1,6 @@
 """Tests for deterministic skill repo frontmatter checks."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 from _cli_import import load
 from _gitutil import run_git

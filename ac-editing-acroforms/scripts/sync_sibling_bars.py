@@ -150,7 +150,7 @@ class MatchSpec:
     tolerance: float = 1.0
 
     @classmethod
-    def parse(cls, raw: str) -> "MatchSpec":
+    def parse(cls, raw: str) -> MatchSpec:
         range_part, _, tol_part = raw.partition(",")
         y_min, y_max = (float(v) for v in range_part.split("-"))
         tolerance = float(tol_part) if tol_part else 1.0
