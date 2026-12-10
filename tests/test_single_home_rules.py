@@ -9,7 +9,7 @@ SKILL_DIRS = ("ac-python", "ac-django")
 
 # The defining sentence of each rule, and the one file allowed to hold it.
 DEFINITIONS = {
-    "Behaviour that coordinates several objects is a method on the object that owns": "ac-python/references/oop-and-design.md",
+    "Behaviour that coordinates several objects is a method on the object": "ac-python/references/oop-and-design.md",
     "| workflow across models, one model owns the others |": "ac-django/SKILL.md",
     "No ports-and-adapters layer by default.": "ac-python/references/oop-and-design.md",
     "**state changes that carry a rule**": "ac-django/SKILL.md",

@@ -253,9 +253,8 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 
 - **(a) QuerySet / Manager methods.** _WHEN:_ the logic is collection- or table-level (filtering, aggregation, bulk state changes, alternate constructors like `Account.objects.create_trial()`). This is the first place table-level logic goes — Django's own guidance. Most "the model is getting fat" pressure is really table-level logic that belongs here, not on the instance.
 
-- **(b) Cohesive model mixins or a bounded-context model split.** _WHEN:_ the signals are _mixed domains_ / _method-count-by-responsibility_ on a single model — the model is doing several cohesive jobs.
-  - First reach: extract each cohesive cluster into an **abstract model mixin** (`BillingMixin`, `AuditMixin`) so each concern is its own readable unit while the table stays one row. Mixins must be genuinely cohesive — a mixin that is just "the rest of the methods" is the god object with extra files.
-  - Bigger reach: if the concerns are really _separate aggregates_, **split the model** (and often the app) along the bounded context — e.g. pull `Subscription`/`Invoice` out of a god `Account`. Splitting apps by domain capability is the real scaling move; see "Domain-first apps" above.
+- **(b) Split the model along the bounded context.** _WHEN:_ the signals are _mixed domains_ / _method-count-by-responsibility_ on a single model — the model is doing several jobs that are really _separate aggregates_. **Split the model** (and often the app) — e.g. pull `Subscription`/`Invoice` out of a god `Account`. Splitting apps by domain capability is the real scaling move; see "Domain-first apps" above.
+  - Do not cut one model into abstract mixins (`BillingMixin`, `AuditMixin`) to shrink the file: its rules then live in several files for one table. Abstract mixins are for behaviour shared by several models (`TimestampedMixin`).
 
 - **(c) A method on the aggregate root.** _WHEN:_ the work spans several models but one of them is the natural root — the others hold a foreign key to it and are never changed without it (`Loan.close()` updates the loan, creates its `LedgerEntry` and schedules the notification). Put the workflow on that model as a method that calls the other models' own methods, inside one `transaction.atomic()`. The god-object signals above still apply to the root.
 
