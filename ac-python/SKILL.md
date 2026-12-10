@@ -9,7 +9,7 @@ metadata:
 
 # Python Bible (Python 3.15)
 
-**Targets:** Python **3.15** · **Previous line:** Python **3.14** (trailing section) · **Tooling:** uv · ruff · ty/mypy · prek · pytest
+**Targets:** Python **3.15** · **Previous line:** Python **3.14** (trailing section) · **Tooling:** uv · ruff · ty · prek · pytest
 
 ## Version Policy
 
@@ -43,7 +43,6 @@ you update it.
 - Ruff docs: <https://docs.astral.sh/ruff/>
 - uv docs: <https://docs.astral.sh/uv/>
 - ty docs: <https://docs.astral.sh/ty/>
-- mypy docs: <https://mypy.readthedocs.io/>
 - pytest docs: <https://docs.pytest.org/>
 - Typer (CLI): <https://typer.tiangolo.com/>
 
@@ -53,7 +52,7 @@ you update it.
 | --- | --- | --- |
 | [`references/style-and-typing.md`](references/style-and-typing.md) | Style, Pythonic idioms, type annotations, readability rules | Writing or reviewing any Python code |
 | [`references/oop-and-design.md`](references/oop-and-design.md) | OOP patterns, data models, factories, properties, design principles | Designing classes, data models, module structure |
-| [`references/testing-and-tooling.md`](references/testing-and-tooling.md) | Testing patterns, pytest setup, tooling (uv/ruff/ty/mypy/prek), quality gates | Writing tests, setting up a project, CI |
+| [`references/testing-and-tooling.md`](references/testing-and-tooling.md) | Testing patterns, pytest setup, tooling (uv/ruff/ty/prek), quality gates | Writing tests, setting up a project, CI |
 
 ## Dependencies
 
@@ -226,4 +225,4 @@ Everything above targets Python 3.15. On 3.14:
   `typing_extensions` to use them.
 - **No `profiling` package.** Use `python -m cProfile`.
 - Set ruff `target-version = "py314"` and `python-version` / `python_version` to
-  `"3.14"` in the ty/mypy config while the project targets it.
+  `"3.14"` in the ty config while the project targets it.

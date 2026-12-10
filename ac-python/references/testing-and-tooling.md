@@ -172,7 +172,7 @@ lint.preview = true
 
 **Destructive auto-fix:** Never run `ruff check` with `fix = true` for rules that **remove** code (e.g., RUF100 removes noqa comments, F401 removes imports). Always preview with `--no-fix` first, verify the removals are safe, then apply selectively.
 
-### Type checking: `ty` (default) / `mypy`
+### Type checking: `ty`
 
 Use `ty`, Astral's type checker:
 
@@ -188,14 +188,7 @@ possibly-unresolved-reference = "error"
 unused-ignore-comment = "error"
 ```
 
-Keep `mypy` only where a project already depends on a mypy plugin. Django projects use ty with `django-types` (see `ac-django`).
-
-```toml
-[tool.mypy]
-python_version = "3.15"
-strict = true
-warn_unused_ignores = true
-```
+Django projects use ty with `django-types`, or Mantle (see `ac-django`).
 
 ### Pre-commit: `prek`
 
