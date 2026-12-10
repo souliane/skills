@@ -100,7 +100,7 @@ Use explicit language:
 
 | Evidence | Wording |
 | --- | --- |
-| Implemented and verified | "Teatree stores workflow state in Django models." |
+| Implemented and verified | "The service stores workflow state in PostgreSQL." |
 | Implemented with a constraint | "The worker runs headless, but the default harness still starts a CLI child." |
 | In progress | "Work is under way to…" only with a source that says so |
 | Desired direction | "The project is intended to…" or "The north star is…" |
