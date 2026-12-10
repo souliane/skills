@@ -188,7 +188,7 @@ possibly-unresolved-reference = "error"
 unused-ignore-comment = "error"
 ```
 
-Keep `mypy` where the project depends on a mypy plugin (for example the `django-stubs` plugin):
+Keep `mypy` only where a project already depends on a mypy plugin. Django projects use ty with `django-types` (see `ac-django`).
 
 ```toml
 [tool.mypy]

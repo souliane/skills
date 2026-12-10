@@ -5,7 +5,7 @@ compatibility: python3. Knowledge-only skill with no external tool requirements 
 requires:
   - ac-python
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   subagent_safe: true
 ---
 
