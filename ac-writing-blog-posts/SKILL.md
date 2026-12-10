@@ -288,6 +288,12 @@ For the openers and transitions offered during the interview, items 1, 3 and 5 a
 - [ ] Does the close ask a question or make an offer the author stated, not a generic appeal, summary or teaser?
 - [ ] If a register reference exists, do the draft's measurements match it (the hard limits in "First Person" still apply)?
 
+### 2c0. Structure Along the Story, and Check the Author's Other Posts
+
+Order the sections along the path the reader can follow: the life of one item, the order a problem shows up, the steps of a method. Each section is one moment on that path, with one job. Put the key definition in the introduction, not mid-post.
+
+Before drafting and before publishing, read the author's earlier posts on nearby topics. Related ideas may come back, but no paragraph may repeat one: say it once and link to the earlier post, and start the new section where the old one stopped.
+
 ### 2c. Think Before Applying a Change Request
 
 An author's change request is a direction, not a patch to paste. Before applying it, ask what it does to the whole post: does the sequence still make sense, does each section still have one job, does the reader still learn something at each step? If the change shows the structure is wrong (sections in no clear order, the key idea buried mid-post, two sections saying the same thing), propose the better structure to the author instead of patching one spot.

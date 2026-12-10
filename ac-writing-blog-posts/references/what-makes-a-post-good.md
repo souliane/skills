@@ -34,6 +34,11 @@ stricter (sources, first person, tone).
   back, parts that depend on each other. Two boxes side by side, or a list in a
   frame, are a table: use a table or bullets. Never draw one because it looks
   nicer.
+- **Look for the story over time.** Most technical posts describe something that
+  moves: one item going through steps, with events that interrupt it or send it
+  back, and what catches each event. Draw that: the main path in one column, the
+  events beside it, arrows for where each one sends the work. This is usually the
+  diagram worth drawing, and it should be proposed without the author asking.
 - **The diagram is the post at a glance.** Someone who only looks at it gets the
   whole argument: the problem, the main ideas, the conclusion. A diagram that only
   repeats the headings is decoration; drop it or redo it.
