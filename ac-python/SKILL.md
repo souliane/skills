@@ -127,6 +127,28 @@ User says: "Add a `LoanApplication` data model with validation"
 - Pick the straightforward solution. If it doesn't exist, reconsider the design.
 - Do not fight third-party frameworks — follow their intended patterns.
 
+### Code that agents can work on
+
+Coding agents read only the context they are given and trust what they read. The
+code shape that helps them is the one that helps a new teammate:
+
+- **One obvious home per rule.** Each rule is enforced in one place, so an agent
+  that finds it has found all of it ("Behaviour Lives With the Data It Owns").
+- **Checks next to the code they guard**, not in a distant hook or decorator
+  ([Ronacher](https://lucumr.pocoo.org/2025/6/12/agentic-coding/): "Keep important
+  checks local").
+- **Explicit over magic.** No metaclass tricks, import-time registries or
+  monkeypatched globals; plain calls an agent can follow with grep (same source:
+  "Simple code significantly outperforms complex code in agentic contexts").
+- **One command runs the tests**, and a change starts from a failing test
+  ([Willison](https://simonwillison.net/guides/agentic-engineering-patterns/):
+  red/green TDD).
+- **Structural and behavioural changes in separate commits**
+  ([Beck](https://newsletter.kentbeck.com/p/augmented-coding-beyond-the-vibes)).
+- **Small, focused files**, so the context an agent loads is the context it needs
+  ([Böckeler](https://martinfowler.com/articles/exploring-gen-ai/context-engineering-coding-agents.html):
+  effectiveness drops with too much context).
+
 ## Review Checklist
 
 ### Style

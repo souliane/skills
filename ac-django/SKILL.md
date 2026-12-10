@@ -140,6 +140,7 @@ Fat models win for small and medium models — the default, not a dogma.
 - This matches the Django docs and James Bennett's "no service layer" position: the models, with their managers/querysets, _are_ the API other code talks to.
 - No `services.py` for domain logic **by default**.
 - No repository layer over the ORM: managers and querysets are the data API. Interfaces only at outside edges (`ac-python`, "Interfaces Only at Outside Edges").
+- Fat models also suit coding agents: one model file holds the rules for its data. See `ac-python`, "Code that agents can work on".
 
 Fat models stop being good once a model turns into a **god object**. A fat model is a model with rich, cohesive behavior over _its own_ data; a god object is one model that has accreted unrelated concerns and orchestration until no one can read it end to end. See "When a fat model becomes a god object" below for the signals and the escalation ladder — the escapes are _not_ a reflex service layer.
 
