@@ -49,6 +49,9 @@ stricter (sources, first person, tone).
   tall stack of boxes, no arrow that suggests something the post does not say.
   With Mermaid, set the theme in an `%%{init: ...}%%` line (`theme: base`,
   `fontFamily`, `wrappingWidth`) and style nodes with `classDef`.
+- **Sharp and readable everywhere.** Export at two to three times the display
+  width (a column is about 700 pixels, so 1,400 to 2,100 pixels wide) and on a
+  white background, never transparent: dark text disappears in a dark theme.
 - **Render it and look at it before showing it.** Then send the image to the author
   for review, next to the current version when you replace one.
 
