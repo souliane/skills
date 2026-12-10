@@ -1,6 +1,6 @@
 ---
 name: ac-django
-description: Django bible for Django 6.1 with a trailing Django 5.2 LTS section and optional DRF. Fat Models doctrine with migrations, transactions, security, testing, and tooling. Use when writing Django models, views, forms, serializers, migrations, tests, or reviewing Django code. Do NOT use for project-specific Django patterns (load the project overlay skill instead).
+description: Django guidelines for Django 6.1 with a trailing Django 5.2 LTS section and optional DRF. Fat Models doctrine with migrations, transactions, security, testing, and tooling. Use when writing Django models, views, forms, serializers, migrations, tests, or reviewing Django code. Do NOT use for project-specific Django patterns (load the project overlay skill instead).
 compatibility: python3. Knowledge-only skill with no external tool requirements beyond a Django codebase.
 requires:
   - ac-python
@@ -9,7 +9,7 @@ metadata:
   subagent_safe: true
 ---
 
-# Django Bible (Django 6 · optional DRF)
+# Django Guidelines (Django 6 · optional DRF)
 
 **Targets:** Django **6.1** on Python **3.15** (Django 6.1.3 or later) · **Previous line:** Django **5.2 LTS** (trailing section) · **API:** DRF _when you choose it_
 
@@ -74,7 +74,7 @@ you update it.
 | [`references/views-and-templates.md`](references/views-and-templates.md) | Views, forms, templates, partials, HTMX, file uploads, i18n, middleware, management commands, connection pooling, reference snippets | View/template work, form handling, HTMX, uploads |
 | [`references/background-and-infra.md`](references/background-and-infra.md) | Background tasks, security, settings, observability, caching, async | Tasks, deployment, logging, caching, async views |
 | [`references/admin-and-drf.md`](references/admin-and-drf.md) | Django Admin, DRF serializers, viewsets, permissions, pagination, versioning | Admin customization, API endpoints |
-| [`references/testing-and-tooling.md`](references/testing-and-tooling.md) | Testing bible, Factory Boy, tooling, DX enforcement | Writing tests, CI setup, linting |
+| [`references/testing-and-tooling.md`](references/testing-and-tooling.md) | Testing, Factory Boy, tooling, DX enforcement | Writing tests, CI setup, linting |
 | [`references/antipatterns.md`](references/antipatterns.md) | django-antipatterns.com tips, patterns | Code review, avoiding common mistakes |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Common Django errors and fixes | Diagnosing migration, N+1, on_commit issues |
 
@@ -95,7 +95,7 @@ When both ac-django and ac-python are loaded, the following Django-specific rule
 | Test data factories | `build_...()` plain functions | Factory Boy with `DjangoModelFactory`, traits, `build()` / `create()` |
 | Shared setup | pytest fixtures | `setUpTestData()` (class-level, faster for DB-backed tests) |
 | Time mocking | any (`freezegun`, `time_machine`, etc.) | `time_machine` (house default) |
-| CLI entry points | standalone `typer` scripts | management commands with `django-typer`'s `TyperCommand` (typed `handle()` signature); `BaseCommand`/`argparse` only where the project already uses it |
+| CLI entry points | standalone `typer` scripts | management commands on Django's `BaseCommand`: `add_arguments()` plus a typed `handle()`; `django-typer` only where the project already uses it |
 
 All other ac-python guidelines (style, typing, OOP, imports, ruff config) apply unchanged in Django projects.
 
@@ -120,7 +120,7 @@ User says: "Add a postal_code field to the Address model"
 
 1. Load [`references/models-and-schema.md`](references/models-and-schema.md) for field types and constraints
 2. Load [`references/transactions-and-migrations.md`](references/transactions-and-migrations.md) for migration safety
-3. Add field to model with appropriate validators, constraints, and `db_index` if queried
+3. Add the field with a DB constraint for any rule that must always hold (validators only for form/serializer feedback), and `db_index` if queried
 4. Create migration, verify with `makemigrations --check`
 5. Add factory trait for the new field in tests
 

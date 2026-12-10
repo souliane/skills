@@ -1,4 +1,4 @@
-# Admin and DRF Bible (Sections 15, 17)
+# Admin and DRF (Sections 15, 17)
 
 > Load when working on Django Admin customization or DRF API endpoints.
 
@@ -84,7 +84,7 @@ class AuditLogAdmin(admin.ModelAdmin):
 
 ---
 
-## 17. DRF Bible
+## 17. DRF
 
 DRF docs: <https://www.django-rest-framework.org/>
 

@@ -1,10 +1,10 @@
-# Models & Schema Bible + QuerySets (Sections 4–5)
+# Models, Schema and QuerySets (Sections 4–5)
 
 > Load when working on model changes, query optimization, or schema design.
 
 ---
 
-## 4. Models & schema bible
+## 4. Models and schema
 
 Minimum supported databases (6.1+): PostgreSQL 15+, MySQL 8.4+, MariaDB 10.11+, SQLite 3.37+.
 
@@ -25,6 +25,7 @@ Minimum supported databases (6.1+): PostgreSQL 15+, MySQL 8.4+, MariaDB 10.11+, 
 ### 4.2 Field semantics (docs-aligned)
 
 - `null` controls DB nullability; `blank` controls validation.
+- Validators and `clean()` run in `full_clean()`, which `ModelForm` and the admin call. `save()`, `objects.create()`, `bulk_create()` and `update()` do not. A rule that must hold for every write is a `CheckConstraint` / `UniqueConstraint`; a model method that takes outside input calls `self.full_clean()` before `save()`. Do not override `save()` to call `full_clean()`.
 - Avoid `null=True` on strings unless tri-state semantics are required.
 - `choices` can be a callable instead of a static list/mapping — use it for choices that change without a schema change (settings-driven, looked up from another table, a third-party inventory like currencies/timezones). Migrations serialize the function reference, not the values, so the list changing never produces a no-op migration ([Adam Johnson](https://adamj.eu/tech/2025/05/03/django-choices-change-without-migration/)). Doesn't help if the choices are also enforced by a DB-level constraint — that still needs its own migration.
 

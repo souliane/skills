@@ -7,7 +7,7 @@ metadata:
   subagent_safe: true
 ---
 
-# Python Bible (Python 3.15)
+# Python Guidelines (Python 3.15)
 
 **Targets:** Python **3.15** · **Previous line:** Python **3.14** (trailing section) · **Tooling:** uv · ruff · ty · prek · pytest
 

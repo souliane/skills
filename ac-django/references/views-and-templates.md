@@ -283,21 +283,18 @@ class Article(models.Model):
 
 
 # myapp/management/commands/backfill_slugs.py
-from typing import Annotated
-
-import typer
-from django_typer.management import TyperCommand
+from django.core.management.base import BaseCommand, CommandParser
 
 
-class Command(TyperCommand):
+class Command(BaseCommand):
     help = "Backfill slugs for articles missing them"
 
-    def handle(
-        self,
-        *,
-        batch_size: Annotated[int, typer.Option(help="Rows per bulk update")] = 500,
-        dry_run: Annotated[bool, typer.Option("--dry-run", help="Only count")] = False,
-    ) -> None:
+    def add_arguments(self, parser: CommandParser) -> None:
+        parser.add_argument("--batch-size", type=int, default=500, help="Rows per bulk update")
+        parser.add_argument("--dry-run", action="store_true", help="Only count")
+
+    # Options arrive as keyword arguments, so they can be typed.
+    def handle(self, *args: object, batch_size: int, dry_run: bool, **options: object) -> None:
         if dry_run:
             self.stdout.write(f"{Article.objects.filter(slug='').count()} articles without slugs")
             return
@@ -310,6 +307,7 @@ class Command(TyperCommand):
 - Always add `--dry-run` for data-modifying commands.
 - Process in batches to limit memory and lock duration.
 - Use `self.stdout.write` (not `print`) for output.
+- Fail with `raise CommandError("...")`, never `sys.exit()` or `typer.Exit`: under `call_command` only `CommandError` reliably reaches the caller. Test the failure with `assertRaises(CommandError)`.
 - Management commands are the right place for one-off data backfills, not data migrations (when the backfill is large or external).
 
 ---

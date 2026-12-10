@@ -1,10 +1,10 @@
-# Testing Bible and Tooling (Sections 18–19)
+# Testing and Tooling (Sections 18–19)
 
 > Load when writing tests, setting up CI, or configuring linting.
 
 ---
 
-## 18. Testing Bible
+## 18. Testing
 
 ### 18.1 House defaults
 
@@ -12,6 +12,18 @@
 - Shared setup: `setUpTestData()`
 - Time mocking: `time_machine`
 - Parametrization: `unittest_parametrize`
+
+### 18.1a `on_commit` callbacks in `TestCase`
+
+`TestCase` rolls each test back, so `transaction.on_commit()` callbacks never run. Wrap the call ([docs](https://docs.djangoproject.com/en/6.1/topics/testing/tools/#django.test.TestCase.captureOnCommitCallbacks)):
+
+```py
+with self.captureOnCommitCallbacks(execute=True) as callbacks:
+    order.mark_paid()
+self.assertEqual(len(callbacks), 1)
+```
+
+Do not switch to `TransactionTestCase` just for this.
 
 ### 18.2 Factory Boy: explicitness + traits
 

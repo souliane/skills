@@ -10,19 +10,16 @@ src/mypackage/models.py        → tests/test_models.py
 src/mypackage/utils/parser.py  → tests/utils/test_parser.py
 ```
 
-### Test class and method naming mirror the subject
+### Test class mirrors the subject, test name states the behaviour
 
 ```python
-# src/mypackage/api.py
-class AssetService:
-    def average_percent(self) -> Decimal: ...
-
-
 # tests/test_api.py
 class TestAssetService:
-    def test_average_percent(self) -> None: ...
-    def test_average_percent_empty(self) -> None: ...
+    def test_average_percent_weights_by_amount(self) -> None: ...
+    def test_average_percent_is_zero_without_assets(self) -> None: ...
 ```
+
+The class is named after the class or module under test. The method says what should happen and when, not just which method is called.
 
 ### Use `build_...` factories for test data
 
@@ -254,7 +251,7 @@ uv run pytest                  # full test suite
 
 **Rule: all Python scripts with CLI input MUST use typer + uv shebang + uv inline metadata.**
 
-Never use raw `sys.argv` parsing or `argparse`. Use `typer` — it derives the CLI from type-annotated function signatures and provides automatic `--help`, validation, and tab completion for free.
+In standalone scripts, never use raw `sys.argv` parsing or `argparse`; Django management commands follow `ac-django`. Use `typer` — it derives the CLI from type-annotated function signatures and provides automatic `--help`, validation, and tab completion for free.
 
 #### Required boilerplate
 
