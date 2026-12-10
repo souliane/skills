@@ -3,7 +3,7 @@ name: ac-writing-blog-posts
 description: Write blog articles and generate social media posts to promote them. Use when user says "blog", "article", "write post", "blog post", or wants to create/update a blog article or generate social media content.
 compatibility: Any agent that can read/write files.
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   subagent_safe: true
 ---
 
@@ -254,8 +254,21 @@ After assembling the draft, verify:
 - [ ] Tone is humble and non-pretentious
 - [ ] No over-selling, inflated language, or false paternity claims
 - [ ] All links are valid
-- [ ] Fresh: right before publishing, every claim about the author's setup is re-checked against the current code, and every ecosystem claim (versions, features, other projects) against its live source. The source audit records the check date per claim. Drop what is stale, or common knowledge by now
+- [ ] Fresh: the fact-check (2a) ran right before publishing, with a check date per claim. Drop what is stale, or common knowledge by now
 - [ ] Code examples are correct and runnable
+
+### 2a. Fact-Check (Non-Negotiable)
+
+Run it on every draft before publishing, and on every existing post (published or not) when the author asks for a review. A fact-check looks for statements a careful reader could call untrue. It does not judge style.
+
+- **Each claim against its source.** Claims about the author's own system: the code. External claims (quotes, attributions, other products, commands, flags, config keys, prices, numbers): the live source, fetched now. Record the evidence (`file:line`, commit, URL) and the check date per claim.
+- **Judge a post at the right date.** A new draft must be true today. A published post describes things as they were when it went out: a claim that was true then and changed later is not an error, unless the post presents it as permanent. Check those against the repository history at the publication date (`git log --before=<date>`, `git show <commit>:<path>`).
+- **Comparisons.** When a post says something only one kind of tool can do, check the tools it is compared with. Drop the claim if any of them already does it.
+- **Links.** A new post has no dead link. In older posts, dead links are acceptable.
+- **Report, then ask.** List the findings worst first, with the quote, why it is wrong, the evidence and a minimal correction. Ask the author about them one at a time. Never edit a published post or change its status without the author's yes on that exact change.
+- **Security wording.** If a sentence about a security mechanism is wrong, say only that it needs a check, in the conversation. Never describe a weakness or a bypass.
+
+Large reviews can be split across sub-agents, one group of posts each, with these rules in each brief.
 
 ### 2b. Voice Check Before Showing the Assembled Draft
 
