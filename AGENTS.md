@@ -74,3 +74,89 @@ floor is a property of the whole suite.
 
 - Generic/framework skills (`ac-django`, `ac-python`) must **not** contain project-specific or proprietary details.
 - Project-specific skills (in overlay repos) may reference their project freely but must not leak into generic skills.
+
+## Version policy (`ac-python`, `ac-django`)
+
+Maintainer rules for keeping the two language skills on one current line. `tests/test_version_policy.py` enforces the phrasing.
+
+### `ac-python`
+
+`ac-python` documents **one** Python line: the current one. Keep it that way when
+you update it.
+
+- **Main path = the current feature release.** Today that is Python **3.15**. When
+  3.16 ships, the main path moves to it in the same edit.
+- **Unmarked prose means the current line, and there is no marker form.** Python
+  ships features only in a feature release, and the main path always *is* the
+  current feature release — so nothing in it can post-date the line, and a version
+  suffix would have nothing to qualify. (This is where the sibling `ac-django`
+  policy differs: Django adds features *within* a line, so it needs version
+  markers; Python does not.) Do not write "On Python 3.X+, ..." or "if you are on
+  3.13" in the main path — a conditional in the main path is the defect this rule
+  exists to stop.
+- **Older lines get one trailing section each, at the end of `SKILL.md`**, and
+  nothing anywhere else — the reference files carry the current line only and get
+  no trailing section of their own. Today that is `## Previous line: Python 3.14`.
+  It carries the diff a reader on that version needs: what is missing, what to
+  use instead, and what to change on upgrade.
+- **Research order when refreshing.** `https://docs.python.org/3/whatsnew/` and
+  the library reference first. Then the sources already cited under Canonical
+  Sources. Blogs and newsletters last, briefly, for what the docs do not cover.
+- **Rotation.** Each October a new line ships: re-base unmarked prose on it,
+  replace the trailing section with the line being retired, drop stale markers.
+
+### `ac-django`
+
+`ac-django` documents **one** Django line: the current one. Keep it that way when
+you update it.
+
+- **Main path = the current feature release.** Today that is Django **6.1**. When
+  a newer feature release lands, the main path moves to it in the same edit.
+- **Unmarked prose means the first release of the current line** — Django **6.0**.
+  Anything the line gained *after* that carries a `(6.1+)` marker placed right
+  after the API or feature it qualifies: `` `QuerySet.fetch_mode()` (6.1+) ``. One
+  form only. Do not write "Django X.Y+ adds", "new in X.Y", "as of X.Y", or a
+  `### Django X.Y note` heading — the marker is the whole convention, and it is
+  only useful if it is the only one.
+- **Older lines get one trailing section each, at the end of `SKILL.md`**, and
+  nothing anywhere else — the reference files carry the current line only and get
+  no trailing section of their own. Today that is
+  `## Previous line: Django 5.2 LTS`. It carries the diff a reader on that
+  version needs: what is missing, what to use instead, and what to change on
+  upgrade. A version note interrupting the main path is a defect — move it down.
+- **Research order when refreshing.** Release notes and official docs first
+  (`docs.djangoproject.com/en/<version>/releases/<version>/` and the topic
+  pages they link). Then the authors already cited under the skill's Canonical Sources. Blogs
+  and newsletters last, briefly, for what the docs do not cover.
+- **Rotation.** When Django releases the next line, the current trailing section
+  is replaced by the line being retired, unmarked prose is re-based on the new
+  line's first release, and markers below that release are dropped. Django 6.2 is
+  the last release under the `A.B` scheme; the next feature releases are Django
+  2028 and 2029. "Current line" then means the newest such release, and the same
+  rules apply unchanged.
+
+## Trigger QA (release gate)
+
+Before shipping changes to `ac-python` or `ac-django`, check activation with these prompts. If a skill under- or over-triggers, tighten its `description` cues.
+
+### `ac-python`
+
+- Should trigger:
+  - "Write a CLI script that processes CSV files."
+  - "Review this Python class for design issues."
+  - "Set up testing for this Python microservice."
+- Should NOT trigger:
+  - "Set up git worktrees for a ticket."
+  - "Implement project delivery workflow."
+  - "Create a Notion research summary."
+
+### `ac-django`
+
+- Should trigger:
+  - "Add a Django model field and migration."
+  - "Review this DRF serializer and queryset for performance issues."
+  - "Fix this Django transaction/on_commit bug."
+- Should NOT trigger:
+  - "Set up git worktrees for a ticket."
+  - "Implement project delivery workflow and create an MR."
+  - "Create a Notion research summary."

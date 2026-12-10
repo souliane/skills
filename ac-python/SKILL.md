@@ -11,31 +11,7 @@ metadata:
 
 **Targets:** Python **3.15** · **Previous line:** Python **3.14** (trailing section) · **Tooling:** uv · ruff · ty · prek · pytest
 
-## Version Policy
-
-This skill documents **one** Python line: the current one. Keep it that way when
-you update it.
-
-- **Main path = the current feature release.** Today that is Python **3.15**. When
-  3.16 ships, the main path moves to it in the same edit.
-- **Unmarked prose means the current line, and there is no marker form.** Python
-  ships features only in a feature release, and the main path always *is* the
-  current feature release — so nothing in it can post-date the line, and a version
-  suffix would have nothing to qualify. (This is where the sibling `ac-django`
-  policy differs: Django adds features *within* a line, so it needs version
-  markers; Python does not.) Do not write "On Python 3.X+, ..." or "if you are on
-  3.13" in the main path — a conditional in the main path is the defect this rule
-  exists to stop.
-- **Older lines get one trailing section each, at the end of `SKILL.md`**, and
-  nothing anywhere else — the reference files carry the current line only and get
-  no trailing section of their own. Today that is `## Previous line: Python 3.14`.
-  It carries the diff a reader on that version needs: what is missing, what to
-  use instead, and what to change on upgrade.
-- **Research order when refreshing.** `https://docs.python.org/3/whatsnew/` and
-  the library reference first. Then the sources already cited under Canonical
-  Sources. Blogs and newsletters last, briefly, for what the docs do not cover.
-- **Rotation.** Each October a new line ships: re-base unmarked prose on it,
-  replace the trailing section with the line being retired, drop stale markers.
+Unmarked text is Python 3.15; the trailing section lists what differs on 3.14.
 
 ## Canonical Sources
 
@@ -57,21 +33,6 @@ you update it.
 ## Dependencies
 
 Standalone. `ac-django` builds on this skill: for Django code load both, and its Overrides table says where Django differs.
-
-## Trigger QA (Release Gate)
-
-Before shipping skill changes, validate activation behavior with sample prompts:
-
-- Should trigger:
-  - "Write a CLI script that processes CSV files."
-  - "Review this Python class for design issues."
-  - "Set up testing for this Python microservice."
-- Should NOT trigger:
-  - "Add a Django model field and migration."
-  - "Set up git worktrees for a ticket."
-  - "Implement project delivery workflow."
-
-If behavior under-triggers or over-triggers, tighten `description` cues before release.
 
 ## Example: Adding a new data model
 
@@ -187,7 +148,7 @@ Apply to **full files** touched by the diff, not just changed lines:
 - [ ] behaviour is placed as "Behaviour Lives With the Data It Owns" says (`references/oop-and-design.md`)
 - [ ] no ports-and-adapters or repository layer over the project's own code; a `Protocol` only at an outside edge with several implementations or a test double
 - [ ] no god-module (single file mixing unrelated concerns — CLI wiring + business logic + subprocess management = split)
-- [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml` beyond the `python-boilerplate` baseline
+- [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml`
 - [ ] tests assert behavior through public interfaces, not by patching private functions or asserting subprocess command lists
 
 ### Testing

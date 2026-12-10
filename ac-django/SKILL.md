@@ -1,6 +1,6 @@
 ---
 name: ac-django
-description: Django guidelines for Django 6.1 with a trailing Django 5.2 LTS section and optional DRF. Fat Models doctrine with migrations, transactions, security, testing, and tooling. Use when writing Django models, views, forms, serializers, migrations, tests, or reviewing Django code. Do NOT use for project-specific Django patterns (load the project overlay skill instead).
+description: Django guidelines for Django 6.1 with a trailing Django 5.2 LTS section and optional DRF. Fat Models doctrine with migrations, transactions, security, testing, and tooling. Use when writing Django models, views, forms, serializers, migrations, tests, or reviewing Django code. Do NOT use for project-specific Django patterns (follow the project's own skill or agent instructions instead).
 compatibility: python3. Knowledge-only skill with no external tool requirements beyond a Django codebase.
 requires:
   - ac-python
@@ -13,35 +13,7 @@ metadata:
 
 **Targets:** Django **6.1** on Python **3.15** (Django 6.1.3 or later) · **Previous line:** Django **5.2 LTS** (trailing section) · **API:** DRF _when you choose it_
 
-## Version Policy
-
-This skill documents **one** Django line: the current one. Keep it that way when
-you update it.
-
-- **Main path = the current feature release.** Today that is Django **6.1**. When
-  a newer feature release lands, the main path moves to it in the same edit.
-- **Unmarked prose means the first release of the current line** — Django **6.0**.
-  Anything the line gained _after_ that carries a `(6.1+)` marker placed right
-  after the API or feature it qualifies: `` `QuerySet.fetch_mode()` (6.1+) ``. One
-  form only. Do not write "Django X.Y+ adds", "new in X.Y", "as of X.Y", or a
-  `### Django X.Y note` heading — the marker is the whole convention, and it is
-  only useful if it is the only one.
-- **Older lines get one trailing section each, at the end of `SKILL.md`**, and
-  nothing anywhere else — the reference files carry the current line only and get
-  no trailing section of their own. Today that is
-  `## Previous line: Django 5.2 LTS`. It carries the diff a reader on that
-  version needs: what is missing, what to use instead, and what to change on
-  upgrade. A version note interrupting the main path is a defect — move it down.
-- **Research order when refreshing.** Release notes and official docs first
-  (`docs.djangoproject.com/en/<version>/releases/<version>/` and the topic
-  pages they link). Then the authors already cited under Canonical Sources. Blogs
-  and newsletters last, briefly, for what the docs do not cover.
-- **Rotation.** When Django releases the next line, the current trailing section
-  is replaced by the line being retired, unmarked prose is re-based on the new
-  line's first release, and markers below that release are dropped. Django 6.2 is
-  the last release under the `A.B` scheme; the next feature releases are Django
-  2028 and 2029. "Current line" then means the newest such release, and the same
-  rules apply unchanged.
+Unmarked text means Django 6.0; `(6.1+)` marks later additions; the trailing section lists what differs on 5.2 LTS.
 
 ## Canonical Sources
 
@@ -61,6 +33,9 @@ you update it.
 - James Bennett — "Litestar is worth a look" (reaffirms no-service-layer specifically for Django, while allowing it for less-opinionated frameworks): <https://www.b-list.org/weblog/2025/aug/06/litestar/>
 - DabApps — model encapsulation (rule-carrying state changes go through model or manager methods): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
 - HackSoft Django Styleguide — the service-layer / `selectors.py` camp (one option, not this skill's default): <https://github.com/HackSoftware/Django-Styleguide>
+- Django docs — Managers (row-level → model methods, table-level → manager/QuerySet methods): <https://docs.djangoproject.com/en/6.1/topics/db/managers/#adding-extra-manager-methods>
+- Luke Plant — "Django Views — The Right Way" (functions over classes, anti-over-abstraction): <https://spookylukey.github.io/django-views-the-right-way/>
+- Simon Crowe — "Django Service Layers: Beyond Fat Models vs. Enterprise Patterns" (argues for a simple function-based service layer; only the plain-function shape is used here): <https://simoncrowe.hashnode.dev/django-service-layers-beyond-fat-models-vs-enterprise-patterns>
 - DRF docs: <https://www.django-rest-framework.org/>
 - Factory Boy best practices: <https://github.com/camilamaia/factory-boy-best-practices>
 
@@ -75,14 +50,13 @@ you update it.
 | [`references/background-and-infra.md`](references/background-and-infra.md) | Background tasks, security, settings, observability, caching, async | Tasks, deployment, logging, caching, async views |
 | [`references/admin-and-drf.md`](references/admin-and-drf.md) | Django Admin, DRF serializers, viewsets, permissions, pagination, versioning | Admin customization, API endpoints |
 | [`references/testing-and-tooling.md`](references/testing-and-tooling.md) | Testing, Factory Boy, tooling, DX enforcement | Writing tests, CI setup, linting |
+| [`rules/README.md`](rules/README.md) | The prek hooks this skill ships, and how to grandfather existing violations | Adding the hooks to a repo |
 | [`references/antipatterns.md`](references/antipatterns.md) | django-antipatterns.com tips, patterns | Code review, avoiding common mistakes |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Common Django errors and fixes | Diagnosing migration, N+1, on_commit issues |
 
 ## Dependencies
 
 Requires `ac-python` (declared via the `requires:` frontmatter field). This skill layers Django-specific rules on top of ac-python's generic Python guidelines — see "Overrides When Loaded Alongside ac-python" below.
-
-When used alongside lifecycle skills, provides Django best practices context for Django projects using the worktree workflow.
 
 ## Overrides When Loaded Alongside ac-python
 
@@ -98,21 +72,6 @@ When both ac-django and ac-python are loaded, the following Django-specific rule
 | CLI entry points | standalone `typer` scripts | management commands on Django's `BaseCommand`: `add_arguments()` plus a typed `handle()`; `django-typer` only where the project already uses it |
 
 All other ac-python guidelines (style, typing, OOP, imports, ruff config) apply unchanged in Django projects.
-
-## Trigger QA (Release Gate)
-
-Before shipping skill changes, validate activation behavior with sample prompts:
-
-- Should trigger:
-  - "Add a Django model field and migration."
-  - "Review this DRF serializer and queryset for performance issues."
-  - "Fix this Django transaction/on_commit bug."
-- Should NOT trigger:
-  - "Set up git worktrees for a ticket."
-  - "Implement project delivery workflow and create an MR."
-  - "Create a Notion research summary."
-
-If behavior under-triggers or over-triggers, tighten `description` cues before release.
 
 ## Example: Adding a new model field
 
@@ -207,7 +166,7 @@ features above are removed in Django 2028.
 
 ## Settled Style Conventions
 
-If the project documents a different convention (its contributing guide, agent instructions file, or overlay skill), follow the project. Otherwise:
+If the project documents a different convention (its contributing guide, its own skill or agent instructions), follow the project. Otherwise:
 
 - **Optional reverse one-to-one:** catch the specific exception — `try: place.restaurant` / `except ObjectDoesNotExist:`. Never `except AttributeError`. No `hasattr`/`getattr` guards for attributes the type already declares; narrow the type instead (see `ac-python`).
 - **Fetch-if-present:** `obj = qs.first()` then `if obj is None:`. Not `exists()` followed by `first()` — that is two queries with a gap between them. Use `exists()` only when the object itself is not needed.
@@ -271,16 +230,6 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 
 **Companion reads (`selectors.py`).** Independently of the write-side ladder, complex cross-model **read** operations (reporting/dashboards) that don't belong on any one QuerySet can live in `selectors.py` returning typed DTOs. Selectors are read-only; they never mutate.
 
-### Sources for this doctrine
-
-- Django docs — Managers: row-level → Model methods, table-level → Manager/QuerySet methods: <https://docs.djangoproject.com/en/6.1/topics/db/managers/#adding-extra-manager-methods>
-- James Bennett — "Against service layers in Django" + followup ("More on service layers"): <https://www.b-list.org/weblog/2020/mar/16/no-service/> · <https://www.b-list.org/weblog/2020/mar/23/still-no-service/>
-- James Bennett — "Litestar is worth a look" (reaffirms the no-service-layer position specifically for Django): <https://www.b-list.org/weblog/2025/aug/06/litestar/>
-- DabApps — "Django models, encapsulation and data integrity" (rule-carrying state changes go through model or manager methods): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
-- Luke Plant — "Django Views — The Right Way" (functions over classes, anti-over-abstraction): <https://spookylukey.github.io/django-views-the-right-way/>
-- HackSoft Django Styleguide — the service-layer / `selectors.py` camp (the rung-(e) style, presented as one option not the default): <https://github.com/HackSoftware/Django-Styleguide>
-- Simon Crowe — "Django Service Layers: Beyond Fat Models vs. Enterprise Patterns" (argues for a simple function-based service layer; only the plain-function shape is used here): <https://simoncrowe.hashnode.dev/django-service-layers-beyond-fat-models-vs-enterprise-patterns>
-
 ## Review Checklists
 
 ### Domain rules / Fat Model
@@ -328,7 +277,7 @@ Apply to **full files** touched by the diff, not just changed lines:
 - [ ] views and management commands only orchestrate — no invariants, no workflow rules
 - [ ] no god-module (single file mixing unrelated concerns) and no god-object (single model that has accreted unrelated concerns / multi-model orchestration)
 - [ ] multi-model workflows are placed as the placement table says (rungs c and d), never in `save()`
-- [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml` beyond the `python-boilerplate` baseline
+- [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml`
 - [ ] `services.py` (if present) is scoped to external API orchestration (Stripe, AWS) and holds no DB business logic — a project-wide service layer is a documented team decision, not the default
 
 ### Testing
@@ -338,56 +287,7 @@ Apply to **full files** touched by the diff, not just changed lines:
 
 ## Enforcement via prek
 
-The testing conventions above that are deterministically checkable ship as prek
-hooks in this repo (`.pre-commit-hooks.yaml` + `ac-django/rules/`). The AST-shaped
-checks are [ast-grep](https://ast-grep.github.io) YAML rules; the
-`pyproject.toml` surface (which ast-grep cannot parse — no TOML language) is a
-tiny standalone Python hook. A consuming repo references them by URL and rev:
-
-```yaml
-- repo: https://github.com/souliane/skills
-  rev: <commit-sha>
-  hooks:
-    - id: ac-django-no-pytest-django-db
-    - id: ac-django-testcase-no-pytest-parametrize
-    - id: ac-django-no-complexity-suppressions
-    - id: ac-django-no-pyproject-complexity
-```
-
-| Hook id | Engine | Fails on |
-| --- | --- | --- |
-| `ac-django-no-pytest-django-db` | ast-grep | any `pytest.mark.django_db` use — the `@pytest.mark.django_db` decorator **and** a module-level `pytestmark = pytest.mark.django_db` (or list). Use `django.test.TestCase`. |
-| `ac-django-testcase-no-pytest-parametrize` | ast-grep | `@pytest.mark.parametrize` on a method **inside a `TestCase` subclass** (pytest silently ignores it there) — use `unittest_parametrize`. Module-level pytest-style functions are not flagged. |
-| `ac-django-no-complexity-suppressions` | ast-grep | a `# noqa: C901`/`PLR09xx` comment in source/tests |
-| `ac-django-no-pyproject-complexity` | standalone | a `C901`/`PLR09xx` entry in a `pyproject.toml` ruff `lint.ignore` / `lint.extend-ignore` / `lint.per-file-ignores` list |
-
-**ast-grep is pinned to `0.44.1`.** The wrapper (`ac-django/rules/astgrep_scan.py`)
-resolves it hermetically via `uvx --from ast-grep-cli==0.44.1 ast-grep` when `uv`
-is on PATH (no system install needed), falling back to a system `ast-grep`.
-
-**They fail-closed, grandfathered INLINE.** With nothing grandfathered every
-violation fails (a fresh consumer gets full enforcement immediately). There is
-**no baseline file and no count cap** — existing violations are grandfathered in
-place:
-
-- **ast-grep rules** — add ast-grep's native opt-out comment on the line above
-  the violation: `# ast-grep-ignore[<rule-id>]` (e.g.
-  `# ast-grep-ignore[ac-django-no-pytest-django-db]`). It silences only that one
-  rule on that one node; every new (un-ignored) occurrence still fails.
-- **`ac-django-no-pyproject-complexity`** — list each existing entry inline in
-  the consuming repo's hook `args` as `--grandfather <code>@<location>` (e.g.
-  `--grandfather C901@lint.per-file-ignores.scripts/**/*.py`). Any new entry not
-  on the list fails; the list only shrinks as the code improves.
-
-This keeps the ratchet's "tighten-only" property without a data file: the
-grandfather record lives where the violation lives (an inline comment, or the
-consumer's own `.pre-commit-config.yaml`), so it can never drift out of sync with
-the tree.
-
-**Review-only conventions (deliberately not hard-gated).** Factory Boy usage
-and `setUpTestData()` for shared setup are house conventions, but a hook on them
-is too noisy — there are many legitimate non-factory `create()` calls and
-per-test `setUp()` needs. These stay review checklist items, not blocking hooks.
+Four conventions ship as prek hooks: `ac-django-no-pytest-django-db`, `ac-django-testcase-no-pytest-parametrize`, `ac-django-no-complexity-suppressions` and `ac-django-no-pyproject-complexity`. Setup, grandfathering and the review-only conventions are in [`rules/README.md`](rules/README.md).
 
 ## Previous line: Django 5.2 LTS
 

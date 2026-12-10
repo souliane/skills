@@ -74,8 +74,6 @@ When a runtime fact (lifecycle status, ownership, liveness, a claim/lease, a gat
 - A liveness/ownership "leader" or a worker claim belongs in a DB row with a **lease/heartbeat column + expiry**, so a dead holder's claim auto-expires and is reclaimable — not in a file that strands the resource forever when the holder dies.
 - Read-modify-write on a `JSONField` shared across processes must hold the row lock for the **whole** RMW (re-`select_for_update().get()` inside the `atomic()` block, mutate, save), or two processes clobber each other's JSON.
 
-Architectural-review detector for this smell: `ac-reviewing-codebase` codebase-assessment.md §2g and quality-principles.md "One owner per runtime fact".
-
 ---
 
 ## 7. Migrations: safety + zero-drama ops

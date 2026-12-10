@@ -1,7 +1,7 @@
 """The version policy is prose; this is the grep that makes it fail loud.
 
-`ac-django/SKILL.md` and `ac-python/SKILL.md` each carry a "Version Policy"
-section saying the skill documents ONE line — the current one — with in-line
+The repo `AGENTS.md` carries a "Version policy" section for `ac-django` and
+`ac-python`, saying each skill documents ONE line — the current one — with in-line
 additions carrying a `(6.1+)`-shaped marker and everything older confined to a
 single trailing section in `SKILL.md`. Nothing enforced that, so a
 `### Django 5.2 note` heading or an "On Python 3.14+, ..." conditional could
@@ -83,4 +83,4 @@ def test_no_banned_version_phrasing() -> None:
         for text in [path.read_text(encoding="utf-8")]
         for match in BANNED_PHRASING.finditer(text)
     ]
-    assert not violations, "banned version phrasing (see each SKILL.md § Version Policy):\n" + "\n".join(violations)
+    assert not violations, "banned version phrasing (see AGENTS.md § Version policy):\n" + "\n".join(violations)
