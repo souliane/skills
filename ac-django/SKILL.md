@@ -204,21 +204,15 @@ features above are removed in Django 2028.
 - Use business language.
 - Prefer verb methods: `approve()`, `reject()`, `settle()`, `cancel()`.
 
-## Team Style Conventions (ask once, remember)
+## Settled Style Conventions
 
-Some style choices are equally valid — the "right" answer depends on the team. When you encounter one of these for the first time in a project, **ask the user** for their team's preference and save it to the project's `MEMORY.md` (auto-memory) so it persists across sessions.
+If the project documents a different convention (its contributing guide, agent instructions file, or overlay skill), follow the project. Otherwise:
 
-| Topic | Option A | Option B | What to ask |
-| --- | --- | --- | --- |
-| Attribute/relation checks | **LBYL:** `hasattr()`, `isinstance()`, `getattr(obj, attr, default)` | **EAFP:** `try/except AttributeError` | "Does your team prefer LBYL (hasattr/getattr) or EAFP (try/except) for optional attribute and reverse-relation checks?" |
-| Queryset existence checks | `if qs.exists():` then `qs.first()` | `obj = qs.first(); if obj:` | "Single query (`first()` + None check) or explicit `exists()` + `first()`?" |
-| Null handling in serializers | Explicit `allow_null=True` on every nullable field | Rely on model field `null=True` inference | "Explicit `allow_null` on serializer fields, or infer from model?" |
+- **Optional reverse one-to-one:** catch the specific exception — `try: place.restaurant` / `except ObjectDoesNotExist:`. Never `except AttributeError`. No `hasattr`/`getattr` guards for attributes the type already declares; narrow the type instead (see `ac-python`).
+- **Fetch-if-present:** `obj = qs.first()` then `if obj is None:`. Not `exists()` followed by `first()` — that is two queries with a gap between them. Use `exists()` only when the object itself is not needed.
+- **Nullable serializer fields:** on a `ModelSerializer`, let `null=True` on the model drive `allow_null`; do not repeat it. Fields declared explicitly on the serializer get no inference — set `allow_null=True` (and `required=False` where it applies) there.
 
-**Rules:**
-
-- Only ask on the **first occurrence** in a project — never re-ask if already saved.
-- If a project overlay skill already documents the preference, treat that as the answer — don't ask again.
-- Save the answer as a `project` type memory with a descriptive title (e.g., "Django team convention: LBYL for attribute checks").
+Do not ask the user about these. If existing code consistently does otherwise, match it and mention the difference once.
 
 ## Fat Model Doctrine (where logic lives)
 
