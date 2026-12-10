@@ -28,7 +28,7 @@
 
 ## Editing quality
 
-- [ ] The README follows `ac-writing-blog-posts` universal voice rules and the selected author profile.
+- [ ] The prose is plain and humble, and follows the selected voice profile if there is one.
 - [ ] No keynote opener, hype, watershed story, feature wall, badge wallpaper, or repeated caveat remains.
 - [ ] Each paragraph helps the reader decide, start, understand, operate, or contribute.
 - [ ] Links and anchors resolve locally. Remote links are not called verified unless checked.

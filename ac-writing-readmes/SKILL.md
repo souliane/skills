@@ -12,19 +12,18 @@ Write a useful front door to an open-source project. A reader should quickly und
 
 ## Dependencies
 
-**REQUIRED:** Use `ac-writing-blog-posts` for its universal voice rules: humble, non-pretentious, honest, straight, short, human, and free of marketing. Defer to those rules rather than restating them here.
+Standalone. If the author keeps voice profiles, use them:
 
-Read the author's voice through the same mechanism as that skill:
+1. Read `styles_dir` from `~/.ac-writing-blog-posts.yml`, expanding `~`. If the file or the key is missing, there is no profile.
+2. In that directory, load the author's base profile `<author>.md`, plus a variant `<author>-<voice>.md` if one fits a reference document. Ask when several could fit.
+3. Write the README's prose in that voice.
 
-1. Read `~/.ac-writing-blog-posts.yml`.
-2. Resolve `styles_dir`, expanding `~`. If unset, use `ac-writing-blog-posts/styles/`.
-3. Read the selected base profile and any relevant variant exactly as `ac-writing-blog-posts` specifies.
-
-If no profile exists, write in the universal voice. Do not create or modify a profile unless asked.
+If no profile exists, write plainly. Do not create or modify a profile unless asked.
 
 ## Rules
 
 - Read the repository's `AGENTS.md` or `CLAUDE.md` before editing.
+- Keep the tone plain and humble: describe what the project does, without marketing words.
 - Ground every capability, command, requirement, and architectural claim in current source files or explicit user input.
 - Separate `shipped`, `direction`, and `unknown` while researching. Never turn direction into present tense.
 - Mark a material unresolved claim with `<!-- VERIFY: precise question -->`, or omit it. Never fill a gap with a plausible guess.
