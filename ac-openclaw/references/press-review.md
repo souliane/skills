@@ -132,7 +132,7 @@ jq --arg id "$JOB_ID" \
     }
   }]
 ' ~/.openclaw/cron/jobs.json > ~/.openclaw/cron/jobs.json.new \
-  && python3 -c 'import json,sys; json.load(open("/tmp/j"))' < ~/.openclaw/cron/jobs.json.new \
+  && python3 -c 'import json,sys; json.load(sys.stdin)' < ~/.openclaw/cron/jobs.json.new \
   && mv ~/.openclaw/cron/jobs.json.new ~/.openclaw/cron/jobs.json
 ```
 
