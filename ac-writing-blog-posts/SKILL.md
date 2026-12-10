@@ -3,7 +3,7 @@ name: ac-writing-blog-posts
 description: Write blog articles and generate social media posts to promote them. Use when user says "blog", "article", "write post", "blog post", or wants to create/update a blog article or generate social media content.
 compatibility: Any agent that can read/write files.
 metadata:
-  version: 0.2.0
+  version: 0.4.0
   subagent_safe: true
 ---
 
@@ -32,6 +32,7 @@ This skill is published in a public repository. It must **never** contain user-s
 - **Quantitative claims about the author's experience** ("fifteen percent of my reads", "ten worktrees, half stale", "the hook is twenty lines"). Either come from a measurement the agent ran in this session, or from a user-supplied number, or they're deleted.
 - **Experiments the author did not run** ("when I disabled X for an A/B test", "the first time I ran with metrics", "I tried briefly to give both lanes the same lease"). Fabricated experimental evidence is the highest-stakes invention — it makes a post sound rigorously empirical when it isn't.
 - **Past states of the author's system** ("the file used to be 600 lines", "my first version had X", "after a few weeks I had ten of them"). Verify against `git log -S` / `git blame` / the actual current state of the file before claiming a "before" picture, or ask.
+- **Plans turned into facts.** Keep the author's hedges: "maybe a good idea" or "I want the agent to" stays a wish, never "the agent does". And never imply the author already uses something they are still building, or a disclaimer about what they don't use yet.
 - **Code snippets attributed to the author's codebase.** Copy from the actual file via `Read`. Never reconstruct from a remembered description of what the function does — the reconstruction will be plausible-shaped and wrong.
 
 A design choice that the code, a commit or a ticket shows is not an opinion, so it may be stated; "First Person" below says when to say "I".
@@ -254,8 +255,22 @@ After assembling the draft, verify:
 - [ ] Tone is humble and non-pretentious
 - [ ] No over-selling, inflated language, or false paternity claims
 - [ ] All links are valid
-- [ ] Fresh: right before publishing, every claim about the author's setup is re-checked against the current code, and every ecosystem claim (versions, features, other projects) against its live source. The source audit records the check date per claim. Drop what is stale, or common knowledge by now
+- [ ] Fresh: the fact-check (2a) ran right before publishing, with a check date per claim. Drop what is stale, or common knowledge by now
 - [ ] Code examples are correct and runnable
+
+### 2a. Fact-Check (Non-Negotiable)
+
+Run it on every draft before publishing, and on every existing post (published or not) when the author asks for a review. A fact-check looks for any statement a careful reader could call untrue, not only claims about code. It does not judge style.
+
+- **General statements too.** Flag sweeping or overstated claims ("software engineering is dead", "nobody writes tests anymore", "this tool replaces code review"), absolute words (always, never, everyone, solved), opinions written as facts, and one person's experience written as a rule for everyone. For each, ask the author what they mean, or suggest a wording that is true as written.
+- **Each claim against its source.** Claims about the author's own system: the code. External claims (quotes, attributions, other products, commands, flags, config keys, prices, numbers): the live source, fetched now. Record the evidence (`file:line`, commit, URL) and the check date per claim.
+- **Judge a post at the right date.** A new draft must be true today. A published post describes things as they were when it went out: a claim that was true then and changed later is not an error, unless the post presents it as permanent. Check those against the repository history at the publication date (`git log --before=<date>`, `git show <commit>:<path>`).
+- **Comparisons.** When a post says something only one kind of tool can do, check the tools it is compared with. Drop the claim if any of them already does it.
+- **Links.** A new post has no dead link. In older posts, dead links are acceptable.
+- **Report, then ask.** List the findings worst first, with the quote, why a reader could object, the evidence and a suggested correction or clarifying question. Ask the author about them one at a time. Never edit a published post or change its status without the author's yes on that exact change.
+- **Security wording.** If a sentence about a security mechanism is wrong, say only that it needs a check, in the conversation. Never describe a weakness or a bypass.
+
+Large reviews can be split across sub-agents, one group of posts each, with these rules in each brief.
 
 ### 2b. Voice Check Before Showing the Assembled Draft
 
@@ -272,6 +287,16 @@ For the openers and transitions offered during the interview, items 1, 3 and 5 a
 - [ ] Are headings plain claims, contrasts or the reader's question, with each term defined in one clause on first use?
 - [ ] Does the close ask a question or make an offer the author stated, not a generic appeal, summary or teaser?
 - [ ] If a register reference exists, do the draft's measurements match it (the hard limits in "First Person" still apply)?
+
+### 2c0. Structure Along the Story, and Check the Author's Other Posts
+
+Order the sections along the path the reader can follow: the life of one item, the order a problem shows up, the steps of a method. Each section is one moment on that path, with one job. Put the key definition in the introduction, not mid-post.
+
+Before drafting and before publishing, read the author's earlier posts on nearby topics. Related ideas may come back, but no paragraph may repeat one: say it once and link to the earlier post, and start the new section where the old one stopped.
+
+### 2c. Think Before Applying a Change Request
+
+An author's change request is a direction, not a patch to paste. Before applying it, ask what it does to the whole post: does the sequence still make sense, does each section still have one job, does the reader still learn something at each step? If the change shows the structure is wrong (sections in no clear order, the key idea buried mid-post, two sections saying the same thing), propose the better structure to the author instead of patching one spot.
 
 ### 3. Final Full-Draft Review
 
