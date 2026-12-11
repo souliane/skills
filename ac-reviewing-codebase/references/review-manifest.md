@@ -78,9 +78,9 @@ skipping it is what this file prevents.
       evidence:
 - [ ] `1.6g` Contract verification at every producer/consumer seam (non-negotiable)
       evidence:
-- [ ] `1.6h` Override contracts checked and unmatched methods routed per Rules 9 and 17 (non-negotiable)
+- [ ] `1.6h` Override-contract verification: every overlay method matches a base-class name (non-negotiable). Route unmatched methods per Rules 9 and 17.
       evidence:
-- [ ] `1.6i` Skill load paths checked and missing routes handled per Rules 9 and 17 (non-negotiable)
+- [ ] `1.6i` Routing completeness: every skill has a load path (keyword map, agent frontmatter, or slash command) (non-negotiable). Handle missing routes per Rules 9 and 17.
       evidence:
 - [ ] `1.7` Silenced quality signals hunted: coverage floors, noqa, excludes, per-file-ignores, missing hooks (non-negotiable)
       evidence:
