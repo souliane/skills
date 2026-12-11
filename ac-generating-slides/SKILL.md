@@ -1,9 +1,9 @@
 ---
 name: ac-generating-slides
 description: Generates presentation slides from Markdown using Marp. Use when user says "slides", "presentation", "deck", "marp", or wants to create/update a slide deck.
-compatibility: macOS/Linux, requires Marp CLI and a Chromium-based browser (Chrome, Brave, Edge, Chromium).
+compatibility: macOS/Linux, requires uv (the CLI runs on Python 3.15+), Marp CLI and a Chromium-based browser (Chrome, Brave, Edge, Chromium).
 metadata:
-  version: 0.0.1
+  version: 0.0.2
   subagent_safe: true
 ---
 

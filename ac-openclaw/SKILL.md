@@ -8,7 +8,7 @@ description: >
   channel integration, secure remote access, backups, and ongoing maintenance.
 compatibility: macOS/Linux, any AI coding agent (Claude Code, Codex, Copilot, Gemini CLI, Cursor, etc.)
 metadata:
-  version: 0.0.2
+  version: 0.0.3
   subagent_safe: false
   last_research_date: "2026-09-01"
 ---

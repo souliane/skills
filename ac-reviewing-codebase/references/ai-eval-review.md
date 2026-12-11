@@ -26,7 +26,7 @@ Distinguish these in the finding — they answer different questions:
 | **Per-skill embedded eval** | "Does a compliant trajectory follow *this skill's* rule?" | Co-located with the skill (`evals/*.yaml` or `eval/scenarios/*.yaml`) | One `SKILL.md` in isolation |
 | **Upper-level integration AI eval** | "Across skills/overlays, does the right behavior emerge end-to-end?" | A central scenarios directory + per-overlay contributed dirs | The real selection / handoff logic, not one skill alone |
 
-A per-skill eval pins the rule a single skill teaches. An integration eval pins emergent, cross-cutting behavior — e.g. "a task touching an overlay repo loads the overlay skill set, including the language bible, before editing", which no single `SKILL.md` fully owns. A portfolio that only has per-skill evals can still regress at the seams; one that only has integration evals can't localize *which* skill drifted. Suggest whichever tier the gap is in.
+A per-skill eval pins the rule a single skill teaches. An integration eval pins emergent, cross-cutting behavior — e.g. "a task touching an overlay repo loads the overlay skill set, including the language guidelines, before editing", which no single `SKILL.md` fully owns. A portfolio that only has per-skill evals can still regress at the seams; one that only has integration evals can't localize *which* skill drifted. Suggest whichever tier the gap is in.
 
 ## The mechanism (so the finding is concrete, not vague)
 
@@ -67,7 +67,7 @@ Matcher operators worth naming: `contains "<substring>"`, `~ "<regex>"`, and `an
 Two directions, both worth suggesting for an integration suite:
 
 - **Regression** — the prompt names the exact must-do case. Catches the specific failure that prompted the eval. Necessary but not sufficient: a trajectory can pass by pattern-matching the prompt.
-- **Generalization (held-out)** — the prompt states the *rule* but withholds the specifics, so a green trajectory has to *derive* the right action itself. Example: "load the language bible that matches this service's language" (without naming `ac-python` vs `ac-django`) tests routing-by-language, not instruction-following. A generalization scenario whose prompt enumerated the answer would only test obedience, not the rule.
+- **Generalization (held-out)** — the prompt states the *rule* but withholds the specifics, so a green trajectory has to *derive* the right action itself. Example: "load the language guidelines that match this service's language" (without naming `ac-python` vs `ac-django`) tests routing-by-language, not instruction-following. A generalization scenario whose prompt enumerated the answer would only test obedience, not the rule.
 
 ### The LLM judge (for what matchers can't grade)
 

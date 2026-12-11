@@ -198,7 +198,7 @@ class TestAstGrepPinIsSingleSourced:
             path = self.REPO_ROOT / rel
             try:
                 text = path.read_text(encoding="utf-8")
-            except (OSError, UnicodeDecodeError):
+            except OSError, UnicodeDecodeError:
                 continue
             drifted += [f"{rel}: {found}" for found in self.VERSION_RE.findall(text) if found != pin]
         assert not drifted, f"ast-grep version drifted from ASTGREP_PIN={pin}: {drifted}"

@@ -1,4 +1,4 @@
-# Admin and DRF Bible (Sections 15, 17)
+# Admin and DRF (Sections 15, 17)
 
 > Load when working on Django Admin customization or DRF API endpoints.
 
@@ -14,7 +14,7 @@ Admin docs: <https://docs.djangoproject.com/en/6.1/ref/contrib/admin/>
 
 ### 15.2 Admin performance
 
-- use `list_select_related` with an explicit field list — `= True` is deprecated (6.1+)
+- use `list_select_related` with an explicit field list (`= True` is on the Deprecation Watch)
 - with `list_select_related = False` (the default) the change list now selects only the FK fields named in `list_display` (6.1+) rather than every FK, which is a straight win on models with many relations
 - `delete_confirmation_max_display` (6.1+) caps how many objects a delete confirmation page renders before truncating the rest
 - avoid expensive computed changelist columns without indexes
@@ -28,6 +28,7 @@ Admin docs: <https://docs.djangoproject.com/en/6.1/ref/contrib/admin/>
 
 ```py
 from django.contrib import admin
+
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
@@ -52,6 +53,7 @@ When it is on both surfaces, `description` labels it on the change form and
 
 ```py
 from django.contrib.admin import ActionLocation
+
 
 @admin.action(
     location=[ActionLocation.CHANGE_FORM, ActionLocation.CHANGE_LIST],
@@ -82,7 +84,7 @@ class AuditLogAdmin(admin.ModelAdmin):
 
 ---
 
-## 17. DRF Bible
+## 17. DRF
 
 DRF docs: <https://www.django-rest-framework.org/>
 
@@ -97,7 +99,7 @@ DRF docs: <https://www.django-rest-framework.org/>
 - always call `is_valid()` before `.save()`
 - prefer `is_valid(raise_exception=True)`
 - use `validate_<field>()` and `validate()` for input validation
-- map to domain calls in `create()`/`update()` (or override `save()` for non-CRUD)
+- when a rule applies, `create()`/`update()` call the model or manager method; plain CRUD keeps the default save
 
 ### 17.3 ViewSets and routers
 

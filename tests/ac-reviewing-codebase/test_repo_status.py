@@ -1,6 +1,6 @@
 """Tests for repo discovery and the per-repo delivery status read from git."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 from _cli_import import load
 from _gitutil import init_repo, run_git

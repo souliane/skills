@@ -29,6 +29,7 @@ from pathlib import Path
 COMPLEXITY_CODES_RE = re.compile(r"\b(C901|PLR09\d{2})\b")
 SECTION_RE = re.compile(r"^\s*\[([^\]]+)\]\s*(?:#.*)?$")
 ASSIGNMENT_RE = re.compile(r"^\s*([^=#]+?)\s*=\s*(.*)$")
+INLINE_PAIR_RE = re.compile(r"""(\"[^\"]*\"|'[^']*'|[\w.*/-]+)\s*=\s*\[([^\]]*)\]""")
 
 
 def _normalise_key(key: str) -> str:
@@ -38,12 +39,16 @@ def _normalise_key(key: str) -> str:
 def _collect_value(lines: list[str], start: int, initial: str) -> tuple[str, int]:
     value = initial
     index = start
-    balance = initial.count("[") - initial.count("]")
+    balance = _depth(initial)
     while balance > 0 and index + 1 < len(lines):
         index += 1
         value = f"{value}\n{lines[index]}"
-        balance += lines[index].count("[") - lines[index].count("]")
+        balance += _depth(lines[index])
     return value, index
+
+
+def _depth(text: str) -> int:
+    return text.count("[") + text.count("{") - text.count("]") - text.count("}")
 
 
 def _location(section: str, key: str) -> str:
@@ -79,6 +84,11 @@ def _entries(source: str) -> list[str]:
             value, index = _collect_value(lines, index, raw_value)
             if location in {"lint.ignore", "lint.extend-ignore"} or location.startswith("lint.per-file-ignores."):
                 found.extend(f"{code}@{location}" for code in COMPLEXITY_CODES_RE.findall(value))
+            elif location == "lint.per-file-ignores" and value.lstrip().startswith("{"):
+                # Inline table: `lint.per-file-ignores = { "glob" = ["C901"] }`.
+                for pattern, codes in INLINE_PAIR_RE.findall(value):
+                    where = f"lint.per-file-ignores.{_normalise_key(pattern)}"
+                    found.extend(f"{code}@{where}" for code in COMPLEXITY_CODES_RE.findall(codes))
         index += 1
     return found
 

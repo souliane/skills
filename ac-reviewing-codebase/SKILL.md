@@ -1,9 +1,9 @@
 ---
 name: ac-reviewing-codebase
 description: Unified codebase review — audits skill quality, code health, infrastructure alignment, and cross-consistency across a portfolio of repos. Runs deterministic metrics (ruff, coverage, complexity, TODOs, dependency staleness) and LLM-driven architectural judgment. Also handles delivery status, commit squashing, infrastructure harmonization, and boilerplate backporting. Use when user says "review skills", "audit skills", "audit codebase", "code quality", "repo status", "what needs pushing", "align repos", "backport", "upgrade deps", "assess codebase", "health check", or wants a thorough quality pass on skills and/or code.
-compatibility: Any git-based repository portfolio. CLI requires Python 3.12+, uv, Typer.
+compatibility: Any git-based repository portfolio. CLI requires uv (it runs on Python 3.15+), Typer.
 metadata:
-  version: 0.8.0
+  version: 0.9.0
   subagent_safe: false
   last_research_date: "2026-06-02"
 ---
@@ -86,9 +86,12 @@ kept as an alias).
 
 ```bash
 # FIRST action of every review — render the enforced completion checklist
-uv run ac-reviewing-codebase/scripts/cli.py review-checklist [--out PATH]
+# (refuses to overwrite an existing checklist unless --force)
+uv run ac-reviewing-codebase/scripts/cli.py review-checklist [--out PATH] [--force]
 
-# LAST action of every review — gate: exits non-zero until the review is complete
+# LAST action of every review — gate: exits non-zero until the review is complete.
+# It checks the checklist against the shipped manifest: every item present,
+# every non-negotiable ticked, every tick evidenced.
 uv run ac-reviewing-codebase/scripts/cli.py review-verify [CHECKLIST]
 
 # Validate SKILL.md frontmatter in a skills repo
@@ -105,7 +108,8 @@ uv run ac-reviewing-codebase/scripts/cli.py config
 # read from the repo (.gitattributes `linguist-vendored`, then the ruff config's
 # exclude, then a conventional vendor dir); `--vendored` overrides when the repo
 # declares none. When ruff is configured to skip the vendored tree, the report
-# says so instead of printing a 0 nobody measured.
+# says so instead of printing a 0 nobody measured. Ruff runs at the version the
+# repo pins (pre-commit rev, else uv.lock), so counts match the repo's own hook.
 uv run ac-reviewing-codebase/scripts/cli.py assess [--root PATH] [--vendored PREFIX]... [--json]
 ```
 
@@ -169,7 +173,11 @@ Read [`references/quality-principles.md`](references/quality-principles.md) befo
    Either way, **judgment-heavy synthesis** (architectural assessment, cross-review at seams, deciding what to consolidate, implementation) stays in the main conversation. The anti-pattern this rule guards against is *serializing slow full-file reads* across many repos in the main thread — not running fast capped mechanical scans there, which is the preferred path.
 2. **Work in worktrees** on the source repos (git-tracked), never on main clones or symlink targets under the agent runtime's skills directory. Create a review branch and worktree per repo before making edits.
 3. **Be thorough, not fast.** Resist the urge to rush to completion. Each phase exists for a reason.
-4. **Ask when ambiguous (Non-Negotiable).** When you encounter an unclear design decision, ambiguous scope, or a choice with multiple valid options — **stop and ask the user**. In checker mode, mark ambiguous items as errors and `FAIL`. **Carve-out — routine repo hygiene is not this kind of ambiguity.** Stale worktrees, branches ahead of the default branch, leftover stashes, merged-PR cleanup: investigate (is the content already merged? unique unfinished work? superseded?) and *act* on the conclusion. Do not present a drop/keep/inspect menu for housekeeping. Only escalate to the user when the content is genuinely ambiguous *or* the action is destructive **and** irreversible (e.g. deleting a branch with unmerged, non-superseded work).
+4. **Ask when ambiguous (Non-Negotiable).** In an interactive review, **stop and ask the user** when you encounter an unclear design decision, ambiguous scope, or a choice with multiple valid options.
+
+    If the user requests a report-only review, work in **checker mode**. Use `review-checklist --out` to keep the checklist outside the reviewed repos. Report findings without editing the reviewed repos or asking for decisions on findings. Report each unresolved decision as an error and give a `FAIL` verdict. Mark implementation and delivery steps that do not apply as `n/a` in the checklist. `review-verify` checks whether the review was completed.
+
+    **Routine repo hygiene.** Investigate stale worktrees, branches ahead of the default branch, leftover stashes, and merged-PR cleanup to determine whether the content is merged, superseded, or still needed. In an interactive review, act on the conclusion. In checker mode, report the indicated action. Escalate only if the content is genuinely ambiguous or the action is destructive and irreversible (e.g. deleting a branch with unmerged, non-superseded work).
 5. **Generic vocabulary only.** Use terms like "project-specific skills", "generic/framework skills", "lifecycle skills" — never hardcode actual skill names in this file.
 6. **Consolidate aggressively.** Critical operational knowledge gets ignored when buried in project-specific playbooks. The reviewer must actively hunt for buried knowledge and surface it.
 7. **Respect content publication status.** When `draft: false`, content is published and **must not be modified** — flag issues but do not edit.
@@ -182,7 +190,13 @@ Read [`references/quality-principles.md`](references/quality-principles.md) befo
 14. **Verify a flagged issue before acting on it.** A smell spotted in passing — an incidental claim from a sub-scan, a pattern that "looks wrong" — is a lead, not a confirmed finding. Reproduce it against the actual code (run the command, trace the path) before blocking on it or recording it as a durable finding. An unverified claim propagated as fact wastes the author's time and erodes trust in the review.
 15. **Independent eyes catch more than the author's.** A review carries most of its value when the reviewer is not the author of the change — a self-review is blind to the very assumptions that produced the bug. When you can, route the review to a different person, or a separate agent run, than the one that wrote the code. This is a principle about review efficacy, not a workflow mandate — it holds whether the review is human or automated.
 16. **Comments as code — one line, or none (a finding, never a gate).** Names, types and structure carry the meaning. A comment earns its place only by stating a non-obvious *why* the code cannot say, and it states it in ONE line. A multi-line block narrating what the lines below it already do is a finding, and the fix is a rename or a split — not shorter prose. Genuine exceptions exist (a threat model, a protocol quirk, a measured constant); judge them, don't ban them. Two limits keep this honest: judge only what the change **adds** — rewriting pre-existing comments inflates the diff into unrelated churn — and never collapse several distinct points into one enormous line to satisfy the rule, cut the points that do not earn their place instead. **Never introduce a lint rule, hook, or CI gate that blocks on comment length**: the friction costs more than the bloat, so this stays a reported finding the author may decline. An advisory warning is the strongest mechanization allowed.
-17. **Dormant code is the user's call, never the reviewer's (Non-Negotiable).** Code is dormant when it exists but is not in force: switched off by default, gated by a setting nobody sets, wired to a command or integration that does not exist, reachable only from tests, a hook or job that silently does nothing, or kept "for later". Never enable, remove or file it on your own. Where the repo already holds this item's decision, or a scanner already asks about it (a flag registry entry with its stage, a gate declaration, an override with a reason), use that. Anything else, an undeclared flag or gate included, is asked: one question to the user covering the set found (Phase 5.2): keep it dormant, with the reason written beside the switch that keeps it off; enable it, with a test that proves it runs; or remove it. In checker mode, report each as an error naming the three options and `FAIL`, as Rule 4 does. A recorded "keep it dormant" is not asked again until the facts behind its reason change.
+17. **The user decides what to do with dormant code (Non-Negotiable).** Apply this rule throughout the agreed review scope, including pre-existing code. Look for implemented behavior that is inactive in its intended use, such as a disabled feature, a feature exercised only from tests, or code retained for a future integration. Ordinary test helpers are active in their intended scope. Under Rule 9, remove a verified unused function directly when it has no intended use and removal is safe. Fix defects that prevent already-agreed behavior from running under Rule 9.
+
+    Follow any current decision explicitly recorded in the repository. Treat a recorded keep as settled while its rationale still holds. A setting that leaves code inactive is evidence of its behavior. Look for an explicit decision before treating the item as settled.
+
+    List unresolved items during review. In an interactive review, queue one question for Phase 5.2 with each item's location, why it is inactive, and a recommendation. Ask for a separate choice for each item. Prefer **remove** when there is no current need or **enable** when there is one. Prove an approved activation with a test. **Keep dormant** requires an explicit reason from the user. Get the user's decision before enabling, removing, or filing unresolved dormant code. In checker mode, report each unresolved item as an error with the three choices and give a `FAIL` verdict under Rule 4.
+
+    Record an approved keep and its reason beside the setting that disables the behavior. If there is no such setting, record the decision and reason beside the implementation or in the repository's existing decision records with a reference to the code.
 
 ---
 
@@ -265,8 +279,8 @@ Then:
 
 **Override & Routing Verification (Non-Negotiable):**
 
-10. **Method-override contract verification.** For overlay/plugin architectures, list every method the overlay defines on composed classes (`OverlayMetadata`, `OverlayConfig`, etc.) and verify each one exists on the corresponding base class with the same name. A method that exists on the subclass but not the base class is either a new extension (should be declared in the base) or a broken override (silently dead code). Concrete check: `grep -n 'def ' overlay/*.py | grep -v '__'` → for each, verify the method name appears in the base class. Bulk renames (e.g., MR→PR) are the #1 cause of silent override breakage.
-11. **Routing completeness after skill extraction.** For every skill in `skills/`, verify it has a path to be loaded: (a) it appears in at least one keyword map or routing table in the Python code (`_AGENT_TASK_KEYWORDS`, `_PHASE_TO_SKILL`), (b) an agent definition in `agents/*.md` lists it in its `skills:` frontmatter, (c) its trigger keywords don't collide with another skill's keywords without a clear priority winner. A skill with no routing path is unreachable. This check is especially critical after a skill is extracted from another — the routing infrastructure must be updated in the same change.
+10. **Method-override contract verification.** For overlay/plugin architectures, list every method the overlay defines on composed classes (`OverlayMetadata`, `OverlayConfig`, etc.) and verify each one exists on the corresponding base class with the same name. A method that exists only on the subclass may be an undeclared extension or a broken override. Fix a broken override for agreed behavior under Rule 9. Route an inactive extension whose intended use needs a decision through Rule 17. Concrete check: `grep -n 'def ' overlay/*.py | grep -v '__'` → for each, verify the method name appears in the base class. Bulk renames (e.g., MR→PR) are the #1 cause of silent override breakage.
+11. **Routing completeness after skill extraction.** For every skill in `skills/`, verify it has a path to be loaded: (a) it appears in at least one keyword map or routing table in the Python code (`_AGENT_TASK_KEYWORDS`, `_PHASE_TO_SKILL`), (b) an agent definition in `agents/*.md` lists it in its `skills:` frontmatter, (c) its trigger keywords don't collide with another skill's keywords without a clear priority winner. Fix missing routing for a skill already intended to load under Rule 9. When a skill is extracted from another, update its agreed routing in the same change. Route an unreachable skill whose intended use needs a decision through Rule 17.
 
 ### 1.7: Silenced Quality Detection (Non-Negotiable)
 
@@ -279,7 +293,7 @@ Then:
 Read [`references/review-phases.md`](references/review-phases.md) for the full checklists. Summary:
 
 - **Phase 2 — Content Review:** Duplication & diverged copies, conciseness, self-sufficiency & knowledge placement, cross-repo memory scan, skill ↔ repo config boundary, information boundaries, knowledge consolidation, cross-references, no hardcoded paths, guardrail classification, multi-layer overlap.
-- **Phase 3 — Technical Review:** Script language & conventions, pre-commit hooks, cross-repo infrastructure, script verification, hook scripts, code quality & simplification, **dormant code (put to the user — Rule 17)**, **comment proportionality (one line per added comment — see Rule 16; report, never gate)**, **promotion of plugin/overlay platform wrappers to core backends**, security review, CLI vs MCP preference, single CLI entrypoint, sub-agent safety, test coverage, **behavioral-eval coverage for non-deterministic behavior (suggest, don't enforce — see Rule 13 and [`references/ai-eval-review.md`](references/ai-eval-review.md))**, upstream-first, **CLI structure & naming coherence** (consistent commands, arguments, exit codes, file hierarchy across all repos), **documentation freshness**, **factorization**, **silenced quality signals**, **minimal configurable & pluggable surface** (§ 3.17 — is the setting or extension point the change ADDS the narrowest shape that expresses the variation?).
+- **Phase 3 — Technical Review:** Script language & conventions, pre-commit hooks, cross-repo infrastructure, script verification, hook scripts, code quality & simplification, **dormant code routing (Rule 17)**, **comment proportionality (one line per added comment — see Rule 16; report, never gate)**, **promotion of plugin/overlay platform wrappers to core backends**, security review, CLI vs MCP preference, single CLI entrypoint, sub-agent safety, test coverage, **behavioral-eval coverage for non-deterministic behavior (suggest, don't enforce — see Rule 13 and [`references/ai-eval-review.md`](references/ai-eval-review.md))**, upstream-first, **CLI structure & naming coherence** (consistent commands, arguments, exit codes, file hierarchy across all repos), **documentation freshness**, **factorization**, **silenced quality signals**, **minimal configurable & pluggable surface** (§ 3.17 — is the setting or extension point the change ADDS the narrowest shape that expresses the variation?).
 - **Phase 4 — Quality Review:** Production-grade standard, attribution, agent agnosticism, attention to detail, formatting consistency, skill authoring best practices.
 
 ---
@@ -307,7 +321,7 @@ Whatever the plan files rather than fixes (the Mission's carve-out for the too-l
 
 ### 5.2 Progressive Clarification (Non-Negotiable)
 
-Present non-ambiguous items as "will do." For ambiguous items, ask **one question at a time**. Never dump a wall of questions.
+In an interactive review, present non-ambiguous items as "will do." For ambiguous items, ask **one question at a time**. Present the Rule 17 list as one question and collect a separate decision for each item before moving to the next question. In checker mode, apply Rule 4 and report the unresolved decisions.
 
 ### 5.3 Implementation
 

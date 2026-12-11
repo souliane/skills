@@ -12,13 +12,14 @@ Exits 1 when the PDF did not match what the spec asserted.
 import json
 from pathlib import Path
 
-import pikepdf  # ty: ignore[unresolved-import]
+import pikepdf  # ty: ignore[import-not-found]
 import typer
 from acroform_errors import AcroformError, VerificationError
 
 
 def _rect_tuple(obj: pikepdf.Dictionary) -> tuple[float, float, float, float]:
-    return tuple(float(v) for v in obj["/Rect"])  # type: ignore[return-value]
+    x0, y0, x1, y1 = (float(v) for v in obj["/Rect"])
+    return x0, y0, x1, y1
 
 
 def _set_rect(obj: pikepdf.Dictionary, rect: list[float]) -> None:

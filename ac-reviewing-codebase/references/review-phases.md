@@ -121,17 +121,19 @@ Compare `.pre-commit-config.yaml`, `pyproject.toml`, `.editorconfig`, and utilit
 ### 3.4 Hook Scripts (Agent Platform Hooks)
 
 Verify agent platform hook scripts are correct and functional. Check event types match intended trigger points.
+Fix a faulty trigger or missing command for already-agreed behavior under Rule 9. Route inactive hooks whose intended use needs a decision through Rule 17.
 
 ### 3.5 Code Quality & Simplification
 
-- **Dead code.** Grep for unused functions, unreachable branches, commented-out blocks. Code that exists but is not in force is dormant: SKILL.md Rule 17 decides what happens to it.
+- **Dead code.** Look for unused functions, unreachable branches, and commented-out blocks. Verify they serve no intended use and remove them when safe under Rule 9.
+- **Dormant code.** List and route findings under Rule 17. In an interactive review, record unresolved items as queued for Phase 5.2 in the evidence for `3.5d`.
 - **Complexity.** Flag functions >50 lines or with 3+ nesting levels.
 - **Test quality.** Verify tests cover important paths, not just happy path.
 - **Readability.** Meaningful names, consistent conventions, self-explanatory code.
 - **Comments as code — one line, or none (report, never gate).** Every comment the change ADDS is one line carrying a non-obvious *why*. A multi-line block narrating what the code below already says is a finding; the fix is a rename or a split, not shorter prose. Legitimate exceptions (threat model, protocol quirk, measured constant) are judged, not banned. Grep the diff for runs of 3+ consecutive comment lines and for docstrings that merely echo the signature. Judge only what the change adds — rewriting pre-existing comments is unrelated churn. Never propose a lint rule or CI gate on comment length; advisory warnings are the ceiling (see SKILL.md Rule 16).
 - **Factorization (Non-Negotiable).** One home and one entry point per concept, judged by [`codebase-assessment.md`](codebase-assessment.md) § 2j. A copy, a hand-copied constant or list, or a second entry point the change adds is a finding.
 - **Fallbacks are code smells (Non-Negotiable).** Code that tries multiple approaches ("if this fails, try that") hides real issues. Stick to one way of doing things. Fallbacks are especially common in agent-generated code — agents workaround for hours with dirty hacks instead of fixing the root cause. Flag every fallback and ask: "Why does the primary path fail? Fix that instead."
-- **Legacy compatibility shims are code smells.** Code that preserves old behavior (deprecated aliases, backward-compat wrappers, unused re-exports) accumulates silently. When found, ask the user as SKILL.md Rule 17 says, recommending removal unless something still needs it. If removal requires deprecation, propose a timeline.
+- **Legacy compatibility shims are code smells.** Check deprecated aliases, backward-compatibility wrappers, and re-exports for consumers and compatibility commitments. For an active shim whose status is undecided, ask in Phase 5.2 whether consumers still need it or it can be removed. Recommend removal when compatibility is no longer needed. If removal requires deprecation, propose a timeline.
 
 ### 3.5b Promote Plugin/Overlay Wrappers to Core Backends (Non-Negotiable)
 
@@ -264,11 +266,11 @@ grep -n 'def ' <overlay>/overlay/*.py | grep -v '__'
 grep -n 'def <method_name>' <core>/overlay.py
 ```
 
-A method on the subclass with no match on the base class is either a broken override (silently dead code — the caller invokes the base class no-op) or a new extension (should be declared abstract/default on the base). Bulk renames (MR→PR, sync→fetch) are the #1 cause: one side gets renamed, the other doesn't, and tests pass because they test each side in isolation.
+A method on the subclass with no match on the base class can leave the caller invoking the base class no-op. Use the Rule 9 and Rule 17 routing in SKILL.md § 1.6 to distinguish a broken override from an inactive extension that needs a decision. Bulk renames (MR→PR, sync→fetch) are the #1 cause of broken overrides: one side gets renamed, the other doesn't, and tests pass because they test each side in isolation.
 
 ### 3.16 Routing Completeness After Skill Extraction (Non-Negotiable)
 
-When a skill is extracted from another (e.g., `e2e` from `test`), verify the routing infrastructure was updated:
+When a skill is extracted from another (e.g., `e2e` from `test`), verify the routing infrastructure was updated. Use the Rule 9 and Rule 17 routing in SKILL.md § 1.6 for missing routes.
 
 1. **Keyword maps.** Check `_AGENT_TASK_KEYWORDS` — the extracted skill's keywords must move to their own entry, not stay on the parent.
 2. **Phase maps.** Check `_PHASE_TO_SKILL` — the extracted skill needs its own phase entry.

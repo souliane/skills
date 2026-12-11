@@ -42,6 +42,7 @@ def _get_ltv_class(
     self: CreditMetricCalculator,  # was credit_metric_calculator — callers break!
 ) -> tuple[str, Decimal]: ...
 
+
 # SAFE — keep original name, suppress N805
 def _get_ltv_class(
     credit_metric_calculator: CreditMetricCalculator,  # noqa: N805
@@ -72,8 +73,8 @@ definitions have different types or values, this changes runtime behavior.
 
 ```python
 # Master has two definitions:
-field = serializers.CharField(source="x")      # line 70 (shadowed)
-field = EnumWebhookSerializer(source="x")      # line 104 (active — Python uses last)
+field = serializers.CharField(source="x")  # line 70 (shadowed)
+field = EnumWebhookSerializer(source="x")  # line 104 (active — Python uses last)
 
 # Ruff removes line 104, keeps line 70 → CharField wins instead of EnumSerializer
 ```
@@ -124,6 +125,7 @@ Rules like PTH110 (`os-path-exists`), PTH113 (`os-path-isfile`), PTH118
 # BROKEN — code now calls pathlib.Path.is_file(), mock is never hit
 @patch.object(os.path, "isfile")
 def test_certificate_check(self, is_file): ...
+
 
 # FIXED — mock the new call target
 @patch("pathlib.Path.is_file")

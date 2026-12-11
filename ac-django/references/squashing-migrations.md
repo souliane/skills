@@ -135,7 +135,7 @@ When the database file lives in a container volume, run the backup, the rewrite 
            conn.close()
    ```
 
-   `autocommit=` needs Python 3.12+; on older versions pass `isolation_level=None` instead. On PostgreSQL the same shape is `BEGIN; LOCK TABLE django_migrations IN EXCLUSIVE MODE; ... COMMIT;`. Rows of other apps are never touched.
+   On PostgreSQL the same shape is `BEGIN; LOCK TABLE django_migrations IN EXCLUSIVE MODE; ... COMMIT;`. Rows of other apps are never touched.
 7. **Check with the new code before starting it**: `migrate --plan` prints "No planned migration operations.", [`migrate --check`](https://docs.djangoproject.com/en/6.1/ref/django-admin/#cmdoption-migrate-check) exits 0, and [`makemigrations --check`](https://docs.djangoproject.com/en/6.1/ref/django-admin/#cmdoption-makemigrations-check) is clean. Then start it.
 8. **Never run the old code's `migrate` against a rewritten database.** Plain `migrate` stopped before changing anything in our tests (`InconsistentMigrationHistory`, or "table already exists"), but that is luck, not a guarantee. On SQLite, the old code's `migrate --fake-initial` faked its first migration, re-ran its `AddField` migrations, and the table rebuild reset the existing values of those columns to their defaults.
 9. **Rollback**: stop everything again, then either restore the backup (anything written since is lost) or, right after a failed start, delete the new rows and re-insert the saved rows with their original ids in one transaction. Then go back to the old code. With SQLite, remove any leftover `-journal`, `-wal` or `-shm` file before putting the backup in place.

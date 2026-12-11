@@ -10,7 +10,7 @@ wrong location, which silently invalidates every `--grandfather` entry a
 consuming repo has pinned — fails here.
 """
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pyproject_complexity
 
@@ -101,6 +101,11 @@ class TestMultiLineArrays:
 
     def test_an_unterminated_array_is_reported_rather_than_read_past_the_end(self, tmp_path: Path) -> None:
         assert pyproject_complexity.main([_write(tmp_path, '[tool.ruff.lint]\nignore = [\n  "C901",\n')]) == 1
+
+    def test_an_inline_per_file_table_is_read(self, tmp_path: Path, capsys) -> None:
+        body = '[tool.ruff]\nlint.per-file-ignores = { "scripts/*.py" = ["C901"] }\n'
+        assert pyproject_complexity.main([_write(tmp_path, body)]) == 1
+        assert "C901@lint.per-file-ignores.scripts/*.py" in capsys.readouterr().err
 
 
 class TestGrandfathering:

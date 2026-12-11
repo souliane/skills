@@ -48,7 +48,7 @@ def _extract_font_maps(page: pypdf.generic.DictionaryObject) -> dict:
                         gid = m[0].upper().zfill(4)
                         try:
                             ch = chr(int(m[1], 16))
-                        except (ValueError, OverflowError):
+                        except ValueError, OverflowError:
                             continue
                         mapping[gid] = ch
         result[font_name] = {"base_font": base_font, "glyphs": mapping}

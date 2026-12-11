@@ -8,13 +8,13 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.15"
       - run: uv sync
       # The banned-terms list lives OUTSIDE the repo, so the terms it blocks never land
       # in a public tree — and the gate now refuses to run without that config (exit 2)
@@ -33,7 +33,7 @@ jobs:
           else
             printf '%s\n' '# No T3_BANNED_TERMS secret readable in this run.' > "$HOME/.skills"
           fi
-      - uses: j178/prek-action@v2
+      - uses: j178/prek-action@v3.1.2
         env:
           SKIP: uv-audit
 
@@ -41,13 +41,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.13", "3.14"]
+        python-version: ["3.15"]
     steps:
-      - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       # golden_diff shells out to these; without them its rendering tests skip and

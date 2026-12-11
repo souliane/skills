@@ -2,8 +2,8 @@
 
 import re
 import subprocess
-from pathlib import Path
 from typing import cast
+lazy from pathlib import Path
 
 FRONTMATTER_RE = re.compile(r"^---\s*\n(.+?)\n---", re.DOTALL)
 REQUIRED_FRONTMATTER = ("name", "description")

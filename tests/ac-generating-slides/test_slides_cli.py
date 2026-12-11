@@ -7,7 +7,7 @@ rather than letting marp die with a Chrome stack trace.
 
 import importlib
 import subprocess
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 import typer

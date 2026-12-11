@@ -9,6 +9,7 @@ Avoid passing raw dicts or tuples across module boundaries. Model your domain wi
 def process(data: dict) -> dict:
     return {"total": data["price"] * data["qty"], "sku": data["sku"]}
 
+
 # good
 @dataclass(frozen=True)
 class LineItem:
@@ -49,25 +50,45 @@ This naming is deliberate: it distinguishes construction helpers from domain ope
 
 ---
 
-## Methods Over Module-Scope Functions
+## Behaviour Lives With the Data It Owns
 
-Application logic belongs on a class, not floating at module scope.
+Behaviour that reads or changes one object's data is a method on that object.
+Behaviour that coordinates several objects is a method on the object that owns
+the others, when there is one; otherwise it is a plain module-level function
+named after what it does. Write a class only to hold state
+or for polymorphism, never as a namespace for functions.
 
 ```python
 # bad — module-scope function taking a dict
-def calculate_discount(order: dict) -> Decimal:
-    ...
+def calculate_discount(order: dict) -> Decimal: ...
+
 
 # good — method on the domain object
 class Order:
-    def calculate_discount(self) -> Decimal:
-        ...
+    def calculate_discount(self) -> Decimal: ...
 ```
 
-Module-scope functions are appropriate for:
+Module-scope functions are also the right shape for:
 
+- Workflows across several objects that no single object owns (`transfer(source, target, amount)` between two accounts)
 - Pure utilities with no domain state (`parse_date`, `slugify`, `truncate`)
 - Adapters / glue code at integration boundaries
+
+---
+
+## Interfaces Only at Outside Edges
+
+No ports-and-adapters layer by default. Define a `typing.Protocol` only at an
+edge to the outside world that has, or will soon have, more than one
+implementation (a payment provider, a code forge, a message bus), or that tests
+must replace. Never wrap your own models or ORM behind repository classes: the
+extra layer is one more place to read and change for every feature, with
+nothing to swap.
+
+```python
+class PaymentGateway(Protocol):
+    def charge(self, amount: Decimal, token: str) -> ChargeResult: ...
+```
 
 ---
 
@@ -82,6 +103,7 @@ class Invoice:
         self.lines = lines
         self.total = sum(l.total for l in lines)  # stale if lines mutates
 
+
 # good
 class Invoice:
     def __init__(self, lines: list[LineItem]) -> None:
@@ -89,13 +111,14 @@ class Invoice:
 
     @property
     def total(self) -> Decimal:
-        return sum(line.total for line in self.lines)
+        return sum((line.total for line in self.lines), Decimal(0))
 ```
 
 Use `@cached_property` when the computation is deterministic and expensive, and the object is not mutated after construction:
 
 ```python
 from functools import cached_property
+
 
 class ReportData:
     def __init__(self, rows: list[Row]) -> None:
@@ -134,13 +157,18 @@ All `import` statements must be at the top of the file. No function-level import
 # bad
 def process() -> None:
     import json  # forbidden
+
     ...
+
 
 # good (always at top)
 import json
 
-def process() -> None:
-    ...
+# good: costly to import and needed on one path only, loaded on first use
+lazy import pandas
+
+
+def process() -> None: ...
 ```
 
 No `try...except ImportError` compatibility guards:

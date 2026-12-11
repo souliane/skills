@@ -1,7 +1,7 @@
 """The version policy is prose; this is the grep that makes it fail loud.
 
-`ac-django/SKILL.md` and `ac-python/SKILL.md` each carry a "Version Policy"
-section saying the skill documents ONE line — the current one — with in-line
+The repo `AGENTS.md` carries a "Version policy" section for `ac-django` and
+`ac-python`, saying each skill documents ONE line — the current one — with in-line
 additions carrying a `(6.1+)`-shaped marker and everything older confined to a
 single trailing section in `SKILL.md`. Nothing enforced that, so a
 `### Django 5.2 note` heading or an "On Python 3.14+, ..." conditional could
@@ -28,7 +28,8 @@ BANNED_PHRASING = re.compile(
     r"|on python 3\.[0-9]+\+"
     r"|^#+ +(Django|Python) [0-9]"
     r"|as of (django|python) [0-9]"
-    r"|new in (django|python)",
+    r"|new in (django|python)"
+    r"|on older versions|; before that",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -40,13 +41,15 @@ BANNED_SAMPLES = (
     "This is the default as of Django 6.1.",
     "`JSONNull` is new in Django 6.1.",
     "Django 5.2 lacking native Tasks means Celery.",
+    "`autocommit=` needs Python 3.12+; on older versions pass `isolation_level=None`.",
+    "(6.1+); before that, the first call consumed the stream",
 )
 
 ALLOWED_SAMPLES = (
     "`QuerySet.fetch_mode()` (6.1+) picks how related objects load.",
     "## Previous line: Django 5.2 LTS",
-    "## Previous line: Python 3.13",
-    "**Targets:** Django **6.1** on Python **3.14**",
+    "## Previous line: Python 3.14",
+    "**Targets:** Django **6.1** on Python **3.15**",
     "### 15.2 Admin performance",
 )
 
@@ -80,4 +83,4 @@ def test_no_banned_version_phrasing() -> None:
         for text in [path.read_text(encoding="utf-8")]
         for match in BANNED_PHRASING.finditer(text)
     ]
-    assert not violations, "banned version phrasing (see each SKILL.md § Version Policy):\n" + "\n".join(violations)
+    assert not violations, "banned version phrasing (see AGENTS.md § Version policy):\n" + "\n".join(violations)

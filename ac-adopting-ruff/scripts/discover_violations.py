@@ -8,8 +8,8 @@ import json
 import subprocess
 import sys
 from collections import Counter
-from collections.abc import Callable
 from pathlib import Path
+lazy from collections.abc import Callable
 
 import typer
 

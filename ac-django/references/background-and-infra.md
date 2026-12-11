@@ -17,13 +17,12 @@ Write against `django.tasks` (`@task`, `.enqueue()`).
 
 ### 10.1a Production backend: `django-tasks-db`
 
-Default to `django-tasks-db`'s `DatabaseBackend` absent a project-specific reason for Celery/RQ/etc. — a DB-backed queue needs no extra broker infrastructure, and it's what real production Django apps land on ([Haki Benita's writeup](https://hakibenita.com/django-reliable-signals) reaches the same choice independently).
+Default to `django-tasks-db`'s `DatabaseBackend` absent a project-specific reason for Celery/RQ/etc. — a DB-backed queue needs no extra broker infrastructure, and [Haki Benita's writeup](https://hakibenita.com/django-reliable-signals) describes the same choice.
 
 ```py
 # settings.py
 INSTALLED_APPS = [
     ...,
-    "django_tasks",
     "django_tasks_db",
 ]
 
@@ -61,6 +60,7 @@ python manage.py db_worker --queue-name default
 from django.tasks import task
 from django.db import transaction
 
+
 @task
 def send_welcome_email(user_id: int) -> None:
     user = User.objects.get(pk=user_id)
@@ -71,28 +71,46 @@ def send_welcome_email(user_id: int) -> None:
         recipient_list=[user.email],
     )
 
-# Enqueue after commit (safe pattern)
+
+# Enqueue after commit, inside the manager method that owns the rule
+class UserManager(BaseUserManager):
+    def register(self, **fields) -> User:
+        with transaction.atomic():
+            user = self.create_user(**fields)
+            transaction.on_commit(lambda: send_welcome_email.enqueue(user.pk))
+        return user
+
+
 def register_user(request):
-    user = User.objects.create_user(...)
-    transaction.on_commit(lambda: send_welcome_email.enqueue(user.pk))
+    User.objects.register(...)
     return redirect("dashboard")
 ```
 
-With a DB-backed queue specifically, `.enqueue()` is an ordinary ORM write — calling it directly inside `transaction.atomic()` already commits or rolls back with the rest of the transaction, and other connections (including a worker polling for `READY` rows) only see it after commit, by ordinary transaction isolation. The `transaction.on_commit()` wrap above is Django's generic, backend-agnostic pattern — needed because a broker-based backend (Celery/Redis/RQ) sits *outside* Django's transaction, so a task could otherwise fire before the triggering write is even committed. `django-tasks-db` doesn't have that problem, so plain `atomic()`-block placement is sufficient with it.
+Always enqueue through `transaction.on_commit()`, whatever the backend. With a DB-backed queue a plain `.enqueue()` inside `atomic()` happens to be safe, but a broker-based backend (Celery, Redis, RQ) sits outside Django's transaction and could run the task before the triggering write is committed; `on_commit` keeps the code correct if the backend changes.
 
 ### 10.3 Retry and idempotency patterns
 
 ```py
 @task
 def process_payment(payment_id: int) -> None:
-    payment = Payment.objects.select_for_update().get(pk=payment_id)
-    if payment.status == "processed":
-        return  # idempotent: already done
+    Payment.objects.get(pk=payment_id).process()
 
-    result = payment_gateway.charge(payment.amount, payment.token)
-    payment.status = "processed" if result.success else "failed"
-    payment.save(update_fields=["status"])
+
+class Payment(models.Model):
+    def process(self) -> None:
+        if self.status != self.Status.PENDING:
+            return  # idempotent: already done
+        # The gateway dedupes on the key, so a retry after a crash never charges twice.
+        result = payment_gateway.charge(self.amount, self.token, idempotency_key=f"payment-{self.pk}")
+        with transaction.atomic():
+            payment = Payment.objects.select_for_update().get(pk=self.pk)
+            if payment.status == self.Status.PENDING:
+                payment.status = self.Status.PROCESSED if result.success else self.Status.FAILED
+                payment.save(update_fields=["status"])
+        self.refresh_from_db(fields=["status"])
 ```
+
+The external call stays outside `atomic()`: a lock held across a network call blocks other writers, and a rollback cannot undo a charge. The short locked block only records the result once.
 
 ### 10.4 Rules
 
@@ -241,6 +259,7 @@ structlog.configure(
 import uuid
 import structlog
 
+
 class RequestIDMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -300,6 +319,7 @@ Before caching:
 ```py
 from django.views.decorators.cache import cache_page
 
+
 @cache_page(60 * 15)  # 15 minutes
 def product_list(request):
     products = Product.objects.for_list()
@@ -310,6 +330,7 @@ def product_list(request):
 
 ```py
 from django.core.cache import cache
+
 
 class Product(models.Model):
     def get_stats(self):
@@ -322,8 +343,10 @@ class Product(models.Model):
 
     def save(self, **kwargs):
         super().save(**kwargs)
-        cache.delete(f"product_stats_{self.pk}")  # invalidate on write
+        transaction.on_commit(lambda: cache.delete(f"product_stats_{self.pk}"))  # invalidate after the write commits
 ```
+
+QuerySet `update()` and bulk operations do not call `save()`, so they skip this invalidation; clear the key in the queryset method that does the bulk write too.
 
 ---
 
@@ -333,7 +356,8 @@ Async docs: <https://docs.djangoproject.com/en/6.1/topics/async/>
 
 ### 16.1 Async safety rule
 
-- ORM is generally sync; avoid calling sync ORM from async contexts unless using Django's documented patterns.
+- In async code use the async ORM API (`aget()`, `acreate()`, `async for` over a queryset). Calling the sync ORM from an async context raises `SynchronousOnlyOperation`.
+- Transactions do not work in async code: put a multi-step write in one sync model method with `atomic()` and call it through `sync_to_async()`.
 
 ### 16.2 When to use async views
 
@@ -352,25 +376,28 @@ import asyncio
 import httpx
 from django.http import JsonResponse
 
+
 async def dashboard_data(request):
     async with httpx.AsyncClient() as client:
         weather, news = await asyncio.gather(
             client.get("https://api.weather.example.com/current"),
             client.get("https://api.news.example.com/headlines"),
         )
-    return JsonResponse({
-        "weather": weather.json(),
-        "news": news.json(),
-    })
+    return JsonResponse(
+        {
+            "weather": weather.json(),
+            "news": news.json(),
+        }
+    )
 ```
 
-### 16.5 Example: sync_to_async bridge for ORM access in async views
+### 16.5 Example: async ORM access in an async view
 
 ```py
-from asgiref.sync import sync_to_async
 from django.http import JsonResponse
 
+
 async def user_detail(request, pk):
-    user = await sync_to_async(User.objects.get)(pk=pk)
+    user = await User.objects.aget(pk=pk)
     return JsonResponse({"email": user.email, "name": user.get_full_name()})
 ```

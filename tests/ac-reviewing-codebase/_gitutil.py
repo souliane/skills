@@ -6,7 +6,7 @@ avoids the git-binary / run_git triplication across test files.
 
 import shutil
 import subprocess
-from pathlib import Path
+lazy from pathlib import Path
 
 
 def _git_binary() -> str:

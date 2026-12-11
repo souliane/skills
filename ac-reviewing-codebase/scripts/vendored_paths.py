@@ -28,11 +28,14 @@ hands the reader a false all-clear.
 
 import re
 import tomllib
-from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from typing import TYPE_CHECKING
+lazy from pathlib import Path
 
 from scanning import is_git_repo, tracked_under
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
 
 VENDORED_ATTRIBUTE = "linguist-vendored"
 
@@ -175,7 +178,7 @@ def _ruff_excludes(root: Path) -> list[str]:
         return []
     try:
         data = tomllib.loads(config.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError):
+    except OSError, tomllib.TOMLDecodeError, UnicodeDecodeError:
         return []
     settings = data.get("tool", {}).get("ruff", {}) if config.name == "pyproject.toml" else data
     return [*settings.get("exclude", []), *settings.get("extend-exclude", [])]

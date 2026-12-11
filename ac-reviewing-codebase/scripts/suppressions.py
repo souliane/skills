@@ -43,7 +43,7 @@ import re
 import tokenize
 from collections import Counter
 from dataclasses import dataclass, field
-from pathlib import Path
+lazy from pathlib import Path
 
 from scanning import scan_files
 from ui import console
@@ -149,7 +149,7 @@ def comments_in(path: Path) -> list[Comment] | None:
         return None
     try:
         tokens = list(tokenize.tokenize(io.BytesIO(source).readline))
-    except (tokenize.TokenError, SyntaxError, UnicodeDecodeError, ValueError):
+    except tokenize.TokenError, SyntaxError, UnicodeDecodeError, ValueError:
         return None
     return [
         Comment(token.string, inline=bool(token.line[: token.start[1]].strip()))

@@ -1,9 +1,9 @@
 ---
 name: ac-adopting-ruff
 description: Use when adopting ruff as the sole Python linter and formatter for a project, replacing black, isort, flake8, or pylint, with either progressive per-rule enforcement or changed-files-only gradual adoption. Also use to pay back ruff tech debt — shrinking accumulated `per-file-ignores` via session-sized, one-file-or-one-rule-at-a-time cleanup — on phrasing like "pay back ruff tech debt", "clean up ruff ignores", or "reduce per-file-ignores" (ask first if the user only says "pay back tech debt" without mentioning ruff).
-compatibility: Any Python project with pre-commit (prek). Knowledge-only skill.
+compatibility: Any Python project with pre-commit (prek). Its CLI needs uv (it runs on Python 3.15+).
 metadata:
-  version: 0.1.0
+  version: 0.1.1
   subagent_safe: true
 ---
 
