@@ -85,6 +85,16 @@ class TestReviewVerifyCommand:
         edited = review_gate.parse_manifest(_checklist((" ", "1.1", "A thing", "")))
         assert review_gate.verify_against_manifest(edited, manifest)
 
+    def test_a_ticked_duplicate_does_not_hide_an_unticked_item(self) -> None:
+        manifest = review_gate.parse_manifest(_checklist((" ", "1.1", "A thing (non-negotiable)", "")))
+        doubled = review_gate.parse_manifest(
+            _checklist(
+                (" ", "1.1", "A thing (non-negotiable)", ""),
+                ("x", "1.1", "A thing (non-negotiable)", " ran it"),
+            )
+        )
+        assert any("more than once" in f for f in review_gate.verify_against_manifest(doubled, manifest))
+
     def test_a_complete_evidenced_checklist_passes_against_the_manifest(self) -> None:
         manifest = review_gate.parse_manifest(_checklist((" ", "1.1", "A thing (non-negotiable)", "")))
         done = review_gate.parse_manifest(_checklist(("x", "1.1", "A thing (non-negotiable)", " ran it")))

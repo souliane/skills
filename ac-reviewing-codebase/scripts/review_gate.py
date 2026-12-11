@@ -1,6 +1,7 @@
 """The review-completion contract: parse the manifest, and say why a checklist is not done."""
 
 import re
+from collections import Counter
 from pathlib import Path
 
 MANIFEST_PATH = Path(__file__).resolve().parent.parent / "references" / "review-manifest.md"
@@ -62,7 +63,9 @@ def verify_against_manifest(items: list[ReviewItem], manifest: list[ReviewItem])
     checklist that drops items or edits out "(non-negotiable)" does not pass.
     """
     by_id = {i.id: i for i in items}
-    failures = [f"{m.id}: missing from the checklist — {m.description}" for m in manifest if m.id not in by_id]
+    counts = Counter(i.id for i in items)
+    failures = [f"{d}: listed more than once in the checklist" for d, n in sorted(counts.items()) if n > 1]
+    failures += [f"{m.id}: missing from the checklist — {m.description}" for m in manifest if m.id not in by_id]
     known = {m.id for m in manifest}
     failures += [
         f"{i.id}: not in the manifest — re-render with `review-checklist --force`" for i in items if i.id not in known

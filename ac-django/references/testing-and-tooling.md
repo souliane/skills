@@ -95,7 +95,7 @@ When performance matters:
 ### 19.3 Type checking: ty + `django-stubs`
 
 - Type-check with **ty** and add `django-stubs` 6.1.3 or later as a dev dependency (`uv add --dev django-stubs`). ty then infers model types itself, with no plugin: fields, `id`/`pk`, foreign keys and `<fk>_id` ([ty: Django](https://docs.astral.sh/ty/features/third-party/django/)). In a check with ty 1.3 and Django 6.1, `objects` and querysets were typed as well.
-- Two gaps to know: a foreign key declared with a string target (`ForeignKey("Author", ...)`) is not inferred, so annotate it (`author: "models.ForeignKey[Author]" = models.ForeignKey("Author", ...)`); reverse relations (`related_name`) are not recognised, so query them through the manager (`Book.objects.filter(author=author)`) where ty must check the result.
+- Two gaps to know: a foreign key declared with a string target (`ForeignKey("Author", ...)`) is not inferred, so annotate it (`author: models.ForeignKey[Author] = models.ForeignKey("Author", ...)`; Python 3.14+ evaluates annotations lazily, so no quotes are needed); reverse relations (`related_name`) are not recognised, so query them through the manager (`Book.objects.filter(author=author)`) where ty must check the result.
 - If a Django name still does not resolve, list its module in `[tool.ty.analysis] allowed-unresolved-imports` with a one-line reason instead of silencing whole files.
 - [Mantle](https://noumenal.es/mantle/) (`django-mantle`) is a different architecture rather than a typing add-on: business logic moves into type-safe classes decoupled from the ORM. It is not this skill's default, which keeps logic on the models.
 

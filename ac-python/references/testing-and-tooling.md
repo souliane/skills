@@ -111,8 +111,9 @@ lint.ignore = [
   "D213",    # multi-line-summary-second-line (conflicts with D212)
   "DOC201", "DOC402", "DOC501",  # docstring content (docstrings are optional)
   "INP001",  # implicit-namespace-package (scripts are not packages)
-  "ISC002",  # implicit-str-concat-in-sequence
+  "ISC002",  # multi-line-implicit-string-concatenation
   "PLW1514", # unspecified-encoding: UTF-8 is the default on 3.15 (PEP 686)
+  "RUF201",  # rule-codes-in-selectors (preview): this config lists rule codes
 ]
 # Formatter-conflicting rules — must be disabled when using ruff format.
 # https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules

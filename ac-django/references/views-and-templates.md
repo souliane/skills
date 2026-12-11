@@ -267,7 +267,7 @@ The write lives on the QuerySet; the command only parses arguments and reports.
 ```py
 # myapp/models.py
 class ArticleQuerySet(models.QuerySet):
-    def missing_slug(self) -> "ArticleQuerySet":
+    def missing_slug(self) -> ArticleQuerySet:
         return self.filter(slug="")
 
     def backfill_slugs(self, batch_size: int = 500) -> int:

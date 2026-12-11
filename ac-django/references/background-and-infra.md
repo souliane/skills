@@ -107,6 +107,7 @@ class Payment(models.Model):
             if payment.status == self.Status.PENDING:
                 payment.status = self.Status.PROCESSED if result.success else self.Status.FAILED
                 payment.save(update_fields=["status"])
+        self.refresh_from_db(fields=["status"])
 ```
 
 The external call stays outside `atomic()`: a lock held across a network call blocks other writers, and a rollback cannot undo a charge. The short locked block only records the result once.
