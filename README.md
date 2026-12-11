@@ -16,6 +16,7 @@ Skill-Driven Development
 | `ac-reviewing-codebase` | 0.7.1 | Unified codebase review — audits skill quality, code health, infrastructure alignment, and cross-consistency across a portfolio of repos. Runs deterministic metrics (ruff, coverage, complexity, TODOs, dependency staleness) and LLM-driven architectural judgment. Also handles delivery status, commit squashing, infrastructure harmonization, and boilerplate backporting |
 | `ac-scaffolding-skill-repos` | 0.1.0 | Scaffold a new AI agent skill repository or update an existing one to align with current best practices |
 | `ac-writing-blog-posts` | 0.4.0 | Write blog articles and generate social media posts to promote them |
+| `ac-writing-readmes` | 0.0.1 | Use when creating or rewriting a README for an open-source project that needs a clearer purpose, quick start, technical design, architecture, scope, project status, or contributor path. |
 <!-- END SKILLS -->
 
 ## Installation
