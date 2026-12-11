@@ -1,6 +1,7 @@
 """Running external tools over a repo, and grepping only the files it tracks."""
 
 import functools
+import re
 import shutil
 import subprocess
 lazy from pathlib import Path
@@ -8,15 +9,33 @@ lazy from pathlib import Path
 SCAN_INCLUDES = ("*.py", "*.ts", "*.js")
 
 
-@functools.cache
-def ruff_cmd() -> tuple[str, ...]:
-    """Return a runnable ruff invocation.
+# The rev is a tag (`v0.17.6`) or a frozen SHA whose comment names the tag (`<sha>  # v0.17.6`).
+_PRECOMMIT_RUFF_RE = re.compile(r"ruff-pre-commit\s*\n\s*rev:[^\n]*?(\d+\.\d+\.\d+)")
+_UV_LOCK_RUFF_RE = re.compile(r'name = "ruff"\nversion = "([0-9.]+)"')
 
-    `shutil.which("ruff")` can return a pyenv shim that fails at dispatch when
+
+def pinned_ruff_version(root: Path) -> str | None:
+    """The ruff version the repo pins: its pre-commit hook rev, else its uv.lock entry."""
+    for name, pattern in ((".pre-commit-config.yaml", _PRECOMMIT_RUFF_RE), ("uv.lock", _UV_LOCK_RUFF_RE)):
+        path = root / name
+        found = pattern.search(path.read_text(encoding="utf-8")) if path.is_file() else None
+        if found:
+            return found.group(1)
+    return None
+
+
+@functools.cache
+def ruff_cmd(root: Path) -> tuple[str, ...]:
+    """Return a runnable ruff invocation, at the version the repo pins when it pins one.
+
+    Another ruff version reports other rules and counts, so the pin wins over PATH.
+    Without a pin, `shutil.which("ruff")` can return a pyenv shim that fails at dispatch when
     the active Python version doesn't have ruff installed. Smoke-test with
     `--version` before trusting the resolved path; otherwise fall back to
     `uv tool run ruff`, which is always available in this skill's runtime.
     """
+    if version := pinned_ruff_version(root):
+        return ("uv", "tool", "run", f"ruff@{version}")
     ruff = shutil.which("ruff")
     if ruff:
         probe = subprocess.run(
@@ -31,7 +50,13 @@ def ruff_cmd() -> tuple[str, ...]:
 
 
 def run_tool(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(args, capture_output=True, text=True, timeout=120, cwd=cwd, check=False)
+    """Run a tool; a tool that cannot be started is a failed run (exit 127), not a crash."""
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=120, cwd=cwd, check=False)
+    except OSError as exc:
+        return subprocess.CompletedProcess(
+            args, 127, stdout="", stderr=f"{args[0]}: not found or not runnable ({exc.strerror})"
+        )
 
 
 def is_git_repo(root: Path) -> bool:
