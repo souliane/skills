@@ -144,7 +144,7 @@ Deep cross-repo analysis acting as a **software architect** for the portfolio.
 ### 5b. Cross-Repo Code Analysis
 
 - **Duplication detection** across repos.
-- **Dead code** — unused modules, scripts, config entries.
+- **Dead and dormant code.** Check unused modules, scripts, and config entries. Apply SKILL.md Rules 9 and 17 to verified dead code, defects in agreed behavior, and dormant items.
 - **Shared patterns** — when two repos implement the same pattern differently, align them on one home (`codebase-assessment.md` § 2j).
 
 ### 5c. Tech Stack & Framework Review

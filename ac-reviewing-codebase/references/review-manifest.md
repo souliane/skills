@@ -78,9 +78,9 @@ skipping it is what this file prevents.
       evidence:
 - [ ] `1.6g` Contract verification at every producer/consumer seam (non-negotiable)
       evidence:
-- [ ] `1.6h` Override-contract verification: every overlay method matches a base-class name (non-negotiable)
+- [ ] `1.6h` Override-contract verification: every overlay method matches a base-class name (non-negotiable). Route unmatched methods per Rules 9 and 17.
       evidence:
-- [ ] `1.6i` Routing completeness: every skill has a load path (keyword map, agent frontmatter, or slash command) (non-negotiable)
+- [ ] `1.6i` Routing completeness: every skill has a load path (keyword map, agent frontmatter, or slash command) (non-negotiable). Handle missing routes per Rules 9 and 17.
       evidence:
 - [ ] `1.7` Silenced quality signals hunted: coverage floors, noqa, excludes, per-file-ignores, missing hooks (non-negotiable)
       evidence:
@@ -127,6 +127,8 @@ skipping it is what this file prevents.
 - [ ] `3.5b` Plugin/overlay platform wrappers promoted to core backends; detection grep run (non-negotiable)
       evidence:
 - [ ] `3.5c` Comment proportionality: added comments are one line each; multi-line narration flagged as a finding, never gated (Rule 16)
+      evidence:
+- [ ] `3.5d` Dormant code listed and routed per Rule 17 (non-negotiable)
       evidence:
 - [ ] `3.6` Security review: secrets, unsafe shell, destructive ops, safety bypasses, licences (non-negotiable)
       evidence:
@@ -191,7 +193,7 @@ skipping it is what this file prevents.
 
 - [ ] `5.1` Structured change plan compiled from all findings, grouped by repo and type (non-negotiable)
       evidence:
-- [ ] `5.2` Ambiguous items raised with the user one question at a time (non-negotiable)
+- [ ] `5.2` Ambiguous items raised with the user one question at a time or reported in checker mode (non-negotiable)
       evidence:
 - [ ] `5.3` Ownership checked against MAINTAINED_SKILLS before each file edit (non-negotiable)
       evidence:
