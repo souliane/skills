@@ -429,7 +429,8 @@ log "Restart did not recover; attempting backup restore"
 latest_backup=$(ls -1dt "$BACKUP_ROOT"/* 2>/dev/null | head -1)
 if [[ -n "${latest_backup:-}" ]]; then
   sudo systemctl stop openclaw.service || true
-  rm -rf "$STATE_DIR"
+  # Keep the broken state until the restore has succeeded.
+  mv "$STATE_DIR" "$STATE_DIR.broken-$(date +%Y%m%d-%H%M%S)"
   cp -R "$latest_backup" "$STATE_DIR"
   sudo systemctl start openclaw.service
   sleep 15
