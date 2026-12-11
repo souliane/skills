@@ -502,7 +502,7 @@ cloudflared tunnel route dns openclaw claw.yourdomain.com
 
 ```bash
 sudo mkdir -p /etc/cloudflared
-sudo cat > /etc/cloudflared/config.yml << 'CFEOF'
+sudo tee /etc/cloudflared/config.yml > /dev/null << 'CFEOF'
 tunnel: openclaw
 credentials-file: /home/openclaw/.cloudflared/<TUNNEL_ID>.json
 
@@ -644,7 +644,7 @@ curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo 
 sudo apt update && sudo apt install caddy
 
 # Configure Caddy (auto-HTTPS with Let's Encrypt)
-sudo cat > /etc/caddy/Caddyfile << 'CADDYEOF'
+sudo tee /etc/caddy/Caddyfile > /dev/null << 'CADDYEOF'
 claw.yourdomain.com {
     reverse_proxy 127.0.0.1:18789
 }
@@ -735,7 +735,7 @@ Apply the secure baseline config from [`references/security-hardening.md`](./sec
 ### 9.2 Enable OpenClaw as a systemd service
 
 ```bash
-sudo cat > /etc/systemd/system/openclaw.service << 'SVCEOF'
+sudo tee /etc/systemd/system/openclaw.service > /dev/null << 'SVCEOF'
 [Unit]
 Description=OpenClaw Gateway
 After=network.target

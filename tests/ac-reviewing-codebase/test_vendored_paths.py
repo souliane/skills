@@ -4,7 +4,7 @@ The whole point is that the answer is READ from the repo, never hardcoded: a
 metric split on a guessed path is as misleading as no split at all.
 """
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 from _cli_import import load

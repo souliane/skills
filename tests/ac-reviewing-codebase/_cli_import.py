@@ -11,7 +11,7 @@ import importlib
 import importlib.util
 import sys
 from pathlib import Path
-from types import ModuleType
+lazy from types import ModuleType
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[2] / "ac-reviewing-codebase" / "scripts"
 CLI_PATH = SCRIPTS_DIR / "cli.py"

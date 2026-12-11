@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.15"
 # dependencies = ["pikepdf>=9.0", "pypdf>=4.0", "Pillow>=10.0", "typer>=0.12"]
 # ///
 """acroform — the entry point for the AcroForm PDF template tools.

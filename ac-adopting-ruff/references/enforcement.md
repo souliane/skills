@@ -174,13 +174,14 @@ Run the scan script from the target project directory:
 ./ac-adopting-ruff/scripts/cli.py scan-queue [path]
 ```
 
-The script temporarily clears `lint.ignore` to get real violation counts (ruff
-respects `lint.ignore` even with `--select`), then restores the file. Use
-`--json` for machine-readable output.
+The script passes the queue to `ruff check --select`; a `--select` on the
+command line takes precedence over `lint.ignore`, so the counts are real and
+`pyproject.toml` is never edited (`per-file-ignores` still applies). Use `--json`
+for machine-readable output.
 
 Prioritization order:
 
-1. **Zero-violation rules** — config-only if truly zero (verified with cleared `lint.ignore`). Always batch into one MR.
+1. **Zero-violation rules** — config-only if truly zero (verified with `--select`). Always batch into one MR.
 2. **Auto-fixable rules** (sorted by violation count ascending) — fast, low risk.
 3. **Partially auto-fixable rules** — auto-fix first, then manual cleanup.
 4. **Manual-only rules** — one per MR unless very low count.
@@ -316,14 +317,11 @@ touching the same `.py` file.
 
 ### Strategy
 
-1. **Scan with `lint.ignore` cleared.** The default scan (`ruff check --select ALL`)
-   respects `lint.ignore`, so disabled rules report zero violations. To get real
-   counts, temporarily empty `lint.ignore` before scanning, then restore it:
+1. **Scan the queued rules with `--select`.** A `--select` on the command line
+   takes precedence over `lint.ignore`, so no config edit is needed:
 
-   ```python
-   # In pyproject.toml, temporarily set: lint.ignore = []
-   # Then run: ruff check --select <CODES> --preview --no-fix --output-format json .
-   # Restore pyproject.toml after scanning.
+   ```bash
+   ruff check --select <CODES> --preview --no-fix --output-format json .
    ```
 
 2. **Group rules by file footprint.** After scanning, collect the set of files

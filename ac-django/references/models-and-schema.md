@@ -1,10 +1,10 @@
-# Models & Schema Bible + QuerySets (Sections 4–5)
+# Models, Schema and QuerySets (Sections 4–5)
 
 > Load when working on model changes, query optimization, or schema design.
 
 ---
 
-## 4. Models & schema bible
+## 4. Models and schema
 
 Minimum supported databases (6.1+): PostgreSQL 15+, MySQL 8.4+, MariaDB 10.11+, SQLite 3.37+.
 
@@ -25,6 +25,7 @@ Minimum supported databases (6.1+): PostgreSQL 15+, MySQL 8.4+, MariaDB 10.11+, 
 ### 4.2 Field semantics (docs-aligned)
 
 - `null` controls DB nullability; `blank` controls validation.
+- Validators and `clean()` run in `full_clean()`, which `ModelForm` and the admin call. `save()`, `objects.create()`, `bulk_create()` and `update()` do not. A rule that must hold for every write is a `CheckConstraint` / `UniqueConstraint`; a model method that takes outside input calls `self.full_clean()` before `save()`. Do not override `save()` to call `full_clean()`.
 - Avoid `null=True` on strings unless tri-state semantics are required.
 - `choices` can be a callable instead of a static list/mapping — use it for choices that change without a schema change (settings-driven, looked up from another table, a third-party inventory like currencies/timezones). Migrations serialize the function reference, not the values, so the list changing never produces a no-op migration ([Adam Johnson](https://adamj.eu/tech/2025/05/03/django-choices-change-without-migration/)). Doesn't help if the choices are also enforced by a DB-level constraint — that still needs its own migration.
 
@@ -64,6 +65,7 @@ Example (Postgres partial index for a sparse nullable FK):
 from django.db import models
 from django.db.models import Q
 
+
 class Event(models.Model):
     customer = models.ForeignKey(
         "Customer",
@@ -89,7 +91,7 @@ class Event(models.Model):
 - Prefer `db_default=` when the DB must own default behavior.
 - Composite primary keys are allowed when they match domain identity.
   - If you use them, prefer the native API — `models.CompositePrimaryKey(...)`.
-- `JSONNull()` (6.1+) represents the JSON scalar `null` on a `JSONField`. The deprecation is on the *query* side only: `filter(data=None)` to mean JSON `null` raises `RemovedInDjango70Warning` and compiles to SQL `IS NULL` once the deprecation period ends — use `filter(data=JSONNull())` for JSON `null` and `data__isnull=True` for SQL `NULL`. Key and index lookups are unaffected. **Storing `None` is not deprecated and does not change**: as on any other field it writes SQL `NULL`, which is almost always what you want. `JSONNull()` on write stores a JSON `null` instead, which the docs do not recommend — so do not rewrite `obj.data = None` or `create(data=None)` to it.
+- `JSONNull()` (6.1+) represents the JSON scalar `null` on a `JSONField`. The deprecation (Deprecation Watch in `SKILL.md`) is on the *query* side only — use `filter(data=JSONNull())` for JSON `null` and `data__isnull=True` for SQL `NULL`. Key and index lookups are unaffected. **Storing `None` is not deprecated and does not change**: as on any other field it writes SQL `NULL`, which is almost always what you want. `JSONNull()` on write stores a JSON `null` instead, which the docs do not recommend — so do not rewrite `obj.data = None` or `create(data=None)` to it.
 - `UUID4()` and `UUID7()` (6.1+) generate UUIDs database-side. `UUID7()` produces a version 7 UUID, which starts with a time-based component; it needs PostgreSQL 18+, MariaDB 11.7+, or SQLite under Python 3.14 or later.
 
 ---
@@ -118,7 +120,7 @@ Patterns:
 - reverse FK/M2M: `prefetch_related()`
 - filtered prefetch: `Prefetch(...)`
 - templates must not trigger queries
-- `select_related()` with no arguments is deprecated (6.1+) — name the fields you want, or use `FETCH_PEERS`.
+- Name the fields in `select_related(...)` (the no-argument form is on the Deprecation Watch), or use `FETCH_PEERS`.
 
 #### Fetch modes (6.1+)
 
@@ -170,6 +172,7 @@ class BookManager(models.Manager):
 from django.db import models
 from django.db.models import QuerySet, Prefetch
 
+
 class InvoiceQuerySet(QuerySet):
     def overdue(self):
         return self.filter(due_date__lt=timezone.now(), paid_at__isnull=True)
@@ -183,6 +186,7 @@ class InvoiceQuerySet(QuerySet):
         if user.is_staff:
             return self
         return self.filter(customer__user=user)
+
 
 class Invoice(models.Model):
     objects = InvoiceQuerySet.as_manager()

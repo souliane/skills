@@ -288,7 +288,7 @@ def _close_viewers() -> None:
         try:
             proc.terminate()
             proc.wait(timeout=2)
-        except (ProcessLookupError, subprocess.TimeoutExpired):
+        except ProcessLookupError, subprocess.TimeoutExpired:
             with contextlib.suppress(ProcessLookupError):
                 proc.kill()
     _viewer_procs.clear()
@@ -391,7 +391,7 @@ def _detect_mr_iid() -> str | None:
 
     try:
         return str(json.loads(r.stdout)["iid"])
-    except (json.JSONDecodeError, KeyError):
+    except json.JSONDecodeError, KeyError:
         return None
 
 
@@ -576,7 +576,7 @@ class RenderSpec:
     pdf_glob: str = "src/test/resources/**/*.pdf"
 
     @classmethod
-    def parse(cls, raw: str | None) -> "RenderSpec":
+    def parse(cls, raw: str | None) -> RenderSpec:
         if not raw:
             return cls()
         dpi_part, _, glob_part = raw.partition(",")
@@ -590,7 +590,7 @@ class GitlabSpec:
     update_note: str | None = None
 
     @classmethod
-    def parse(cls, raw: str | None) -> "GitlabSpec":
+    def parse(cls, raw: str | None) -> GitlabSpec:
         if raw is None:
             return cls()
         mr_part, _, note_part = raw.partition(",")
@@ -603,7 +603,7 @@ class ScopeSpec:
     force: bool = False
 
     @classmethod
-    def parse(cls, raw: str | None) -> "ScopeSpec":
+    def parse(cls, raw: str | None) -> ScopeSpec:
         flags = {p.strip() for p in (raw or "").split(",") if p.strip()}
         return cls(include_templates="templates" in flags, force="force" in flags)
 

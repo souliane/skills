@@ -10,28 +10,29 @@ src/mypackage/models.py        → tests/test_models.py
 src/mypackage/utils/parser.py  → tests/utils/test_parser.py
 ```
 
-### Test class and method naming mirror the subject
+### Test class mirrors the subject, test name states the behaviour
 
 ```python
-# src/mypackage/api.py
-class AssetService:
-    def average_percent(self) -> Decimal: ...
-
 # tests/test_api.py
 class TestAssetService:
-    def test_average_percent(self) -> None: ...
-    def test_average_percent_empty(self) -> None: ...
+    def test_average_percent_weights_by_amount(self) -> None: ...
+    def test_average_percent_is_zero_without_assets(self) -> None: ...
 ```
+
+The class is named after the class or module under test. The method says what should happen and when, not just which method is called.
 
 ### Use `build_...` factories for test data
 
 ```python
-def test_invoice_total() -> None:
-    invoice = Invoice(lines=[
-        build_line_item(price=Decimal("10.00"), qty=2),
-        build_line_item(price=Decimal("5.00"), qty=1),
-    ])
-    assert invoice.total == Decimal("25.00")
+class TestInvoice:
+    def test_total_sums_line_items(self) -> None:
+        invoice = Invoice(
+            lines=[
+                build_line_item(price=Decimal("10.00"), qty=2),
+                build_line_item(price=Decimal("5.00"), qty=1),
+            ]
+        )
+        assert invoice.total == Decimal("25.00")
 ```
 
 ### Standard pytest plugins
@@ -46,16 +47,16 @@ def test_invoice_total() -> None:
 
 ### Mock scoping
 
-**Prefer `patch.object` over string-based `patch` (Non-Negotiable).** String-based `patch("dotted.path")` silently succeeds even when the target was renamed or removed — the mock just patches a new attribute that nothing reads. `patch.object` validates the attribute exists at patch time, so stale patches fail immediately.
+**Prefer `patch.object` over string-based `patch` (Non-Negotiable).** `patch.object(module, "attr")` names the module as a real import, so a rename or move shows up in the type checker, in the editor's rename and in grep; a dotted string is only checked when the test runs, and goes stale silently in docs and helpers.
 
 ```python
 import mypackage.cli as cli_mod
 
-# WRONG — string path; silently succeeds even if shutil was removed from cli.py
+# WRONG — a string path that the type checker and renames do not see
 with patch("mypackage.cli.shutil.which", return_value=None):
     ...
 
-# RIGHT — fails immediately if cli_mod.shutil doesn't exist
+# RIGHT — a checked reference to the module
 with patch.object(cli_mod.shutil, "which", return_value=None):
     ...
 ```
@@ -99,7 +100,7 @@ Standard `pyproject.toml` configuration:
 
 ```toml
 [tool.ruff]
-target-version = "py313"
+target-version = "py315"
 line-length = 120
 fix = true
 lint.select = ["ALL"]
@@ -110,7 +111,9 @@ lint.ignore = [
   "D213",    # multi-line-summary-second-line (conflicts with D212)
   "DOC201", "DOC402", "DOC501",  # docstring content (docstrings are optional)
   "INP001",  # implicit-namespace-package (scripts are not packages)
-  "ISC002",  # implicit-str-concat-in-sequence
+  "ISC002",  # multi-line-implicit-string-concatenation
+  "PLW1514", # unspecified-encoding: UTF-8 is the default on 3.15 (PEP 686)
+  "RUF201",  # rule-codes-in-selectors (preview): this config lists rule codes
 ]
 # Formatter-conflicting rules — must be disabled when using ruff format.
 # https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules
@@ -136,6 +139,7 @@ lint.per-file-ignores."tests/**/*.py" = [
 lint.flake8-implicit-str-concat.allow-multiline = false
 lint.flake8-tidy-imports.banned-api."__future__.annotations" = { msg = "Use X | Y syntax" }
 lint.fixable = ["ALL"]
+lint.unfixable = ["F401", "RUF100"]  # removals: review them, never auto-apply
 lint.pylint.max-args = 5
 lint.pylint.max-bool-expr = 5
 lint.pylint.max-branches = 12
@@ -148,7 +152,7 @@ lint.preview = true
 
 ### Linter/type-checker suppression discipline (Non-Negotiable)
 
-**Fix the issue, don't suppress it.** `# noqa`, `# type: ignore`, and per-file ignores exist for *legitimate* cases, not convenience. Suppressing a warning because you're too lazy to fix it creates technical debt that compounds silently.
+**Fix the issue, don't suppress it.** `# noqa`, `# ty: ignore`, and per-file ignores exist for *legitimate* cases, not convenience. A suppression added to save time creates technical debt that compounds silently.
 
 **Legitimate suppressions:**
 
@@ -163,28 +167,19 @@ lint.preview = true
 - Suppressing security warnings (`S`) in production code without justification.
 - Global or per-file suppression of a rule that only fires on 1-2 lines — use inline `# noqa` instead.
 
-**Every `# noqa` and `# type: ignore` must include the rule code** (`# noqa: S603`, not bare `# noqa`). Bare suppressions hide what's being silenced and prevent `warn_unused_ignores` from catching stale suppressions.
+**Every `# noqa` and `# ty: ignore` must include the rule code** (`# noqa: S603`, `# ty: ignore[invalid-assignment]`, not a bare `# noqa`). Bare suppressions hide what's being silenced and stop ruff's `RUF100` and ty's `unused-ignore-comment` from catching stale suppressions.
 
 ### Ruff safety: auto-fix
 
 **Destructive auto-fix:** Never run `ruff check` with `fix = true` for rules that **remove** code (e.g., RUF100 removes noqa comments, F401 removes imports). Always preview with `--no-fix` first, verify the removals are safe, then apply selectively.
 
-### Type checking: `mypy` (production) / `ty` (experimental)
+### Type checking: `ty`
 
-Use `mypy` for production projects. `ty` is Astral's type checker — fast but still in beta, pre-1.0:
-
-```toml
-[tool.mypy]
-python_version = "3.14"
-strict = true
-warn_unused_ignores = true
-```
-
-Or with `ty` (experimental):
+Use `ty`, Astral's type checker:
 
 ```toml
 [tool.ty]
-environment = { python-version = "3.14" }
+environment = { python-version = "3.15" }
 terminal = { error-on-warning = true }
 
 [tool.ty.rules]
@@ -194,17 +189,20 @@ possibly-unresolved-reference = "error"
 unused-ignore-comment = "error"
 ```
 
+Django projects use ty with `django-stubs` (see `ac-django`).
+
 ### Pre-commit: `prek`
 
 `prek` is a faster drop-in replacement for `pre-commit`. Install once:
 
 ```bash
-uv tool install pre-commit --with prek
+uv tool install prek
 ```
 
 Standard `.pre-commit-config.yaml` hook set (organized by phase):
 
 ```yaml
+# Hook order only: pin every repo with a `rev:` (`prek autoupdate --freeze`).
 repos:
   # Phase 1 - Init
   - repo: https://github.com/astral-sh/uv-pre-commit
@@ -237,9 +235,9 @@ repos:
   # Phase 6 - Security & custom
   - repo: https://github.com/gitleaks/gitleaks
     hooks: [{ id: gitleaks }]
-  # Phase 8 - Slow (safety, pytest)
+  # Phase 7 - Slow (safety, pytest)
   # (local hooks: safety, pytest)
-  # Phase 10 - Commit-msg
+  # Phase 8 - Commit-msg
   - repo: https://github.com/compilerla/conventional-pre-commit
     hooks: [{ id: conventional-pre-commit, stages: [commit-msg], args: [--verbose] }]
 ```
@@ -255,7 +253,7 @@ uv run pytest                  # full test suite
 
 **Rule: all Python scripts with CLI input MUST use typer + uv shebang + uv inline metadata.**
 
-Never use raw `sys.argv` parsing or `argparse`. Use `typer` — it derives the CLI from type-annotated function signatures and provides automatic `--help`, validation, and tab completion for free.
+In standalone scripts, never use raw `sys.argv` parsing or `argparse`; Django management commands follow `ac-django`. Use `typer` — it derives the CLI from type-annotated function signatures and provides automatic `--help`, validation, and tab completion for free.
 
 #### Required boilerplate
 
@@ -264,21 +262,26 @@ Every script must start with the uv shebang and inline metadata block:
 ```python
 #!/usr/bin/env -S uv run --script
 # /// script
+# requires-python = ">=3.15"
 # dependencies = [
-#   "typer>=0.12",
+#   "typer>=0.29",
 # ]
 # ///
+
+from typing import Annotated
 
 import typer
 
 app = typer.Typer(add_completion=False)
 
+
 @app.command()
 def main(
-    name: str = typer.Argument(..., help="Required positional arg"),
-    verbose: bool = typer.Option(False, "--verbose", help="Enable verbose output"),
-) -> None:
-    ...
+    name: Annotated[str, typer.Argument(help="Required positional arg")],
+    *,
+    verbose: Annotated[bool, typer.Option("--verbose", help="Enable verbose output")] = False,
+) -> None: ...
+
 
 if __name__ == "__main__":
     app()
@@ -287,7 +290,7 @@ if __name__ == "__main__":
 Key conventions:
 
 - Always use `add_completion=False` (our scripts don't need shell completion).
-- Use `typer.Argument()` for positional args, `typer.Option()` for flags.
+- Declare parameters with `Annotated[..., typer.Argument()]` for positional args and `Annotated[..., typer.Option()]` for flags; booleans are keyword-only (ruff B008, FBT).
 - Keep the core logic in a separate function; the `@app.command()` function just parses args and calls it.
 - Use `sys.exit(return_code)` for exit codes — cleaner than `raise typer.Exit()` when the core function returns an int.
 - For passthrough args (e.g. pytest flags), use `context_settings={"allow_extra_args": True, "ignore_unknown_options": True}` and read `ctx.args`.
@@ -296,12 +299,11 @@ Key conventions:
 
 ### Import linting: `import-linter`
 
-For larger projects, use `import-linter` to enforce layer boundaries:
+For larger projects, use `import-linter` to keep independent features from importing each other:
 
 ```toml
 [[tool.importlinter.contracts]]
-name = "Layered architecture"
-type = "layers"
-layers = ["api", "domain", "infra"]
-containers = "src"
+name = "Features stay independent"
+type = "independence"
+modules = ["myproject.billing", "myproject.shipping", "myproject.reporting"]
 ```

@@ -24,7 +24,7 @@ redirected POST stays a POST.
 
 - forms validate request payload
 - forms normalize values
-- domain mutation happens through model methods
+- rule-carrying domain mutation happens through model or manager methods
 - the blank entry in a `choices` list renders `BLANK_CHOICE_LABEL` (6.1+), a translatable label instead of a dash; `USE_BLANK_CHOICE_DASH` restores the old one but is itself deprecated, so treat it as a migration aid only
 
 ### 8.3 Templates are presentation
@@ -42,6 +42,7 @@ from django.views.generic import CreateView
 from .models import Article
 from .forms import ArticleForm
 
+
 class ArticleCreateView(CreateView):
     model = Article
     form_class = ArticleForm
@@ -58,14 +59,14 @@ from rest_framework import viewsets, permissions
 from .models import Article
 from .serializers import ArticleSerializer
 
+
 class ArticleViewSet(viewsets.ModelViewSet):
     serializer_class = ArticleSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         return (
-            Article.objects
-            .filter(author=self.request.user)
+            Article.objects.filter(author=self.request.user)
             .select_related("author", "category")
             .prefetch_related("tags")
         )
@@ -74,13 +75,15 @@ class ArticleViewSet(viewsets.ModelViewSet):
         serializer.save(author=self.request.user)
 ```
 
+When creating an article carries a rule, `ArticleSerializer.create()` calls the manager method (`Article.objects.create_draft(**validated_data)`) instead of the default save.
+
 ---
 
 ## 9. Templates, partials, HTMX ergonomics
 
 ### 9.1 Native template partials
 
-- `{% partialdef name %} ... {% endpartialdef %}` defines a fragment
+- `{% partialdef name %} ... {% endpartialdef %}` defines a fragment; add `inline` to also render it where it is defined
 - `{% partial name %}` renders it wherever you need it in the same template
 - render it as a response on its own via `template.html#partial_name`
 
@@ -90,7 +93,7 @@ class ArticleViewSet(viewsets.ModelViewSet):
 <!-- video.html -->
 <h1>{{ video.title }}</h1>
 
-{% partialdef view_count %}
+{% partialdef view_count inline %}
   <span id="view-count">{{ video.view_count }} views</span>
 {% endpartialdef %}
 
@@ -112,7 +115,7 @@ render(request, "video.html#view_count", {"video": video})
 ```html
 <!-- list.html -->
 {% for item in items %}
-  {% partialdef item_row %}
+  {% partialdef item_row inline %}
   <tr id="item-{{ item.pk }}" hx-target="this" hx-swap="outerHTML">
     <td>{{ item.name }}</td>
     <td>
@@ -161,6 +164,7 @@ class Document(models.Model):
 ```py
 from django.core.validators import FileExtensionValidator
 
+
 class Document(models.Model):
     file = models.FileField(
         upload_to="documents/%Y/%m/",
@@ -175,7 +179,7 @@ class Document(models.Model):
 ### 16a.3 Storage backends
 
 - Use `django-storages` for S3/GCS/Azure.
-- Configure `STORAGES["default"]`. The legacy `DEFAULT_FILE_STORAGE` setting is deprecated.
+- Configure `STORAGES["default"]`.
 - Use signed URLs for private file access instead of serving files through Django.
 
 ---
@@ -187,7 +191,6 @@ class Document(models.Model):
 ```py
 # settings.py
 USE_I18N = True
-USE_L10N = True
 LANGUAGE_CODE = "en"
 LANGUAGES = [("en", "English"), ("de", "German"), ("fr", "French")]
 LOCALE_PATHS = [BASE_DIR / "locale"]
@@ -197,6 +200,7 @@ LOCALE_PATHS = [BASE_DIR / "locale"]
 
 ```py
 from django.utils.translation import gettext_lazy as _
+
 
 class Order(models.Model):
     status = models.CharField(
@@ -213,8 +217,8 @@ In templates:
 
 ```html
 {% load i18n %}
-<h1>{% trans "Welcome" %}</h1>
-<p>{% blocktrans with name=user.first_name %}Hello, {{ name }}!{% endblocktrans %}</p>
+<h1>{% translate "Welcome" %}</h1>
+<p>{% blocktranslate with name=user.first_name %}Hello, {{ name }}!{% endblocktranslate %}</p>
 ```
 
 ### 16b.3 Rules
@@ -230,12 +234,14 @@ In templates:
 ### 16c.1 Middleware structure
 
 ```py
+import time
+
+
 class TimingMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        import time
         start = time.monotonic()
         response = self.get_response(request)
         duration = time.monotonic() - start
@@ -256,33 +262,47 @@ class TimingMiddleware:
 
 ### 16d.1 Command structure
 
+The write lives on the QuerySet; the command only parses arguments and reports.
+
 ```py
+# myapp/models.py
+class ArticleQuerySet(models.QuerySet):
+    def missing_slug(self) -> ArticleQuerySet:
+        return self.filter(slug="")
+
+    def backfill_slugs(self, batch_size: int = 500) -> int:
+        processed, last_pk = 0, 0
+        while batch := list(self.missing_slug().filter(pk__gt=last_pk).order_by("pk")[:batch_size]):
+            for article in batch:
+                article.slug = slugify(article.title)
+            self.bulk_update(batch, ["slug"])
+            processed += len(batch)
+            last_pk = batch[-1].pk
+        return processed
+
+
+class Article(models.Model):
+    objects = ArticleQuerySet.as_manager()
+
+
 # myapp/management/commands/backfill_slugs.py
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
+
 
 class Command(BaseCommand):
     help = "Backfill slugs for articles missing them"
 
-    def add_arguments(self, parser):
-        parser.add_argument("--batch-size", type=int, default=500)
-        parser.add_argument("--dry-run", action="store_true")
+    def add_arguments(self, parser: CommandParser) -> None:
+        parser.add_argument("--batch-size", type=int, default=500, help="Rows per bulk update")
+        parser.add_argument("--dry-run", action="store_true", help="Only count")
 
-    def handle(self, *args, **options):
-        batch_size = options["batch_size"]
-        total = Article.objects.filter(slug="").count()
-        self.stdout.write(f"Found {total} articles without slugs")
-
-        processed = 0
-        while True:
-            batch = list(Article.objects.filter(slug="")[:batch_size])
-            if not batch:
-                break
-            for article in batch:
-                article.slug = slugify(article.title)
-            if not options["dry_run"]:
-                Article.objects.bulk_update(batch, ["slug"])
-            processed += len(batch)
-            self.stdout.write(f"Processed {processed}/{total}")
+    # Options arrive as keyword arguments, so they can be typed.
+    def handle(self, *args: object, batch_size: int, dry_run: bool, **options: object) -> None:
+        if dry_run:
+            self.stdout.write(f"{Article.objects.missing_slug().count()} articles without slugs")
+            return
+        processed = Article.objects.backfill_slugs(batch_size=batch_size)
+        self.stdout.write(f"Backfilled {processed} slugs")
 ```
 
 ### 16d.2 Rules
@@ -290,6 +310,7 @@ class Command(BaseCommand):
 - Always add `--dry-run` for data-modifying commands.
 - Process in batches to limit memory and lock duration.
 - Use `self.stdout.write` (not `print`) for output.
+- Fail with `raise CommandError("...")`, never `sys.exit()` or `typer.Exit`: under `call_command` only `CommandError` reliably reaches the caller. Test the failure with `assertRaises(CommandError)`.
 - Management commands are the right place for one-off data backfills, not data migrations (when the backfill is large or external).
 
 ---
@@ -312,7 +333,7 @@ DATABASES = {
 ### 16e.2 Rules
 
 - Enable connection pooling in production to avoid per-request connection overhead.
-- For pooling across processes, or transaction-level pooling, use `django-db-connection-pool` or PgBouncer.
+- For pooling across processes, or transaction-level pooling, use PgBouncer.
 - Set `CONN_MAX_AGE` to a reasonable value (e.g., 600 seconds) if not using pooling.
 - Monitor connection counts; pool size should match expected concurrency.
 
@@ -325,9 +346,11 @@ DATABASES = {
 ```py
 from django.shortcuts import render
 
+
 def page(request):
     ...
     return render(request, "video.html", {...})
+
 
 def fragment(request):
     ...
@@ -345,5 +368,5 @@ def resize_video(video_id: int) -> None:
 
 def upload_video(request):
     ...
-    resize_video.enqueue(video.id)
+    transaction.on_commit(lambda: resize_video.enqueue(video.id))  # see background-and-infra.md 10.2
     ...

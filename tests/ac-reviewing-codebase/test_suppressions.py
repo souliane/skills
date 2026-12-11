@@ -5,7 +5,7 @@ contradiction of the repo's standard, when the truth was one deliberate pattern
 in a vendored upstream and almost nothing first-party.
 """
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 from _cli_import import load

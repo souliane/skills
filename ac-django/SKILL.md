@@ -1,47 +1,19 @@
 ---
 name: ac-django
-description: Django bible for Django 6.1 with a trailing Django 5.2 LTS section and optional DRF. Fat Models doctrine with migrations, transactions, security, testing, and tooling. Use when writing Django models, views, forms, serializers, migrations, tests, or reviewing Django code. Do NOT use for project-specific Django patterns (load the project overlay skill instead).
+description: Django guidelines for Django 6.1 with a trailing Django 5.2 LTS section and optional DRF. Fat Models doctrine with migrations, transactions, security, testing, and tooling. Use when writing Django models, views, forms, serializers, migrations, tests, or reviewing Django code. Do NOT use for project-specific Django patterns (follow the project's own skill or agent instructions instead).
 compatibility: python3. Knowledge-only skill with no external tool requirements beyond a Django codebase.
 requires:
   - ac-python
 metadata:
-  version: 0.2.0
+  version: 0.4.0
   subagent_safe: true
 ---
 
-# Django Bible (Django 6 · optional DRF)
+# Django Guidelines (Django 6 · optional DRF)
 
-**Targets:** Django **6.1** on Python **3.14** · **Previous line:** Django **5.2 LTS** (trailing section) · **API:** DRF _when you choose it_
+**Targets:** Django **6.1** on Python **3.15** (Django 6.1.3 or later) · **Previous line:** Django **5.2 LTS** (trailing section) · **API:** DRF _when you choose it_
 
-## Version Policy
-
-This skill documents **one** Django line: the current one. Keep it that way when
-you update it.
-
-- **Main path = the current feature release.** Today that is Django **6.1**. When
-  a newer feature release lands, the main path moves to it in the same edit.
-- **Unmarked prose means the first release of the current line** — Django **6.0**.
-  Anything the line gained _after_ that carries a `(6.1+)` marker placed right
-  after the API or feature it qualifies: `` `QuerySet.fetch_mode()` (6.1+) ``. One
-  form only. Do not write "Django X.Y+ adds", "new in X.Y", "as of X.Y", or a
-  `### Django X.Y note` heading — the marker is the whole convention, and it is
-  only useful if it is the only one.
-- **Older lines get one trailing section each, at the end of `SKILL.md`**, and
-  nothing anywhere else — the reference files carry the current line only and get
-  no trailing section of their own. Today that is
-  `## Previous line: Django 5.2 LTS`. It carries the diff a reader on that
-  version needs: what is missing, what to use instead, and what to change on
-  upgrade. A version note interrupting the main path is a defect — move it down.
-- **Research order when refreshing.** Release notes and official docs first
-  (`docs.djangoproject.com/en/<version>/releases/<version>/` and the topic
-  pages they link). Then the authors already cited under Canonical Sources. Blogs
-  and newsletters last, briefly, for what the docs do not cover.
-- **Rotation.** When Django releases the next line, the current trailing section
-  is replaced by the line being retired, unmarked prose is re-based on the new
-  line's first release, and markers below that release are dropped. Django 6.2 is
-  the last release under the `A.B` scheme; feature releases after it use a
-  calendar `YYYY` format, one every January. "Current line" then means the newest
-  `YYYY` release, and the same rules apply unchanged.
+Unmarked text means Django 6.0; `(6.1+)` marks later additions; the trailing section lists what differs on 5.2 LTS.
 
 ## Canonical Sources
 
@@ -59,8 +31,11 @@ you update it.
 - Haki Benita — Reliable Django Signals (django-tasks-db production pattern): <https://hakibenita.com/django-reliable-signals>
 - James Bennett — Fat Model / "no service layer" (default) + followup on breaking up god-methods: <https://www.b-list.org/weblog/2020/mar/16/no-service/> · <https://www.b-list.org/weblog/2020/mar/23/still-no-service/>
 - James Bennett — "Litestar is worth a look" (reaffirms no-service-layer specifically for Django, while allowing it for less-opinionated frameworks): <https://www.b-list.org/weblog/2025/aug/06/litestar/>
-- DabApps — model encapsulation (never write a field / `save()` from outside): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
+- DabApps — model encapsulation (rule-carrying state changes go through model or manager methods): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
 - HackSoft Django Styleguide — the service-layer / `selectors.py` camp (one option, not this skill's default): <https://github.com/HackSoftware/Django-Styleguide>
+- Django docs — Managers (row-level → model methods, table-level → manager/QuerySet methods): <https://docs.djangoproject.com/en/6.1/topics/db/managers/#adding-extra-manager-methods>
+- Luke Plant — "Django Views — The Right Way" (functions over classes, anti-over-abstraction): <https://spookylukey.github.io/django-views-the-right-way/>
+- Simon Crowe — "Django Service Layers: Beyond Fat Models vs. Enterprise Patterns" (argues for a simple function-based service layer; only the plain-function shape is used here): <https://simoncrowe.hashnode.dev/django-service-layers-beyond-fat-models-vs-enterprise-patterns>
 - DRF docs: <https://www.django-rest-framework.org/>
 - Factory Boy best practices: <https://github.com/camilamaia/factory-boy-best-practices>
 
@@ -74,15 +49,14 @@ you update it.
 | [`references/views-and-templates.md`](references/views-and-templates.md) | Views, forms, templates, partials, HTMX, file uploads, i18n, middleware, management commands, connection pooling, reference snippets | View/template work, form handling, HTMX, uploads |
 | [`references/background-and-infra.md`](references/background-and-infra.md) | Background tasks, security, settings, observability, caching, async | Tasks, deployment, logging, caching, async views |
 | [`references/admin-and-drf.md`](references/admin-and-drf.md) | Django Admin, DRF serializers, viewsets, permissions, pagination, versioning | Admin customization, API endpoints |
-| [`references/testing-and-tooling.md`](references/testing-and-tooling.md) | Testing bible, Factory Boy, tooling, DX enforcement | Writing tests, CI setup, linting |
+| [`references/testing-and-tooling.md`](references/testing-and-tooling.md) | Testing, Factory Boy, tooling, DX enforcement | Writing tests, CI setup, linting |
+| [`rules/README.md`](rules/README.md) | The prek hooks this skill ships, and how to grandfather existing violations | Adding the hooks to a repo |
 | [`references/antipatterns.md`](references/antipatterns.md) | django-antipatterns.com tips, patterns | Code review, avoiding common mistakes |
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Common Django errors and fixes | Diagnosing migration, N+1, on_commit issues |
 
 ## Dependencies
 
 Requires `ac-python` (declared via the `requires:` frontmatter field). This skill layers Django-specific rules on top of ac-python's generic Python guidelines — see "Overrides When Loaded Alongside ac-python" below.
-
-When used alongside lifecycle skills, provides Django best practices context for Django projects using the worktree workflow.
 
 ## Overrides When Loaded Alongside ac-python
 
@@ -94,24 +68,10 @@ When both ac-django and ac-python are loaded, the following Django-specific rule
 | Parametrization | `pytest.mark.parametrize` | `unittest_parametrize` |
 | Test data factories | `build_...()` plain functions | Factory Boy with `DjangoModelFactory`, traits, `build()` / `create()` |
 | Shared setup | pytest fixtures | `setUpTestData()` (class-level, faster for DB-backed tests) |
-| Time mocking | any (`freezegun`, `time_machine`, etc.) | `time_machine` (house default) |
+| Time mocking | not specified | `time_machine` (house default) |
+| CLI entry points | standalone `typer` scripts | management commands on Django's `BaseCommand`: `add_arguments()` plus a typed `handle()`; `django-typer` only where the project already uses it |
 
 All other ac-python guidelines (style, typing, OOP, imports, ruff config) apply unchanged in Django projects.
-
-## Trigger QA (Release Gate)
-
-Before shipping skill changes, validate activation behavior with sample prompts:
-
-- Should trigger:
-  - "Add a Django model field and migration."
-  - "Review this DRF serializer and queryset for performance issues."
-  - "Fix this Django transaction/on_commit bug."
-- Should NOT trigger:
-  - "Set up git worktrees for a ticket."
-  - "Implement project delivery workflow and create an MR."
-  - "Create a Notion research summary."
-
-If behavior under-triggers or over-triggers, tighten `description` cues before release.
 
 ## Example: Adding a new model field
 
@@ -119,7 +79,7 @@ User says: "Add a postal_code field to the Address model"
 
 1. Load [`references/models-and-schema.md`](references/models-and-schema.md) for field types and constraints
 2. Load [`references/transactions-and-migrations.md`](references/transactions-and-migrations.md) for migration safety
-3. Add field to model with appropriate validators, constraints, and `db_index` if queried
+3. Add the field with a DB constraint for any rule that must always hold (validators only for form/serializer feedback), and `db_index` if queried
 4. Create migration, verify with `makemigrations --check`
 5. Add factory trait for the new field in tests
 
@@ -139,6 +99,8 @@ Fat models win for small and medium models — the default, not a dogma.
   - QuerySet/Manager methods (collection behavior — Django's "table-level" home)
 - This matches the Django docs and James Bennett's "no service layer" position: the models, with their managers/querysets, _are_ the API other code talks to.
 - No `services.py` for domain logic **by default**.
+- No repository layer over the ORM: managers and querysets are the data API. Interfaces only at outside edges (`ac-python`, "Interfaces Only at Outside Edges").
+- Fat models also suit coding agents: one model file holds the rules for its data. See `ac-python`, "Code that agents can work on".
 
 Fat models stop being good once a model turns into a **god object**. A fat model is a model with rich, cohesive behavior over _its own_ data; a god object is one model that has accreted unrelated concerns and orchestration until no one can read it end to end. See "When a fat model becomes a god object" below for the signals and the escalation ladder — the escapes are _not_ a reflex service layer.
 
@@ -154,7 +116,7 @@ Allowed at boundaries (views/forms/serializers):
 
 - sequencing calls
 - selecting aggregate root objects
-- transaction bracketing when spanning multiple domain calls
+- calling one model/manager method or one `operations.py` function
 
 Not allowed at boundaries:
 
@@ -162,7 +124,7 @@ Not allowed at boundaries:
 - workflow rules
 - state transitions that define correctness
 
-## Deprecation Watch (flagged in 6.1, removal in the next major)
+## Deprecation Watch (flagged in 6.1, removed in Django 2028)
 
 Avoid writing new code against these:
 
@@ -176,10 +138,9 @@ Avoid writing new code against these:
 - `django.db.transaction.savepoint()` — use `savepoint_create()`.
 - The default HMAC algorithm for `salted_hmac()`/`base64_hmac()` flips from `sha1` to `sha256` — don't hardcode `sha1` expectations.
 
-Django's 6.1 notes name Django 7.0 as the removal release. Django's release page
-states that 6.2 is the last release under the `A.B` scheme and that feature
-releases after it use a `YYYY` format. Upstream does not spell out how "7.0" maps
-onto that scheme.
+Django's 6.1 notes rename `RemovedInDjango70Warning` to `RemovedInDjango2028Warning`:
+the releases once planned as 7.0 and 7.1 are now Django 2028 and 2029, and the
+features above are removed in Django 2028.
 
 ## Project Layout & Boundaries
 
@@ -203,21 +164,15 @@ onto that scheme.
 - Use business language.
 - Prefer verb methods: `approve()`, `reject()`, `settle()`, `cancel()`.
 
-## Team Style Conventions (ask once, remember)
+## Settled Style Conventions
 
-Some style choices are equally valid — the "right" answer depends on the team. When you encounter one of these for the first time in a project, **ask the user** for their team's preference and save it to the project's `MEMORY.md` (auto-memory) so it persists across sessions.
+If the project documents a different convention (its contributing guide, its own skill or agent instructions), follow the project. Otherwise:
 
-| Topic | Option A | Option B | What to ask |
-| --- | --- | --- | --- |
-| Attribute/relation checks | **LBYL:** `hasattr()`, `isinstance()`, `getattr(obj, attr, default)` | **EAFP:** `try/except AttributeError` | "Does your team prefer LBYL (hasattr/getattr) or EAFP (try/except) for optional attribute and reverse-relation checks?" |
-| Queryset existence checks | `if qs.exists():` then `qs.first()` | `obj = qs.first(); if obj:` | "Single query (`first()` + None check) or explicit `exists()` + `first()`?" |
-| Null handling in serializers | Explicit `allow_null=True` on every nullable field | Rely on model field `null=True` inference | "Explicit `allow_null` on serializer fields, or infer from model?" |
+- **Optional reverse one-to-one:** catch the specific exception — `try: place.restaurant` / `except ObjectDoesNotExist:`. Never `except AttributeError`. No `hasattr`/`getattr` guards for attributes the type already declares; narrow the type instead (see `ac-python`).
+- **Fetch-if-present:** `obj = qs.first()` then `if obj is None:`. Not `exists()` followed by `first()` — that is two queries with a gap between them. Use `exists()` only when the object itself is not needed.
+- **Nullable serializer fields:** on a `ModelSerializer`, let `null=True` on the model drive `allow_null`; do not repeat it. Fields declared explicitly on the serializer get no inference — set `allow_null=True` (and `required=False` where it applies) there.
 
-**Rules:**
-
-- Only ask on the **first occurrence** in a project — never re-ask if already saved.
-- If a project overlay skill already documents the preference, treat that as the answer — don't ask again.
-- Save the answer as a `project` type memory with a descriptive title (e.g., "Django team convention: LBYL for attribute checks").
+Do not ask the user about these. If existing code consistently does otherwise, match it and mention the difference once.
 
 ## Fat Model Doctrine (where logic lives)
 
@@ -227,6 +182,8 @@ Some style choices are equally valid — the "right" answer depends on the team.
 | --- | --- | --- |
 | invariants, transitions, domain calculations | model methods | "tell, don't ask" |
 | collection logic | QuerySet methods | chainable |
+| workflow across models, one model owns the others | method on that root model | ladder rung (c) |
+| workflow across models, no owner | plain function named after it, `app/operations.py` | ladder rung (d); a class only when steps share state |
 | graph loading | QuerySet methods | `for_api()`, `for_list()`, `with_*()` |
 | request validation | forms / DRF serializers | boundary validation |
 | authorization | views / DRF permissions | check early |
@@ -236,7 +193,7 @@ Some style choices are equally valid — the "right" answer depends on the team.
 
 Expose domain methods that: validate state → perform mutation → persist changes → schedule side effects safely (after commit).
 
-Encapsulation rule that keeps fat models honest (DabApps): **never write to a model field or call `save()`/`create()`/bulk ops directly from outside the model** — go through a model method or manager method. View/template code may _read_ any field, but state changes always go through one of those methods. This is what makes "fat model" mean "the model owns its invariants", not "the model has lots of code".
+Encapsulation rule that keeps fat models honest ([DabApps](https://www.dabapps.com/insights/django-models-and-encapsulation/)): **state changes that carry a rule** (a status transition, fields that must change together, related rows created together, side effects, bulk writes) **live in a model or manager/QuerySet method**; views, tasks and commands call that method and never set those fields or call `save()`, `create()`, `update()` or bulk operations themselves. A ModelForm or DRF serializer may save validated plain input, and the view may add request values through the documented hooks (`form.instance.x = ...` in `form_valid`, `serializer.save(x=...)` in `perform_create`). Once creating or updating carries a rule, the serializer's `create()`/`update()` or the form's `save()` calls the model or manager method. Tests may build instances directly. This is what makes "fat model" mean "the model owns its invariants", not "the model has lots of code".
 
 ### When a fat model becomes a god object
 
@@ -244,7 +201,7 @@ Fat models are good for small/medium models. The rule does not scale to a model 
 
 - **Size:** model class body over ~200 LOC, or more than ~15-20 public methods.
 - **Mixed domains:** methods on one model touch concerns that aren't that model's own data (e.g. `Order` with billing-provider calls _and_ shipping-label generation _and_ loyalty-points math).
-- **Orchestration in `save()`:** `save()` (or a single method) drives a multi-step workflow across several other models / sends notifications / calls external APIs — the "cancelling a billing agreement updates a half-dozen other things in one method" smell.
+- **Orchestration in `save()`:** `save()`, or a method on a model that is not their root (rung c), drives a multi-step workflow across other models / calls external APIs — the "cancelling a billing agreement updates a half-dozen other things in one method" smell.
 - **Method count by responsibility:** clusters of methods that obviously belong to different responsibilities (a `User` that is also auth, also profile, also billing, also feature-flagging).
 - **Tests scream:** unit-testing one method forces you to set up half the schema, or a single test module for one model grows unmanageable.
 
@@ -256,30 +213,22 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 
 - **(a) QuerySet / Manager methods.** _WHEN:_ the logic is collection- or table-level (filtering, aggregation, bulk state changes, alternate constructors like `Account.objects.create_trial()`). This is the first place table-level logic goes — Django's own guidance. Most "the model is getting fat" pressure is really table-level logic that belongs here, not on the instance.
 
-- **(b) Cohesive model mixins or a bounded-context model split.** _WHEN:_ the signals are _mixed domains_ / _method-count-by-responsibility_ on a single model — the model is doing several cohesive jobs.
-  - First reach: extract each cohesive cluster into an **abstract model mixin** (`BillingMixin`, `AuditMixin`) so each concern is its own readable unit while the table stays one row. Mixins must be genuinely cohesive — a mixin that is just "the rest of the methods" is the god object with extra files.
-  - Bigger reach: if the concerns are really _separate aggregates_, **split the model** (and often the app) along the bounded context — e.g. pull `Subscription`/`Invoice` out of a god `Account`. Splitting apps by domain capability is the real scaling move; see "Domain-first apps" above.
+- **(b) Split the model along the bounded context.** _WHEN:_ the signals are _mixed domains_ / _method-count-by-responsibility_ on a single model — the model is doing several jobs that are really _separate aggregates_. **Split the model** (and often the app) — e.g. pull `Subscription`/`Invoice` out of a god `Account`. Splitting apps by domain capability is the real scaling move; see "Domain-first apps" above.
+  - Do not cut one model into abstract mixins (`BillingMixin`, `AuditMixin`) to shrink the file: its rules then live in several files for one table. Abstract mixins are for behaviour shared by several models (`TimestampedMixin`).
 
-- **(c) Stateless processor functions (module-level), or a dedicated processor class.** _WHEN:_ the work **orchestrates several models** and has no natural single aggregate root to own it — the cross-aggregate / `save()`-doing-orchestration signals. This is the "broke the over-complex method up" answer (Bennett's followup), not a relocation of the mess.
-  - Default form: **stateless module-level functions** in the app (e.g. `app/operations.py` / `app/processors.py`) that take the participating objects as arguments, do the sequencing inside one `transaction.atomic()`, and schedule side effects via `on_commit`. Functions over classes when there is no state to hold (Luke Plant).
-  - Reach for a **dedicated processor/handler class** only when there genuinely is multi-step state to carry across the orchestration (a builder, a multi-phase import). Name it for the operation (`OrderCheckoutProcessor`), keep it stateless-by-default, and keep the invariants on the models it drives — the processor sequences, the models still own correctness.
+- **(c) A method on the aggregate root.** _WHEN:_ the work spans several models but one of them is the natural root — the others hold a foreign key to it and are never changed without it (`Loan.close()` updates the loan, creates its `LedgerEntry` and schedules the notification). Put the workflow on that model as a method that calls the other models' own methods, inside one `transaction.atomic()`. The god-object signals above still apply to the root.
+
+- **(d) Plain functions named after the workflow, or a processor class when steps share state.** _WHEN:_ the work **orchestrates several models** and no model owns it — the cross-aggregate / `save()`-doing-orchestration signals. Breaking the over-complex method up, not relocating the mess (see also Bennett's follow-up).
+  - Default form: **plain module-level functions** in the app (e.g. `app/operations.py`) named after the workflow, that take the participating objects as arguments, do the sequencing inside one `transaction.atomic()`, and schedule side effects via `on_commit`. This is the general rule from `ac-python` ("Behaviour Lives With the Data It Owns"): functions over classes when there is no state to hold (Luke Plant).
+  - `operations.py` only sequences model and manager calls: no invariants, no direct field writes. A function there that touches a single model is a review finding — it moves onto that model (rung c or the model's own methods).
+  - Reach for a **dedicated processor/handler class** only when there genuinely is multi-step state to carry across the orchestration (a builder, a multi-phase import). Name it for the operation (`OrderCheckoutProcessor`) and keep the invariants on the models it drives — the processor sequences, the models still own correctness.
   - This rung is _coordination_, not a domain service layer: it calls model/manager methods, it does not re-implement the business rules that live on them.
 
-- **(d) Service layer — last resort, external-API orchestration only.** _WHEN:_ the orchestration is dominated by **talking to the outside world** (Stripe, AWS, a third-party API) and the sequencing/error-handling/retry of those calls is the actual complexity. Then a `services.py` _scoped to that external integration_ is fine.
+- **(e) Service layer — last resort, external-API orchestration only.** _WHEN:_ the orchestration is dominated by **talking to the outside world** (Stripe, AWS, a third-party API) and the sequencing/error-handling/retry of those calls is the actual complexity. Then a `services.py` _scoped to that external integration_ is fine.
   - Constraint: `services.py` holds **no DB business logic / no invariants** — those still live on the models. The service orchestrates external calls and hands results to model/manager methods.
   - This is deliberately the top of the ladder: a general "all business logic goes in `services.py`" layer (the HackSoft / enterprise pattern) is a real, defensible style, but it is **not** this skill's default — it trades the model-as-API for a parallel layer, and for most apps the rungs above cover the need. Adopt a project-wide service layer only as an explicit, documented team decision, not as a default reflex when one model got fat.
 
 **Companion reads (`selectors.py`).** Independently of the write-side ladder, complex cross-model **read** operations (reporting/dashboards) that don't belong on any one QuerySet can live in `selectors.py` returning typed DTOs. Selectors are read-only; they never mutate.
-
-### Sources for this doctrine
-
-- Django docs — Managers: row-level → Model methods, table-level → Manager/QuerySet methods: <https://docs.djangoproject.com/en/6.1/topics/db/managers/#adding-extra-manager-methods>
-- James Bennett — "Against service layers in Django" + followup ("More on service layers"): <https://www.b-list.org/weblog/2020/mar/16/no-service/> · <https://www.b-list.org/weblog/2020/mar/23/still-no-service/>
-- James Bennett — "Litestar is worth a look" (reaffirms the no-service-layer position specifically for Django): <https://www.b-list.org/weblog/2025/aug/06/litestar/>
-- DabApps — "Django models, encapsulation and data integrity" (never write a field / `save()` from outside): <https://www.dabapps.com/insights/django-models-and-encapsulation/>
-- Luke Plant — "Django Views — The Right Way" (functions over classes, anti-over-abstraction): <https://spookylukey.github.io/django-views-the-right-way/>
-- HackSoft Django Styleguide — the service-layer / `selectors.py` camp (the rung-(d) style, presented as one option not the default): <https://github.com/HackSoftware/Django-Styleguide>
-- Carlton Gibson / Vinta — "beyond the Fat Models vs. service-layer binary" (module-level functions as the middle ground): <https://www.vintasoftware.com/lessons-learned/djangoservicelayersbeyondfatmodelsvsenterprisepatterns>
 
 ## Review Checklists
 
@@ -287,8 +236,8 @@ Each rung has a **WHEN**. Take the lowest rung that fixes the signal — do not 
 
 - [ ] business rules live on models/querysets (the default home)
 - [ ] boundaries only orchestrate
-- [ ] no field writes / `save()` / bulk ops from outside model + manager methods
-- [ ] no god-object: a fat model touching mixed domains, or a `save()`/method driving multi-model orchestration, has climbed the escalation ladder (queryset → mixin/split → processor function/class → service for external APIs only) rather than just growing
+- [ ] no rule-carrying field writes / `save()` / bulk ops in views, tasks or commands; forms and serializers save plain validated input only
+- [ ] no god-object: a model showing the god-object signals has climbed the escalation ladder rather than just growing
 
 ### ORM performance
 
@@ -327,8 +276,8 @@ Apply to **full files** touched by the diff, not just changed lines:
 - [ ] Fat Model is the default: business logic on models/querysets, not in views/commands/CLI
 - [ ] views and management commands only orchestrate — no invariants, no workflow rules
 - [ ] no god-module (single file mixing unrelated concerns) and no god-object (single model that has accreted unrelated concerns / multi-model orchestration)
-- [ ] multi-model orchestration sits in a stateless processor function / class (or on an aggregate-root method), not crammed onto one model's `save()`
-- [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml` beyond the `python-boilerplate` baseline
+- [ ] multi-model workflows are placed as the placement table says (rungs c and d), never in `save()`
+- [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml`
 - [ ] `services.py` (if present) is scoped to external API orchestration (Stripe, AWS) and holds no DB business logic — a project-wide service layer is a documented team decision, not the default
 
 ### Testing
@@ -338,56 +287,7 @@ Apply to **full files** touched by the diff, not just changed lines:
 
 ## Enforcement via prek
 
-The testing conventions above that are deterministically checkable ship as prek
-hooks in this repo (`.pre-commit-hooks.yaml` + `ac-django/rules/`). The AST-shaped
-checks are [ast-grep](https://ast-grep.github.io) YAML rules; the
-`pyproject.toml` surface (which ast-grep cannot parse — no TOML language) is a
-tiny standalone Python hook. A consuming repo references them by URL and rev:
-
-```yaml
-- repo: https://github.com/souliane/skills
-  rev: <commit-sha>
-  hooks:
-    - id: ac-django-no-pytest-django-db
-    - id: ac-django-testcase-no-pytest-parametrize
-    - id: ac-django-no-complexity-suppressions
-    - id: ac-django-no-pyproject-complexity
-```
-
-| Hook id | Engine | Fails on |
-| --- | --- | --- |
-| `ac-django-no-pytest-django-db` | ast-grep | any `pytest.mark.django_db` use — the `@pytest.mark.django_db` decorator **and** a module-level `pytestmark = pytest.mark.django_db` (or list). Use `django.test.TestCase`. |
-| `ac-django-testcase-no-pytest-parametrize` | ast-grep | `@pytest.mark.parametrize` on a method **inside a `TestCase` subclass** (pytest silently ignores it there) — use `unittest_parametrize`. Module-level pytest-style functions are not flagged. |
-| `ac-django-no-complexity-suppressions` | ast-grep | a `# noqa: C901`/`PLR09xx` comment in source/tests |
-| `ac-django-no-pyproject-complexity` | standalone | a `C901`/`PLR09xx` entry in a `pyproject.toml` ruff `lint.ignore` / `lint.extend-ignore` / `lint.per-file-ignores` list |
-
-**ast-grep is pinned to `0.44.1`.** The wrapper (`ac-django/rules/astgrep_scan.py`)
-resolves it hermetically via `uvx --from ast-grep-cli==0.44.1 ast-grep` when `uv`
-is on PATH (no system install needed), falling back to a system `ast-grep`.
-
-**They fail-closed, grandfathered INLINE.** With nothing grandfathered every
-violation fails (a fresh consumer gets full enforcement immediately). There is
-**no baseline file and no count cap** — existing violations are grandfathered in
-place:
-
-- **ast-grep rules** — add ast-grep's native opt-out comment on the line above
-  the violation: `# ast-grep-ignore[<rule-id>]` (e.g.
-  `# ast-grep-ignore[ac-django-no-pytest-django-db]`). It silences only that one
-  rule on that one node; every new (un-ignored) occurrence still fails.
-- **`ac-django-no-pyproject-complexity`** — list each existing entry inline in
-  the consuming repo's hook `args` as `--grandfather <code>@<location>` (e.g.
-  `--grandfather C901@lint.per-file-ignores.scripts/**/*.py`). Any new entry not
-  on the list fails; the list only shrinks as the code improves.
-
-This keeps the ratchet's "tighten-only" property without a data file: the
-grandfather record lives where the violation lives (an inline comment, or the
-consumer's own `.pre-commit-config.yaml`), so it can never drift out of sync with
-the tree.
-
-**Review-only conventions (deliberately not hard-gated).** Factory Boy usage
-and `setUpTestData()` for shared setup are house conventions, but a hook on them
-is too noisy — there are many legitimate non-factory `create()` calls and
-per-test `setUp()` needs. These stay review checklist items, not blocking hooks.
+Four conventions ship as prek hooks: `ac-django-no-pytest-django-db`, `ac-django-testcase-no-pytest-parametrize`, `ac-django-no-complexity-suppressions` and `ac-django-no-pyproject-complexity`. Setup, grandfathering and the review-only conventions are in [`rules/README.md`](rules/README.md).
 
 ## Previous line: Django 5.2 LTS
 
@@ -410,9 +310,7 @@ the diff.
 ### Upgrading
 
 - Run `django-upgrade` before any manual refactor.
-- Leave explicit upgrade TODOs where a shim is in use:
-  - `# TODO(Django6): switch @shared_task -> @task and .delay() -> .enqueue()`
-  - `# TODO(Django6): remove {% load partials %} (partials become native)`
-  - `# TODO(Django6): replace django-csp with built-in CSP middleware`
-- Django 5.2 is the last line supporting Python 3.10 and 3.11; Django 6.x needs
-  Python 3.12+.
+- Track each shim in an issue rather than a `TODO` comment (the ruff config flags those): switch `@shared_task` → `@task` and `.delay()` → `.enqueue()`; remove `{% load partials %}`; replace `django-csp` with the built-in CSP middleware.
+- Django 5.2 supports Python 3.10–3.14 and does not run on 3.15: use Python 3.14
+  and `ac-python`'s previous-line section. Django 6.x needs Python 3.12+.
+- Type checking is unchanged: `django-stubs` 6.1.3 also covers Django 5.2.

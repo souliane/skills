@@ -158,6 +158,7 @@ def validate(items: list[Item]) -> None:
     for item in items:
         item.validate()  # raises on the first bad item; later items never checked
 
+
 # good — collect every failure, report them all
 def validate(items: list[Item]) -> None:
     errors = [e for item in items if (e := _validate_one(item)) is not None]
@@ -219,12 +220,12 @@ Any time a value may legitimately be `null` from an external source (API payload
 # bad (old style)
 from typing import Dict, List, Optional, Tuple
 
-def process(items: List[str]) -> Optional[Dict[str, int]]:
-    ...
+
+def process(items: List[str]) -> Optional[Dict[str, int]]: ...
+
 
 # good
-def process(items: list[str]) -> dict[str, int] | None:
-    ...
+def process(items: list[str]) -> dict[str, int] | None: ...
 ```
 
 ### Union syntax with `|`
@@ -240,6 +241,7 @@ def merge(a: str | bytes) -> str: ...
 type Matrix = list[list[float]]
 type Headers = dict[str, str]
 
+
 def apply(m: Matrix, headers: Headers) -> Matrix: ...
 ```
 
@@ -253,7 +255,9 @@ from typing import NewType
 UserId = NewType("UserId", int)
 OrderId = NewType("OrderId", int)
 
+
 def cancel_order(order: OrderId) -> None: ...
+
 
 uid = UserId(42)
 cancel_order(uid)  # type error — UserId is not OrderId
@@ -270,46 +274,42 @@ def render(obj: Any) -> str:
         return obj.label
     return str(obj)
 
-# good — use a Protocol or Union
-from typing import Protocol
 
-class Labeled(Protocol):
-    label: str
-
-def render(obj: Labeled | str) -> str:
+# good — name the types the function accepts
+def render(obj: Tag | str) -> str:
     if isinstance(obj, str):
         return obj
     return obj.label
 ```
 
-### `TYPE_CHECKING` guard for import cycles
+### Lazy imports for annotation-only types and import cycles
 
-Import a type that appears only in annotations under a `TYPE_CHECKING` guard, so the
-import never runs at runtime and cannot close a cycle.
+Import a type that appears only in annotations with `lazy from` (PEP 810). The module
+loads on first use of the name, so the import costs nothing until then and cannot close
+a cycle while the importing module loads.
 
 ```python
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from collections.abc import Sequence
+lazy from collections.abc import Sequence
 ```
+
+Unlike a `TYPE_CHECKING` guard, the name is bound at runtime: code that reads the
+annotation back resolves it instead of raising `NameError`. ruff's
+`typing-only-*-import` rules apply this rewrite.
 
 PEP 649 makes annotation evaluation lazy, so a forward reference in a signature resolves
 without quoting and `from __future__ import annotations` is not needed for the annotations
 themselves.
 
-**Lazy is not the same as never evaluated.** Anything that *materializes* annotations
-evaluates them for real, and a name imported only under `TYPE_CHECKING` is not bound at
-runtime — so it raises `NameError` at the point of materialization, not at import. The
+**Deferred is not the same as never evaluated.** Anything that *materializes*
+annotations evaluates them for real, which also triggers any lazy import they name. The
 eager readers to watch for:
 
 - `typing.get_type_hints()` and anything built on it
 - `dataclasses.dataclass` field resolution, and Pydantic model construction
 - Django's `as_view()` and system checks, which walk annotations during startup
 
-So the `TYPE_CHECKING` guard still earns its place: it keeps the import cost out of the
-runtime path. If a type is read back at runtime by any of the above, import it normally
-rather than under the guard.
+So an annotation-only lazy import moves the import cost to the first such reader; it
+does not remove it.
 
 Read deferred annotations back with `annotationlib.get_annotations(obj, format=...)`.
 `Format.VALUE` evaluates them, `Format.FORWARDREF` substitutes a `ForwardRef` proxy for a
@@ -348,7 +348,10 @@ Exception: public library APIs exposed to external consumers may include docstri
 # bad — caller has no idea what True means
 send_email(user, True, False)
 
+
 # good
 def send_email(user: User, *, notify: bool, archive: bool) -> None: ...
+
+
 send_email(user, notify=True, archive=False)
 ```

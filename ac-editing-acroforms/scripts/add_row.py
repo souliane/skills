@@ -76,7 +76,7 @@ def extract_font_maps(page: pypdf.generic.DictionaryObject) -> dict[str, FontInf
                         gid = m[0].upper().zfill(4)
                         try:
                             ch = chr(int(m[1], 16))
-                        except (ValueError, OverflowError):
+                        except ValueError, OverflowError:
                             continue
                         info.glyph_to_char[gid] = ch
                         info.char_to_glyph[ch] = gid

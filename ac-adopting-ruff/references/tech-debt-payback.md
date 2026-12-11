@@ -104,7 +104,7 @@ careful review:
 
 - **Structural complexity:** `C901`, `PLR0904`, `PLR0911`, `PLR0912`, `PLR0913`, `PLR0914`, `PLR0915`, `PLR0916`, `PLR0917`, `PLR1702`
 - **API signature commitments on public/framework surfaces:** `FBT001`, `FBT002`, `ANN001`/`ANN201`/`ANN202` on DRF serializer methods, Django `RunPython` callables, dispatch classes
-- **Type annotations at scale:** any `ANN*` on files >500 LoC — pair with `ty` / `mypy` in a dedicated typing MR
+- **Type annotations at scale:** any `ANN*` on files >500 LoC — pair with `ty` in a dedicated typing MR
 - **Documentation:** `D*` family — a docs pass, not a stealth cleanup
 
 Also skip any ignore whose inline comment says:

@@ -1,9 +1,9 @@
 ---
 name: ac-reviewing-codebase
 description: Unified codebase review — audits skill quality, code health, infrastructure alignment, and cross-consistency across a portfolio of repos. Runs deterministic metrics (ruff, coverage, complexity, TODOs, dependency staleness) and LLM-driven architectural judgment. Also handles delivery status, commit squashing, infrastructure harmonization, and boilerplate backporting. Use when user says "review skills", "audit skills", "audit codebase", "code quality", "repo status", "what needs pushing", "align repos", "backport", "upgrade deps", "assess codebase", "health check", or wants a thorough quality pass on skills and/or code.
-compatibility: Any git-based repository portfolio. CLI requires Python 3.12+, uv, Typer.
+compatibility: Any git-based repository portfolio. CLI requires uv (it runs on Python 3.15+), Typer.
 metadata:
-  version: 0.7.0
+  version: 0.8.0
   subagent_safe: false
   last_research_date: "2026-06-02"
 ---
@@ -86,9 +86,12 @@ kept as an alias).
 
 ```bash
 # FIRST action of every review — render the enforced completion checklist
-uv run ac-reviewing-codebase/scripts/cli.py review-checklist [--out PATH]
+# (refuses to overwrite an existing checklist unless --force)
+uv run ac-reviewing-codebase/scripts/cli.py review-checklist [--out PATH] [--force]
 
-# LAST action of every review — gate: exits non-zero until the review is complete
+# LAST action of every review — gate: exits non-zero until the review is complete.
+# It checks the checklist against the shipped manifest: every item present,
+# every non-negotiable ticked, every tick evidenced.
 uv run ac-reviewing-codebase/scripts/cli.py review-verify [CHECKLIST]
 
 # Validate SKILL.md frontmatter in a skills repo
@@ -105,7 +108,8 @@ uv run ac-reviewing-codebase/scripts/cli.py config
 # read from the repo (.gitattributes `linguist-vendored`, then the ruff config's
 # exclude, then a conventional vendor dir); `--vendored` overrides when the repo
 # declares none. When ruff is configured to skip the vendored tree, the report
-# says so instead of printing a 0 nobody measured.
+# says so instead of printing a 0 nobody measured. Ruff runs at the version the
+# repo pins (pre-commit rev, else uv.lock), so counts match the repo's own hook.
 uv run ac-reviewing-codebase/scripts/cli.py assess [--root PATH] [--vendored PREFIX]... [--json]
 ```
 

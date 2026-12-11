@@ -10,10 +10,10 @@ import json
 import re
 import tempfile
 from collections import Counter
-from collections.abc import Sequence
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
+lazy from collections.abc import Sequence
 
 import suppressions
 import vendored_paths
@@ -43,13 +43,13 @@ class RuffRun:
 
 
 def run_ruff(root: Path, select: str = "") -> RuffRun:
-    args = [*ruff_cmd(), "check", NO_FIX, *(["--select", select] if select else []), "--output-format", "json", "."]
+    args = [*ruff_cmd(root), "check", NO_FIX, *(["--select", select] if select else []), "--output-format", "json", "."]
     result = run_tool(args, cwd=root)
     if result.returncode == 0:
         return RuffRun()
     try:
         return RuffRun(tuple(json.loads(result.stdout)))
-    except (json.JSONDecodeError, TypeError, ValueError):
+    except json.JSONDecodeError, TypeError, ValueError:
         return RuffRun(error=f"ruff produced no readable output: {_first_line(result.stderr, result.stdout)}")
 
 
@@ -140,7 +140,7 @@ def check_coverage(root: Path, vendored: VendoredPaths) -> dict[str, object]:
         result = run_tool(["coverage", "json", "-o", str(out)], cwd=root)
         try:
             data = json.loads(out.read_text(encoding="utf-8"))
-        except (FileNotFoundError, json.JSONDecodeError, ValueError):
+        except FileNotFoundError, json.JSONDecodeError, ValueError:
             # Never report this as "no .coverage file": a stale data file
             # naming a since-deleted module fails here while the file is right
             # there, and blaming the wrong cause sends the reader hunting.
@@ -196,7 +196,7 @@ def check_outdated_deps(root: Path) -> dict[str, object]:
     try:
         packages = json.loads(result.stdout) if result.stdout else []
         return {"available": True, "outdated_count": len(packages), "packages": packages[:10]}
-    except (json.JSONDecodeError, ValueError):
+    except json.JSONDecodeError, ValueError:
         return {"available": False, "error": "uv pip list failed"}
 
 

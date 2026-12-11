@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # dependencies = ["typer>=0.15", "rich"]
-# requires-python = ">=3.12"
+# requires-python = ">=3.15"
 # ///
 """Deterministic checks and metrics for codebase review.
 
@@ -146,10 +146,15 @@ def show_config() -> None:
 @app.command("review-checklist")
 def review_checklist(
     out: Annotated[Path, typer.Option(help="Where to write the working checklist")] = Path(".review-checklist.md"),
+    *,
+    force: Annotated[bool, typer.Option("--force", help="Overwrite an existing checklist")] = False,
 ) -> None:
     """Render the review manifest into a working checklist for this review."""
     if not review_gate.MANIFEST_PATH.exists():
         console.print(f"[red]Manifest missing: {review_gate.MANIFEST_PATH}[/red]")
+        raise typer.Exit(1)
+    if out.exists() and not force:
+        console.print(f"[red]{out} already exists[/red] — it may hold ticked items. Pass --force to start over.")
         raise typer.Exit(1)
     out.write_text(review_gate.MANIFEST_PATH.read_text(encoding="utf-8"), encoding="utf-8")
     items = review_gate.parse_manifest(out.read_text(encoding="utf-8"))
@@ -171,7 +176,8 @@ def review_verify(
     if not items:
         console.print(f"[red]{checklist} parsed to zero items[/red] — wrong file, or the format drifted.")
         raise typer.Exit(1)
-    failures = review_gate.verify_items(items)
+    manifest = review_gate.parse_manifest(review_gate.MANIFEST_PATH.read_text(encoding="utf-8"))
+    failures = review_gate.verify_against_manifest(items, manifest)
     done = sum(1 for i in items if i.checked)
     if failures:
         console.print(f"[red]Review INCOMPLETE[/red] — {done}/{len(items)} ticked, {len(failures)} problem(s):")

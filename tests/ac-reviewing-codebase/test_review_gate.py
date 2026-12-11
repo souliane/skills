@@ -5,7 +5,7 @@ its scope. Every assertion here is about the gate REFUSING — a gate that only
 passes is indistinguishable from no gate.
 """
 
-from pathlib import Path
+lazy from pathlib import Path
 
 from _cli_import import load, load_cli
 from typer.testing import CliRunner
@@ -72,6 +72,40 @@ class TestReviewVerifyCommand:
         out = tmp_path / "checklist.md"
         assert runner.invoke(cli.app, ["review-checklist", "--out", str(out)]).exit_code == 0
         assert runner.invoke(cli.app, ["review-verify", str(out)]).exit_code == 1
+
+    def test_a_short_fake_checklist_does_not_pass(self, tmp_path: Path) -> None:
+        fake = tmp_path / "fake.md"
+        fake.write_text(_checklist(("x", "0.1", "Rendered the checklist", " done")), encoding="utf-8")
+        result = runner.invoke(cli.app, ["review-verify", str(fake)])
+        assert result.exit_code == 1
+        assert "missing from the checklist" in result.output
+
+    def test_editing_out_non_negotiable_does_not_make_an_item_optional(self) -> None:
+        manifest = review_gate.parse_manifest(_checklist((" ", "1.1", "A thing (non-negotiable)", "")))
+        edited = review_gate.parse_manifest(_checklist((" ", "1.1", "A thing", "")))
+        assert review_gate.verify_against_manifest(edited, manifest)
+
+    def test_a_ticked_duplicate_does_not_hide_an_unticked_item(self) -> None:
+        manifest = review_gate.parse_manifest(_checklist((" ", "1.1", "A thing (non-negotiable)", "")))
+        doubled = review_gate.parse_manifest(
+            _checklist(
+                (" ", "1.1", "A thing (non-negotiable)", ""),
+                ("x", "1.1", "A thing (non-negotiable)", " ran it"),
+            )
+        )
+        assert any("more than once" in f for f in review_gate.verify_against_manifest(doubled, manifest))
+
+    def test_a_complete_evidenced_checklist_passes_against_the_manifest(self) -> None:
+        manifest = review_gate.parse_manifest(_checklist((" ", "1.1", "A thing (non-negotiable)", "")))
+        done = review_gate.parse_manifest(_checklist(("x", "1.1", "A thing (non-negotiable)", " ran it")))
+        assert review_gate.verify_against_manifest(done, manifest) == []
+
+    def test_rendering_refuses_to_overwrite_a_checklist(self, tmp_path: Path) -> None:
+        out = tmp_path / "checklist.md"
+        out.write_text("ticked work\n", encoding="utf-8")
+        assert runner.invoke(cli.app, ["review-checklist", "--out", str(out)]).exit_code == 1
+        assert out.read_text(encoding="utf-8") == "ticked work\n"
+        assert runner.invoke(cli.app, ["review-checklist", "--out", str(out), "--force"]).exit_code == 0
 
     def test_exits_nonzero_when_the_file_parses_to_nothing(self, tmp_path: Path) -> None:
         empty = tmp_path / "empty.md"

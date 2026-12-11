@@ -1,9 +1,9 @@
 ---
 name: ac-editing-acroforms
 description: Inspects, patches, verifies, or diffs AcroForm-based PDF templates — especially when widget geometry, content streams, or filled-output alignment need deterministic scriptable fixes. Use when user says "PDF", "acroform", "form field", "widget rect", "content stream", "pdf alignment", or is working with PDF template geometry.
-compatibility: macOS/Linux, python3, pypdf or pikepdf. Do NOT use pdfrw.
+compatibility: macOS/Linux, uv (the CLI runs on Python 3.15+), pypdf or pikepdf. Do NOT use pdfrw.
 metadata:
-  version: 0.1.0
+  version: 0.1.1
   subagent_safe: true
 ---
 
