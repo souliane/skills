@@ -1,6 +1,6 @@
 """Which ruff `assess` runs, and how a missing tool is reported."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 from _cli_import import load
