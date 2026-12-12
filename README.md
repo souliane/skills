@@ -13,7 +13,7 @@ Skill-Driven Development
 | `ac-generating-slides` | 0.0.2 | Generates presentation slides from Markdown using Marp |
 | `ac-openclaw` | 0.0.3 | Install, configure, and maintain OpenClaw (personal AI assistant) on a VPS or local machine |
 | `ac-python` | 0.3.0 | Generic Python coding guidelines covering style, typing, OOP design, testing, and tooling |
-| `ac-reviewing-codebase` | 0.9.0 | Unified codebase review — audits skill quality, code health, infrastructure alignment, and cross-consistency across a portfolio of repos. Runs deterministic metrics (ruff, coverage, complexity, TODOs, dependency staleness) and LLM-driven architectural judgment. Also handles delivery status, commit squashing, infrastructure harmonization, and boilerplate backporting |
+| `ac-reviewing-codebase` | 0.9.1 | Unified codebase review — audits skill quality, code health, infrastructure alignment, and cross-consistency across a portfolio of repos. Runs deterministic metrics (ruff, coverage, complexity, TODOs, dependency staleness) and LLM-driven architectural judgment. Also handles delivery status, commit squashing, infrastructure harmonization, and boilerplate backporting |
 | `ac-scaffolding-skill-repos` | 0.1.0 | Scaffold a new AI agent skill repository or update an existing one to align with current best practices |
 | `ac-writing-blog-posts` | 0.4.1 | Write blog articles and generate social media posts to promote them |
 | `ac-writing-readmes` | 0.0.1 | Use when creating or rewriting a README for an open-source project that needs a clearer purpose, quick start, technical design, architecture, scope, project status, or contributor path. |

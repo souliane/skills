@@ -14,6 +14,16 @@ _PRECOMMIT_RUFF_RE = re.compile(r"ruff-pre-commit\s*\n\s*rev:[^\n]*?(\d+\.\d+\.\
 _UV_LOCK_RUFF_RE = re.compile(r'name = "ruff"\nversion = "([0-9.]+)"')
 
 
+def _uv_ruff_cmd(package: str, root: Path) -> tuple[str, ...]:
+    # Ruff uses its working directory to infer the target Python version when it has no Ruff config.
+    launcher = (
+        "import os, runpy\n"
+        f"os.chdir({str(root.resolve())!r})\n"
+        'runpy.run_module("ruff", run_name="__main__", alter_sys=True)\n'
+    )
+    return ("uv", "tool", "run", "--no-config", "--from", package, "python", "-I", "-c", launcher)
+
+
 def pinned_ruff_version(root: Path) -> str | None:
     """The ruff version the repo pins: its pre-commit hook rev, else its uv.lock entry."""
     for name, pattern in ((".pre-commit-config.yaml", _PRECOMMIT_RUFF_RE), ("uv.lock", _UV_LOCK_RUFF_RE)):
@@ -31,11 +41,10 @@ def ruff_cmd(root: Path) -> tuple[str, ...]:
     Another ruff version reports other rules and counts, so the pin wins over PATH.
     Without a pin, `shutil.which("ruff")` can return a pyenv shim that fails at dispatch when
     the active Python version doesn't have ruff installed. Smoke-test with
-    `--version` before trusting the resolved path; otherwise fall back to
-    `uv tool run ruff`, which is always available in this skill's runtime.
+    `--version` before trusting the resolved path; otherwise use uv to run unpinned ruff.
     """
     if version := pinned_ruff_version(root):
-        return ("uv", "tool", "run", f"ruff@{version}")
+        return _uv_ruff_cmd(f"ruff@{version}", root)
     ruff = shutil.which("ruff")
     if ruff:
         probe = subprocess.run(
@@ -46,7 +55,7 @@ def ruff_cmd(root: Path) -> tuple[str, ...]:
         )
         if probe.returncode == 0:
             return (ruff,)
-    return ("uv", "tool", "run", "ruff")
+    return _uv_ruff_cmd("ruff", root)
 
 
 def run_tool(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:

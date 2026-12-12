@@ -43,8 +43,12 @@ class RuffRun:
 
 
 def run_ruff(root: Path, select: str = "") -> RuffRun:
-    args = [*ruff_cmd(root), "check", NO_FIX, *(["--select", select] if select else []), "--output-format", "json", "."]
-    result = run_tool(args, cwd=root)
+    args = [*ruff_cmd(root), "check", NO_FIX, *(["--select", select] if select else []), "--output-format", "json"]
+    if args[0] == "uv":
+        with tempfile.TemporaryDirectory() as workdir:
+            result = run_tool([*args, str(root.resolve())], cwd=Path(workdir))
+    else:
+        result = run_tool([*args, "."], cwd=root)
     if result.returncode == 0:
         return RuffRun()
     try:

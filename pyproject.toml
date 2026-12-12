@@ -220,8 +220,8 @@ run.branch = true
 # A ratchet, not a target: this is the number the suite MEASURED, rounded down.
 # Rounding down keeps the margin.
 # Raise it when a change measures higher; never lower it to make a red run
-# green. See AGENTS.md "Coverage floor". Last measured: 35.98% (3.15).
-report.fail_under = 35
+# green. See AGENTS.md "Coverage floor". Last measured: 36.49% (3.15).
+report.fail_under = 36
 report.precision = 2
 report.exclude_also = [ "if __name__ == .__main__.:" ]
 report.skip_covered = true
