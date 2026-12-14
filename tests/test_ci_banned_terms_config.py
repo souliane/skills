@@ -17,10 +17,10 @@ PREK_ACTION = "j178/prek-action"
 
 
 def config_path_the_hook_reads() -> str:
-    """The --config path the banned-terms hook is wired to, spelled as the workflow must write it."""
-    entry = re.search(r"check-banned-terms\.sh --config (\S+)", PRE_COMMIT.read_text(encoding="utf-8"))
-    assert entry, "the banned-terms hook no longer passes --config; re-point this test at the new wiring"
-    return entry.group(1).replace("~", "$HOME", 1)
+    """The --config path the banned-terms hook is given, spelled as the workflow must write it."""
+    hook = re.search(r"- id: banned-terms\s*\n\s*args: \[--config, ([^\s,\]]+)", PRE_COMMIT.read_text(encoding="utf-8"))
+    assert hook, "the banned-terms hook no longer passes --config in args; re-point this test at the new wiring"
+    return hook.group(1).replace("~", "$HOME", 1)
 
 
 class TestLintJobProvisionsTheConfig:
