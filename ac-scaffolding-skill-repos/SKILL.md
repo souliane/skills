@@ -233,7 +233,7 @@ Compare hooks with the boilerplate's `.pre-commit-config.yaml`:
 - **Python scripts targeting uv** should use `#!/usr/bin/env -S uv run --script` with inline metadata.
 - **100% test coverage** is required for Python code.
 - **Pre-commit hooks run on every commit** — never bypass with `--no-verify`.
-- **No project-specific terms** in generic skills. Use `BANNED_TERMS` in the per-repo user config (e.g., `~/.skills`) for enforcement.
+- **No project-specific terms** in generic skills. The boilerplate's `banned-terms` hooks enforce this with a private deny-list kept outside the repo (`$DENYLIST_PATH`, else `~/.denylist.tsv`), and CI scans with the `DENYLIST` secret.
 
 ## References
 

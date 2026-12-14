@@ -115,7 +115,7 @@ repos:
   # The shared repo-level scripts are owned by skill-repo-boilerplate; this
   # repo consumes them instead of keeping copies that drift.
   - repo: https://github.com/souliane/skill-repo-boilerplate
-    rev: 61067c31bfc94b4a63995de95017e7800c15d5ec  # 2026-12-14
+    rev: dd36730d6b360d270a55b440fdfdea3bc6056c39  # 2026-12-14
     hooks:
       - id: banned-terms
       - id: banned-terms-message
