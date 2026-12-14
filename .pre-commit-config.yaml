@@ -115,10 +115,10 @@ repos:
   # The shared repo-level scripts are owned by skill-repo-boilerplate; this
   # repo consumes them instead of keeping copies that drift.
   - repo: https://github.com/souliane/skill-repo-boilerplate
-    rev: 6224749dbbad555e6360ffe0ab40715c2dca744b  # 2026-12-11
+    rev: 7af25a308e4aed478b48bc4fdd26d48ee9d36e63  # 2026-12-14
     hooks:
       - id: banned-terms
-        args: [--config, ~/.skills]
+      - id: banned-terms-message
       - id: update-readme-skills
       - id: bump-pyproject-deps-from-lock-file
         stages: [manual]
