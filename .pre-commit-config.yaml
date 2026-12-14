@@ -110,19 +110,15 @@ repos:
         language: pygrep
         entry: 'sys\.argv'
         files: '.*/scripts/[^_][^/]*\.py$'
-      - id: banned-terms
-        name: banned-terms
-        language: script
-        entry: scripts/hooks/check-banned-terms.sh --config ~/.skills
-        types: [text]
-        exclude: ^(\.pre-commit-config\.yaml$|scripts/hooks/)
 
   # Phase 7 - Project-specific
-  # The two shared repo-level scripts are owned by skill-repo-boilerplate; this
+  # The shared repo-level scripts are owned by skill-repo-boilerplate; this
   # repo consumes them instead of keeping copies that drift.
   - repo: https://github.com/souliane/skill-repo-boilerplate
-    rev: dab1b5370bc96a3af673a289a4ea2e4fb12ba80d  # 2026-08-04
+    rev: d72adb9b22556c93d370366cdc7cdb2b970e341d  # 2026-12-14
     hooks:
+      - id: banned-terms
+      - id: banned-terms-message
       - id: update-readme-skills
       - id: bump-pyproject-deps-from-lock-file
         stages: [manual]

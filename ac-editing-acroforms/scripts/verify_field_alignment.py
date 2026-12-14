@@ -8,7 +8,7 @@ Checks structural integrity of PDF templates by comparing:
 Run it through the unified CLI:
     ./cli.py verify-alignment templates/nl_broker/.../template.pdf --page 1
     ./cli.py verify-alignment 'templates/**/*.pdf' --page 1 --report cross
-    ./cli.py verify-alignment 'templates/**/*.pdf' --page 1 --pixel src/test/resources/docGen/
+    ./cli.py verify-alignment 'templates/**/*.pdf' --page 1 --pixel golden-pdfs/
 """
 
 import re

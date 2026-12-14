@@ -201,7 +201,7 @@ Compare hooks with the boilerplate's `.pre-commit-config.yaml`:
 - **Missing hooks** (e.g., no `codespell`, no `markdownlint-cli2`, no `editorconfig-checker`, no `ty-check`) → offer to add each one individually
 - **Outdated hook revisions** → offer to update each, showing old → new
 - **Missing `update-readme-skills` hook** → offer to add
-- **Missing `banned-terms` hook** → offer to add
+- **Missing `banned-terms` / `banned-terms-message` hooks** → offer to add the boilerplate's published hooks (by SHA) and its CI deny-list step instead of a copy of the script
 - **Missing script validation hooks** (`scripts-have-uv-shebang`, etc.) → offer to add
 
 #### 10.5 .editorconfig
@@ -233,7 +233,7 @@ Compare hooks with the boilerplate's `.pre-commit-config.yaml`:
 - **Python scripts targeting uv** should use `#!/usr/bin/env -S uv run --script` with inline metadata.
 - **100% test coverage** is required for Python code.
 - **Pre-commit hooks run on every commit** — never bypass with `--no-verify`.
-- **No project-specific terms** in generic skills. Use `BANNED_TERMS` in the per-repo user config (e.g., `~/.skills`) for enforcement.
+- **No project-specific terms** in generic skills. The boilerplate's `banned-terms` hooks enforce this with a private deny-list kept outside the repo (`$DENYLIST_PATH`, else `~/.denylist.tsv`), and CI scans with the `DENYLIST` secret.
 
 ## References
 
