@@ -46,3 +46,21 @@
   entry: ac-django/rules/pyproject_complexity.py
   language: script
   files: (^|/)pyproject\.toml$
+
+# ac-ui duplication check, opt-in for a project that adopted ac-ui:
+#   - repo: https://github.com/souliane/skills
+#     rev: <sha>
+#     hooks:
+#       - id: ac-ui-check
+#         args: [--brand, static/app/brand.css]
+#
+# Fails only on clear duplication: a colour outside the brand file(s), or a project
+# rule that restyles one of ac-ui's own component classes. A missing component is
+# never an error: local components (data-ui-local="<name>", or /* ac-ui-local: <name> */
+# in CSS) are listed as candidates to move into ac-ui. See ac-ui/SKILL.md § "Adopting".
+- id: ac-ui-check
+  name: ac-ui · no colour outside the brand file, no restyled ac-ui component
+  description: Fail on a colour literal outside the brand file or a rule that restyles an ac-ui component class; list local components as candidates for ac-ui.
+  entry: ac-ui/rules/ui_check.py
+  language: script
+  files: \.(css|html?|jinja2?|j2|djhtml)$

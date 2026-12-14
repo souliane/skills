@@ -1,0 +1,1 @@
+<dl class="ac-kv{% if numeric %} ac-kv-numeric{% endif %}">{% for key, value, emphasis in pairs %}<div{% if emphasis %} class="ac-kv-emphasis"{% endif %}><dt>{{ key }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>

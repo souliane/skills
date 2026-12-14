@@ -51,3 +51,131 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             fonts-dejavu-core ghostscript imagemagick
       - run: uv run -p ${{ matrix.python-version }} pytest --no-header -q
+
+  # The ac-ui package supports Python 3.13+, while the rest of the repo needs 3.15: its
+  # tests (and the scripts they load) also run on the oldest supported Python.
+  ac-ui-python-floor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        django: ["django>=5.2,<5.3", "django"]  # the oldest supported line, and the newest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: The ac-ui tests on Python 3.13
+        run: >-
+          uv run --no-project --python 3.13
+          --with-editable "./ac-ui/package[starlette]" --with "${{ matrix.django }}"
+          --with "pytest>=9.2" --with "pytest-cov>=7.1" --with "typer>=0.29.3" --with "markupsafe>=3.0"
+          pytest tests/ac-ui -m "not e2e" --no-cov
+
+  # Rebuilds ac-ui.css with the pinned Tailwind CLI and daisyUI files (checked
+  # against ac-ui/build/pins.toml) and fails when the committed bundle differs.
+  ac-ui-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: Cache the pinned build tools
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ac-ui
+          key: ac-ui-tools-${{ runner.os }}-${{ hashFiles('ac-ui/build/pins.toml') }}
+      - name: The committed CSS is a fresh build
+        run: ./ac-ui/scripts/cli.py build --check
+
+  # Drives the generated ac-ui catalogue in headless Chromium. The tests also
+  # take the README screenshots (AC_UI_WRITE_SCREENSHOTS=1), uploaded as an
+  # artifact on every run. This job runs pull-request code, so its token stays
+  # read-only.
+  ac-ui-e2e:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PLAYWRIGHT_VERSION: "1.66.0"
+      AC_UI_WRITE_SCREENSHOTS: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: Cache the Playwright browser
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Cache the pinned test tools (axe-core)
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ac-ui
+          key: ac-ui-tools-${{ runner.os }}-${{ hashFiles('ac-ui/build/pins.toml') }}
+      - name: Install Chromium, its system libraries and pngquant
+        run: |
+          uv run --with "playwright==$PLAYWRIGHT_VERSION" playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends pngquant
+      - name: Run the end-to-end tests
+        run: uv run --with "playwright==$PLAYWRIGHT_VERSION" pytest tests/ac-ui/test_e2e.py -m e2e --no-cov
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ac-ui-screenshots
+          path: ac-ui/assets/screenshots/
+
+  # The README shows the screenshots from the `screenshots` branch, which holds
+  # one commit with that folder only. On pushes to main of this repository (never
+  # for a pull request or a fork), this job replaces that commit when the images
+  # changed. Write access is scoped to this job, and it runs no repo code.
+  ac-ui-screenshots:
+    needs: ac-ui-e2e
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'souliane/skills'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: ac-ui-screenshots
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          path: repo
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: ac-ui-screenshots
+          path: shots/
+      - name: Publish the screenshots on the screenshots branch
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin screenshots || true
+          git switch --orphan screenshots-new
+          mkdir -p ac-ui/assets/screenshots
+          cp ../shots/*.png ac-ui/assets/screenshots/
+          git add ac-ui/assets/screenshots
+          tree=$(git write-tree)
+          if git rev-parse -q --verify FETCH_HEAD >/dev/null && [ "$(git rev-parse 'FETCH_HEAD^{tree}')" = "$tree" ]; then
+            echo "Screenshots unchanged."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "docs(ac-ui): screenshots of $GITHUB_SHA"
+          git push --force origin HEAD:screenshots

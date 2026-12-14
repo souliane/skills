@@ -1,0 +1,17 @@
+<div class="ac-deck" data-ui-deck="{{ name }}" aria-label="{{ label }}"{% if start %} data-ui-pos="{{ start }}"{% endif %}{% if not remember %} data-ui-remember="off"{% endif %}{% if end_after_last %} data-ui-end-after-last{% endif %}{% if escape %} data-ui-escape="{{ escape }}"{% endif %}>
+  <div class="ac-deck-bar">
+    {% if filters %}<div class="filter ac-deck-filters" role="group" aria-label="Filter">{% for value, text in filters %}<button class="btn btn-sm" type="button" data-ui-filter="{{ value }}">{{ text }} <span class="ac-count" data-ui-filter-count></span></button>{% endfor %}</div>{% endif %}
+    <button class="btn btn-ghost btn-sm" type="button" data-ui-deck-jump><span data-ui-deck-count aria-live="polite"></span></button>
+  </div>
+  <progress class="progress ac-deck-progress" data-ui-deck-progress value="0" max="1"></progress>
+  <ol class="ac-deck-items">{{ content }}</ol>
+  <div class="ac-empty" data-ui-deck-empty hidden><p class="ac-empty-title">{{ empty }}</p></div>
+  <div class="ac-empty ac-deck-end" data-ui-deck-end hidden><p class="ac-empty-title">{{ end_title }}</p>{% if end_text %}<p class="ac-muted">{{ end_text }}</p>{% endif %}<p class="ac-deck-tally" data-ui-deck-tally aria-live="polite"></p>{% if end_actions %}<div class="ac-deck-end-actions">{% for action in end_actions %}{{ action }}{% endfor %}</div>{% endif %}{% if end_after_last %}<button class="btn btn-sm" type="button" data-ui-deck-back>Back to the last item</button>{% endif %}</div>
+  <div class="ac-deck-nav">
+    <button class="btn" type="button" data-ui-deck-prev>Previous</button>
+    <div class="ac-deck-actions" data-ui-deck-actions>{% for action in actions %}{{ action }}{% endfor %}</div>
+    <template data-ui-deck-default-actions>{% for action in actions %}{{ action }}{% endfor %}</template>
+    <button class="btn" type="button" data-ui-deck-next>Next</button>
+  </div>
+  {% if keys_hint %}<p class="ac-keys">Keys: <kbd class="kbd kbd-sm">&larr;</kbd> <kbd class="kbd kbd-sm">&rarr;</kbd> or <kbd class="kbd kbd-sm">j</kbd> <kbd class="kbd kbd-sm">k</kbd> to move{% for key, label in keys %}, <kbd class="kbd kbd-sm">{{ key }}</kbd> {{ label|lower }}{% endfor %}{% if escape %}, <kbd class="kbd kbd-sm">Esc</kbd> to leave{% endif %}.</p>{% endif %}
+</div>

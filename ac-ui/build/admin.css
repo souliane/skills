@@ -1,0 +1,68 @@
+/*
+ * Source of ac-ui-admin.css: Django admin's documented CSS variables pointed at
+ * the ac-ui tokens, so one token set themes the app and /admin/. Load it after
+ * the admin's own CSS (override admin/base.html's extrastyle block). No
+ * preflight and no daisyUI here: the admin keeps its own markup.
+ *
+ * Django admin writes data-theme="auto|light|dark" on <html>; the tokens use
+ * light-dark(), so mapping each variable once covers every theme.
+ */
+@import "./tokens.css";
+
+html[data-theme="light"],
+html[data-theme="dark"],
+html[data-theme="auto"],
+:root {
+  --primary: var(--ui-accent);
+  --secondary: var(--ui-surface-2);
+  --accent: var(--ui-accent);
+  --primary-fg: var(--ui-on-accent);
+  --body-fg: var(--ui-ink);
+  --body-bg: var(--ui-canvas);
+  --body-quiet-color: var(--ui-ink-muted);
+  --body-medium-color: var(--ui-ink-muted);
+  --body-loud-color: var(--ui-ink);
+  --header-color: var(--ui-ink);
+  --header-branding-color: var(--ui-ink);
+  --header-bg: var(--ui-surface);
+  --header-link-color: var(--ui-ink-muted);
+  --breadcrumbs-fg: var(--ui-ink-muted);
+  --breadcrumbs-link-fg: var(--ui-ink);
+  --breadcrumbs-bg: var(--ui-surface-2);
+  --link-fg: var(--ui-ink);
+  --link-hover-color: var(--ui-ink-muted);
+  --link-selected-fg: var(--ui-ink);
+  --hairline-color: var(--ui-line);
+  --border-color: var(--ui-line);
+  --error-fg: var(--ui-danger);
+  --message-success-bg: color-mix(in oklab, var(--ui-ok) 14%, var(--ui-surface));
+  --message-warning-bg: color-mix(in oklab, var(--ui-warn) 14%, var(--ui-surface));
+  --message-error-bg: color-mix(in oklab, var(--ui-danger) 14%, var(--ui-surface));
+  --message-info-bg: color-mix(in oklab, var(--ui-info) 14%, var(--ui-surface));
+  --darkened-bg: var(--ui-surface-2);
+  --selected-bg: var(--ui-surface-2);
+  --selected-row: color-mix(in oklab, var(--ui-highlight) 22%, var(--ui-surface));
+  --button-bg: var(--ui-accent);
+  --button-fg: var(--ui-on-accent);
+  --button-hover-bg: color-mix(in oklab, var(--ui-accent) 85%, var(--ui-surface));
+  --default-button-bg: var(--ui-accent);
+  --default-button-hover-bg: color-mix(in oklab, var(--ui-accent) 85%, var(--ui-surface));
+  --close-button-bg: var(--ui-ink-muted);
+  --close-button-hover-bg: var(--ui-ink);
+  --delete-button-bg: var(--ui-danger);
+  --delete-button-hover-bg: color-mix(in oklab, var(--ui-danger) 80%, var(--ui-ink));
+  --object-tools-fg: var(--ui-on-accent);
+  --object-tools-bg: var(--ui-ink-muted);
+  --object-tools-hover-bg: var(--ui-ink);
+  --font-family-primary: var(--ui-font);
+  --font-family-monospace: var(--ui-font-mono);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}

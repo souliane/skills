@@ -1,0 +1,11 @@
+<article class="card ac-card{% if clickable %} ac-card-clickable{% endif %}" data-component="object_card"{% if attention %} data-ui-attention{% endif %}{% if clickable %} data-ui-card tabindex="0"{% elif attention %} tabindex="-1"{% endif %}{{ attrs }}>
+  <div class="card-body">
+    <header class="ac-card-head">
+      <div class="ac-card-name"><h3 class="card-title">{% if href %}<a href="{{ href }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</h3>{% if subtitle %}<p class="ac-muted">{{ subtitle }}</p>{% endif %}</div>
+      {% if badges %}<div class="ac-badges">{% for item in badges %}{{ item }}{% endfor %}</div>{% endif %}
+    </header>
+    {{ facts }}
+    {% if next %}<p class="ac-next"><span class="ac-next-label">Next:</span> <span>{{ next }}</span></p>{% endif %}
+    {{ content }}
+  </div>
+</article>

@@ -1,0 +1,1 @@
+<{% if href %}a href="{{ href }}"{% else %}span{% endif %} class="{{ css }}"{% if title %} title="{{ title }}"{% endif %}{{ attrs }}>{% if glyph %}<span class="ac-glyph" aria-hidden="true">{{ glyph }}</span>{% endif %}<span>{{ word }}</span>{% if value != "" %} <span class="ac-badge-value">{{ value }}</span>{% endif %}</{% if href %}a{% else %}span{% endif %}>

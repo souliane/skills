@@ -1,0 +1,5 @@
+<form class="ac-filter-bar" role="search" method="get"{% if action %} action="{{ action }}"{% endif %} aria-label="{{ label }}"{{ attrs }}>
+  <details class="ac-fold" data-ui-fold><summary class="btn btn-sm">{{ label }}<span class="ac-fold-current" data-ui-fold-current></span></summary>
+    <div class="ac-filter-fields">{{ content }}<div class="ac-filter-actions"><button class="btn btn-primary" type="submit">{{ submit }}</button>{% if reset_href %}<a class="btn btn-ghost" href="{{ reset_href }}">Clear</a>{% endif %}</div></div>
+  </details>
+</form>

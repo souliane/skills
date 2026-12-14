@@ -1,0 +1,4 @@
+<section class="ac-section"{% if id %} id="{{ id }}"{% if title %} aria-labelledby="{{ id }}-title"{% endif %}{% endif %}>
+  {% if title %}<h2 class="ac-section-title{% if large %} ac-title-large{% endif %}"{% if id %} id="{{ id }}-title"{% endif %}>{{ title }}{% if note %} <span class="ac-note">{{ note }}</span>{% endif %}</h2>{% endif %}
+  {{ content }}
+</section>

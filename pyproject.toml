@@ -9,11 +9,17 @@ classifiers = [
 
 [dependency-groups]
 dev = [
+  "ac-ui[starlette]",
+  "markupsafe>=3",
   "pytest>=9.2",
   "pytest-cov>=7.1",
   "ty>=1.3",
   "typer>=0.29.3",
 ]
+
+[tool.uv]
+sources.ac-ui = { workspace = true }
+workspace.members = [ "ac-ui/package" ]
 
 [tool.ruff]
 target-version = "py315"
@@ -113,6 +119,18 @@ lint.per-file-ignores."ac-editing-acroforms/scripts/add_row.py" = [
   "PLR0915", # too-many-statements
   "PLR0917", # too-many-positional-arguments
 ]
+# ac-ui package: template values are untyped by nature (Any), and a component's
+# keyword-only parameters mirror the HTML attributes it can set.
+lint.per-file-ignores."ac-ui/package/src/ac_ui/**/*.py" = [
+  "A002",    # builtin-argument-shadowing (parameters named like HTML attributes: id, type, max, next)
+  "ANN401",  # any-type (template context values)
+  "PLR0913", # too-many-parameters (keyword-only HTML attributes)
+  "RUF067",  # non-empty-init-module (ac_ui exposes render() and __version__)
+]
+# ac-ui opt-in hook: a standalone script run by prek; print() is its report.
+lint.per-file-ignores."ac-ui/rules/*.py" = [
+  "T201", # print (the hook's UI is stdout)
+]
 # Tests: assert, private-member access, mock paths, and magic values are inherent to testing.
 lint.per-file-ignores."tests/**/*.py" = [
   "ANN",     # annotations (tests don't need return type annotations)
@@ -144,7 +162,8 @@ lint.pylint.max-returns = 6
 lint.pylint.max-statements = 50
 lint.preview = true
 # Scripts with a python3 shebang run under the consumer's own Python, not uv (tests/test_system_python_scripts.py).
-per-file-target-version = { "ac-django/rules/*.py" = "py313", "ac-openclaw/references/scripts/*.py" = "py313" }
+# The ac-ui package installs into consumer projects on Python 3.13+; CI runs its tests (and the scripts they load) on 3.13.
+per-file-target-version = { "ac-django/rules/*.py" = "py313", "ac-openclaw/references/scripts/*.py" = "py313", "ac-ui/package/**/*.py" = "py313", "ac-ui/rules/*.py" = "py313", "ac-ui/scripts/*.py" = "py313", "tests/ac-ui/*.py" = "py313" }
 
 [tool.codespell]
 
@@ -168,6 +187,11 @@ analysis.allowed-unresolved-imports = [
   "pypdf.generic",
   # Skill-script modules the tests reach through their conftest's sys.path
   # injection (the skill dirs have hyphens, so they are not importable packages).
+  "_ac_ui",
+  "uibuild",
+  "uicatalogue",
+  "uidocs",
+  "ui_check",
   "_cli_import",
   "_gitutil",
   "_stubs",
@@ -201,6 +225,9 @@ ini_options.addopts = """
 --ignore-glob=tests/**/fixtures/*.py
 --strict-config --strict-markers --verbose --log-cli-level=INFO
 """
+ini_options.markers = [
+  "e2e: drives a page in headless Chromium; needs `uv run --with playwright` and skips without it",
+]
 ini_options.xfail_strict = true
 ini_options.filterwarnings = [ "error" ]
 
@@ -214,14 +241,17 @@ run.source = [
   "ac-generating-slides/scripts",
   "ac-openclaw/references/scripts",
   "ac-reviewing-codebase/scripts",
+  "ac-ui/package/src/ac_ui",
+  "ac-ui/rules",
+  "ac-ui/scripts",
   "scripts",
 ]
 run.branch = true
 # A ratchet, not a target: this is the number the suite MEASURED, rounded down.
 # Rounding down keeps the margin.
 # Raise it when a change measures higher; never lower it to make a red run
-# green. See AGENTS.md "Coverage floor". Last measured: 35.98% (3.15).
-report.fail_under = 35
+# green. See AGENTS.md "Coverage floor".
+report.fail_under = 55
 report.precision = 2
 report.exclude_also = [ "if __name__ == .__main__.:" ]
 report.skip_covered = true

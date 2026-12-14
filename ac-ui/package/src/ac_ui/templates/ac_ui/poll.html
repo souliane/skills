@@ -1,0 +1,1 @@
+<div class="ac-poll" id="{{ id }}" hx-get="{{ url }}" hx-trigger="every {{ every }}s" hx-swap="morph:innerHTML" hx-sync="this:drop">{{ content }}{% if read_at %}<p class="ac-read-at ac-muted">Read at {{ read_at }}</p>{% endif %}</div>

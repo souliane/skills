@@ -20,9 +20,9 @@ repos:
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # v6.0.0
     hooks:
       - id: end-of-file-fixer
-        exclude: \.html$
+        exclude: (\.html$|^ac-ui/package/src/ac_ui/static/ac_ui/vendor/)
       - id: trailing-whitespace
-        exclude: \.html$
+        exclude: (\.html$|^ac-ui/package/src/ac_ui/static/ac_ui/vendor/)
       - id: mixed-line-ending
         exclude: \.m?html$
         args: [--fix=lf]
@@ -71,11 +71,13 @@ repos:
     hooks:
       - id: codespell
         args: [--write-changes, "--ignore-words-list=afterAll,unparseable"]
+        # Built and vendored files: checked at their source, not here.
+        exclude: ^(ac-ui/package/src/ac_ui/static/ac_ui/(ac-ui\.css|ac-ui-admin\.css|vendor/))
   - repo: https://github.com/editorconfig-checker/editorconfig-checker.python
     rev: e8b4e28241a9ae8296ba6e4a491b5da4eda73283  # 3.11.1
     hooks:
       - id: editorconfig-checker
-        exclude: \.m?html$
+        exclude: (\.m?html$|^ac-ui/package/src/ac_ui/static/ac_ui/(ac-ui\.css|ac-ui-admin\.css|vendor/))
 
   # Phase 5 - Type check
   - repo: local
