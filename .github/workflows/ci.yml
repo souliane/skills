@@ -19,7 +19,7 @@ jobs:
           python-version: "3.15"
       - run: uv sync
       # The deny-list scan has one home, in skill-repo-boilerplate; pinned by SHA.
-      - uses: souliane/skill-repo-boilerplate/.github/actions/denylist-scan@dd36730d6b360d270a55b440fdfdea3bc6056c39  # 2026-12-14
+      - uses: souliane/skill-repo-boilerplate/.github/actions/denylist-scan@d72adb9b22556c93d370366cdc7cdb2b970e341d  # 2026-12-14
         with:
           denylist: ${{ secrets.DENYLIST }}
       - uses: j178/prek-action@v3.1.2
