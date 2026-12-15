@@ -1,0 +1,4 @@
+<figure class="ac-chart" data-ui-chart="{{ kind }}"{% if unit %} data-ui-unit="{{ unit }}"{% endif %}{% if decimals != "" %} data-ui-decimals="{{ decimals }}"{% endif %}{% if not zero %} data-ui-zero="false"{% endif %}{% if inner %} data-ui-inner="{{ inner }}"{% endif %}{% if outer %} data-ui-outer="{{ outer }}"{% endif %} data-ui-other="{{ other }}">
+  <figcaption><span class="ac-chart-title">{{ title }}</span>{% if sub %}<span class="ac-chart-sub">{{ sub }}</span>{% endif %}</figcaption>
+  <details class="ac-chart-data"><summary>Show the numbers</summary>{{ content }}</details>
+</figure>

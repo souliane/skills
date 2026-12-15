@@ -6,3 +6,4 @@ __pycache__/
 coverage.xml
 htmlcov/
 .pytest_cache/
+ac-ui/assets/screenshots/

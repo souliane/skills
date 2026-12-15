@@ -6,6 +6,7 @@
 ac-*/SKILL.md          Skill definitions
 ac-*/references/       Skill-specific reference docs (one level deep)
 ac-*/scripts/          Skill-specific scripts
+ac-*/package/          A skill's installable Python package (a uv workspace member)
 scripts/               Shared repo-level scripts and hooks
 tests/                 Tests for scripts
 ```

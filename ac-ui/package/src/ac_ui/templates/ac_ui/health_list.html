@@ -1,0 +1,1 @@
+<ul class="ac-health">{% for row in rows %}<li>{{ row.badge }}<div class="ac-health-main"><p class="ac-health-name">{{ row.name }}</p>{% if row.detail %}<p class="ac-muted">{{ row.detail }}</p>{% endif %}</div>{% if row.when %}<span class="ac-health-when ac-muted">{{ row.when }}</span>{% endif %}</li>{% endfor %}</ul>

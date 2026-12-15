@@ -1,0 +1,1 @@
+<ol class="ac-transcript" aria-label="{{ label }}">{% for entry in entries %}<li class="ac-msg{% if entry.mine %} ac-msg-mine{% endif %}"><p class="ac-msg-meta"><strong>{{ entry.who }}</strong>{% if entry.when %} <time>{{ entry.when }}</time>{% endif %}</p><div class="ac-msg-body">{{ entry.text|linebreaksbr }}</div></li>{% endfor %}</ol>

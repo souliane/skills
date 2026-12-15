@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ac-ui diagrams</title>
+  {% ac_ui_head base htmx=True theme=theme %}
+  {# ac-ui does not load mermaid: this page does, deferred, as a project would. #}
+  <script src="{{ base }}/mermaid.min.js" defer></script>
+</head>
+<body hx-ext="morph">
+{% ac_app_shell "Acme" nav=nav current="#progress" %}
+  {% ac_page_head "Diagrams" lead="Drawn by mermaid in the theme's colours, at their natural size; a narrow box scrolls them." %}{% endac_page_head %}
+  {% ac_section "On the page" id="on-the-page" %}
+    {% ac_diagram "How an order moves" sub="A flowchart" %}{{ order_flow }}{% endac_diagram %}
+  {% endac_section %}
+  {% ac_section "In a side panel" id="in-a-panel" note="drawn when the panel opens" %}
+    {% ac_button "Open the lifecycle" opens="lifecycle-panel" id="open-lifecycle" %}
+    {% ac_dialog "Order lifecycle" id="lifecycle-panel" side=True %}
+      {% ac_diagram "Lifecycle" sub="A state diagram" %}{{ lifecycle }}{% endac_diagram %}
+    {% endac_dialog %}
+  {% endac_section %}
+  {% ac_section "Loaded into a closed panel" id="loaded" note="a clickable card loads the detail by htmx into an empty side panel" %}
+    {% ac_dialog "Ticket detail" id="ticket-panel" side=True panel="drawer" %}{% endac_dialog %}
+    {% ac_object_card "Ticket 7" subtitle="Waiting for review" clickable=True hx_get="ticket-detail.html" hx_target="#drawer" hx_swap="innerHTML" id="ticket-card" %}{% endac_object_card %}
+  {% endac_section %}
+{% endac_app_shell %}
+</body>
+</html>

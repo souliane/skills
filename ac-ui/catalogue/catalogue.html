@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ac-ui catalogue</title>
+  {% ac_ui_head base charts=True theme=theme %}
+</head>
+<body>
+{% ac_button "Add a passkey" kind="ghost" size="sm" opens="delivery-dialog" as add_passkey %}
+{% ac_app_shell "Acme" nav=nav current="#overview" user="Sam Lee" brand_mark=brand_mark brand_note="Demo" sign_out="#overview" account_actions=add_passkey %}
+  {% ac_offline_banner %}
+  <p class="ac-muted">Theme: {% for name, href, current in theme_links %}{% if current %}<strong>{{ name }}</strong>{% else %}{% ac_link name href %}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+  {% ac_page_head "5 orders this week, 1 needs a decision" lead="Every component of ac-ui, rendered from the package with made-up Acme data." %}
+    {% ac_button "Export" kind="ghost" %}{% ac_button "New order" kind="primary" %}
+  {% endac_page_head %}
+
+  {% ac_section "Overview" id="overview" %}
+    {% ac_stats %}
+      {% ac_stat "Orders this week" 128 delta=12 note="vs last week" %}
+      {% ac_stat "Revenue" 18240 unit="EUR" delta=-3.5 delta_unit="%" note="vs last week" %}
+      {% ac_stat "Open questions" 1 note="oldest 2 days" %}
+      {% ac_stat "Late deliveries" 2 delta=-1 better="down" note="vs last week" %}
+      {% ac_stat "Stock value" 40420 unit="EUR" decimals=2 note="at cost" %}
+      {% ac_stat "Average basket" 142.35 unit="EUR" note="this week" %}
+    {% endac_stats %}
+  {% endac_section %}
+
+  {% ac_section "Status and notes" note="badge, notice, toast, empty_state" %}
+    <div class="flex flex-wrap gap-2 mb-4">
+      {% ac_badge "Paid" tone="ok" %}{% ac_badge long_word tone="info" %}{% ac_badge "Waiting" tone="warn" %}{% ac_badge "Failed" tone="failed" %}{% ac_badge "Running" tone="info" %}{% ac_badge "Draft" %}{% ac_badge "Queue" value=4 %}{% ac_badge "Design" hue=1 %}{% ac_badge "Build" hue=2 %}{% ac_badge "Ship" hue=3 %}
+    </div>
+    <div class="grid gap-3 md:grid-cols-2">
+      {% ac_notice "Read-only." tone="warn" %}Changes are paused during the upgrade, until 14:00.{% endac_notice %}
+      {% ac_notice "Saved." tone="ok" %}Order 1043 is marked as paid.{% endac_notice %}
+      {% ac_notice "Payment failed." tone="danger" %}The card was declined. Ask Orbit Supplies for another card.{% endac_notice %}
+      {% ac_notice tone="info" dismissible=True %}Exports now include the delivery day.{% endac_notice %}
+    </div>
+    <p class="mt-4">{% ac_tooltip "Paid means the money arrived, not only that it was sent." %}What does paid mean?{% endac_tooltip %}</p>
+    <div class="grid gap-3 md:grid-cols-2 mt-4">
+      {% ac_empty_state "No returns yet" text="Returned orders show here." action_label="Record a return" action_href="#forms" %}
+      <div>{% ac_toasts messages %}<p class="ac-muted">The message above arrives as a toast, bottom right.</p></div>
+    </div>
+  {% endac_section %}
+
+  {% ac_section "Actions" id="actions" note="button (also posting, post=), button_group, confirm, dialog" %}
+    <div class="flex flex-wrap items-start gap-2 mb-4">
+      {% ac_button "Save order" kind="primary" %}
+      {% ac_button "Preview" %}
+      {% ac_button "Cancel" kind="ghost" %}
+      {% ac_button "Delete order" kind="danger" confirm="Delete order 1045?" confirm_body="The draft and its notes are removed." %}
+      {% ac_button "Remove line" kind="danger-outline" confirm="Remove this line from order 1045?" id="remove-line" %}
+      {% ac_button "Saving" busy=True %}
+      {% ac_button "Send invoice" disabled_reason="Add a billing address first." %}
+      {% ac_button "Archive order 1045" post="/orders/1045/archive" hidden_reason="duplicate" confirm="Archive order 1045?" %}
+    </div>
+    <div class="flex flex-wrap items-center gap-4">
+      {% ac_button_group "View" options=view_options current="list" name="view" %}
+      <form>{% ac_button_group "Ship today?" options="Yes|No" current="Yes" name="ship" submits=True %}</form>
+      {% ac_button_group "Show" options=answer_options current="all" name="answer" %}
+      {% ac_confirm "Approve refund" question="Approve the refund of 86.00 EUR?" body="Blue Harbour Co gets the money in 2 to 3 days." action="#actions" %}
+      {% ac_button "Change delivery day" opens="delivery-dialog" %}
+      {% ac_button "Order details" kind="ghost" opens="order-panel" %}
+    </div>
+    {% ac_dialog "Change the delivery day" id="delivery-dialog" %}
+      {% ac_field "Delivery day" name="day" type="date" value="2026-03-12" required=True %}
+      <div class="modal-action">{% ac_button "Save day" kind="primary" %}</div>
+    {% endac_dialog %}
+    {% ac_dialog "Order 1042" id="order-panel" side=True %}
+      {% ac_key_value order_facts %}
+      {% ac_key_value invoice_lines numeric=True emphasis="Total" %}
+    {% endac_dialog %}
+  {% endac_section %}
+
+  {% ac_section "Tabs" id="tabs" note="tabs, tab, tab_panel (link tabs scroll sideways on phones; radio tabs keep their panel below)" %}
+    {% ac_tabs "Order views" %}{% ac_tab "All" href="#actions" active=True count=5 %}{% ac_tab "Waiting" href="#actions" count=1 %}{% ac_tab "Paid" href="#actions" count=2 %}{% ac_tab "Failed" href="#actions" count=1 %}{% endac_tabs %}
+    {% ac_tabs "Order 1042" radio=True %}
+      {% ac_tab_panel "Summary" name="order-tabs" checked=True %}{% ac_key_value kv %}
+        {% ac_object_card "Order 1042" subtitle="Acme Ltd" id="tab-card" %}{% ac_notice "Read-only." tone="warn" %}Changes are paused during the upgrade, until 14:00 on Thursday.{% endac_notice %}{% endac_object_card %}
+      {% endac_tab_panel %}
+      {% ac_tab_panel "History" name="order-tabs" %}<p>Created on 2 March, paid on 3 March.</p>{% endac_tab_panel %}
+    {% endac_tabs %}
+    <div id="tab-shell" class="mt-6">
+    {% ac_tabs "Account" radio=True %}
+      {% ac_tab_panel "Overview" name="account-tabs" checked=True %}<h3 class="ac-section-title">Account overview</h3><p>Acme Ltd orders twice a week; the last delivery arrived on 2 March.</p>{% endac_tab_panel %}
+      {% ac_tab_panel "Orders" name="account-tabs" %}<h3 class="ac-section-title">Orders</h3><p>Five orders this week.</p>{% endac_tab_panel %}
+      {% ac_tab_panel "Invoices" name="account-tabs" %}<h3 class="ac-section-title">Invoices</h3><p>Two invoices are due.</p>{% endac_tab_panel %}
+      {% ac_tab_panel "Settings" name="account-tabs" %}<h3 class="ac-section-title">Settings</h3><p>Deliveries on Fridays.</p>{% endac_tab_panel %}
+    {% endac_tabs %}
+    </div>
+  {% endac_section %}
+
+  {% ac_section "Data" id="data" note="filter_bar, table, cell, link, phrase, amount, delta; a large table takes rows=" %}
+    {% ac_filter_bar label="Filter orders" reset_href="#data" %}
+      {% ac_field "Search" name="q" type="search" placeholder="Order or customer" %}
+      {% ac_field "Status" name="status" options=status_options %}
+      {% ac_range "Total" name="total" unit="EUR" %}
+    {% endac_filter_bar %}
+    {% ac_table "Order|Customer|Status|Total|Date" numeric_columns="Total" caption="Orders this week" sort=True id="orders" foot="Total|||3,702.45 EUR|" %}
+      {% for number, customer, status, tone, total, day in orders %}<tr>
+        {% ac_cell "Order" primary=True header=True %}Order {{ number }}{% endac_cell %}
+        {% ac_cell "Customer" %}{{ customer }}{% endac_cell %}
+        {% ac_cell "Status" %}{% ac_badge status tone=tone %}{% endac_cell %}
+        {% ac_cell "Total" numeric=True %}{% ac_amount total currency="EUR" %}{% endac_cell %}
+        {% ac_cell "Date" %}{{ day }}{% endac_cell %}
+      </tr>{% if forloop.first %}{% ac_row_detail span=5 %}{% ac_text packing_note %}{% endac_row_detail %}{% endif %}{% endfor %}
+    {% endac_table %}
+    {% ac_group "Office supplies" id="group-office" facts=group_facts bulk_action=file_all open=True %}
+      {% ac_table "Item|Reference|Total" numeric_columns="Total" label="Office supplies" %}{% for item, ref, total in group_rows %}<tr>{% ac_cell "Item" header=True %}{{ item }}{% endac_cell %}{% ac_cell "Reference" code=True %}{{ ref }}{% endac_cell %}{% ac_cell "Total" numeric=True %}{% ac_amount total currency="EUR" %}{% endac_cell %}</tr>{% endfor %}{% endac_table %}
+    {% endac_group %}
+    {% ac_group "Travel" id="group-travel" facts=travel_facts %}<p>Two train tickets.</p>{% endac_group %}
+    {% ac_table "Loop|Key|Period|Last run|Log|State" primary_column="Loop" code_columns="Key" label="Loops" rows=loop_rows id="loops" %}{% endac_table %}
+    <div class="grid gap-4 md:grid-cols-2 mt-6">
+      {% ac_table "Order|Total" caption="Returns" %}{% endac_table %}
+      <dl class="ac-kv"><div><dt>Refunded</dt><dd>{% ac_amount -86 currency="EUR" %}</dd></div><div><dt>Change</dt><dd>{% ac_delta 2.4 unit="%" %}</dd></div><div><dt>Late</dt><dd>{% ac_delta -1 better="down" decimals=0 %}</dd></div><div><dt>Trend</dt><dd>{% ac_spark "3,5,4,8,7,9" label="Orders per day, last 6 days" %}</dd></div></dl>
+    </div>
+  {% endac_section %}
+
+  {% ac_section "Objects" note="object_card, key_value, walker, truncate, board, board_group, count, master_detail, inline_edit, doc_viewer, doc_pages" %}
+    <div class="mb-4">{% ac_walker %}</div>
+    <div class="grid gap-4 md:grid-cols-2">
+      {% ac_object_card "Order 1042" href="#data" subtitle="Acme Ltd, 2 March" badges=order_badges facts=order_facts next="Confirm the delivery day with the customer" attention=True %}
+        {% ac_card_actions %}{% ac_button "Confirm day" kind="primary" size="sm" %}{% ac_button "Open" kind="ghost" size="sm" %}{% endac_card_actions %}
+      {% endac_object_card %}
+      {% ac_object_card long_title subtitle=long_word facts=long_facts %}{% ac_key_value totals numeric=True %}{% endac_object_card %}
+      {% ac_object_card "Customer: Acme Ltd" subtitle="Since 2021" facts=kv attention=True %}<p class="w-full">{% ac_truncate "Delivery note: ring twice, the side door on the courtyard, ask for the person at the desk, leave nothing outside" %}</p>{% endac_object_card %}
+    </div>
+    <h3 class="mt-6 mb-2">Orders by stage {% ac_count 3 label="new" %}</h3>
+    {% ac_board "Orders by stage" %}
+      {% ac_board_group "Preparing" hue=1 %}
+      {% ac_board_column "Waiting" count=2 hue=1 %}{% ac_object_card "Order 1042" subtitle="Acme Ltd" %}{% endac_object_card %}{% ac_object_card "Order 1047" subtitle="Orbit Supplies" %}{% endac_object_card %}{% endac_board_column %}
+      {% ac_board_column "Packed" count=1 hue=2 %}{% ac_object_card long_title subtitle="Acme Ltd" %}{% endac_object_card %}{% endac_board_column %}
+      {% endac_board_group %}
+      {% ac_board_group "Shipping" hue=3 %}
+      {% ac_board_column "On the road" count=0 hue=3 %}{% endac_board_column %}
+      {% ac_board_column "Delivered" count=12 hue=4 collapsed=True next_href="#objects" page_size=10 data_state="delivered" %}{% ac_object_card "Order 1031" subtitle="Blue Harbour Co" %}{% endac_object_card %}{% endac_board_column %}
+      {% endac_board_group %}
+    {% endac_board %}
+    <div class="grid gap-6 md:grid-cols-2 mt-6">
+      {% ac_master_detail "Settings" items=settings_pages current="Delivery" %}
+        {% ac_inline_edit "Delivery day" name="delivery_day" value="Friday" default="Monday" options="Monday|Wednesday|Friday" action="#objects" %}
+        {% ac_inline_edit "Courier" name="courier" value="Own van" default="Own van" options="Own van|Parcel service" action="#objects" %}
+      {% endac_master_detail %}
+      {% ac_doc_viewer sample_doc title="Delivery slip for order 1042" %}
+    </div>
+    <div class="grid gap-6 md:grid-cols-2 mt-6">
+      {% ac_doc_viewer "slip.pdf" title="Contract, as a PDF" kind="pdf" %}
+      {% ac_doc_viewer "slip.pdf" title="Contract, its first pages" kind="pages" pages=sample_pages total=5 %}
+    </div>
+    <h3 class="mt-6 mb-2">Pages of a PDF, on their own</h3>
+    {% ac_doc_pages sample_pages url="slip.pdf" total=5 %}
+  {% endac_section %}
+
+  {% ac_section "Progress and history" id="progress" note="steps, meter, timeline, health_list, pagination, log, transcript; diagram on the diagrams page" %}
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="grid gap-4">
+        {% ac_steps "Requested|Approved|Packed|Shipped|Delivered" current="Packed" label="Order 1042 progress" %}
+        {% ac_meter "Storage used" 62 text="62 of 100 GB" %}
+        {% ac_meter "Monthly order limit" 940 max=1000 text="940 of 1,000 orders" tone="warn" %}
+        {% ac_timeline timeline_events %}
+      </div>
+      <div class="grid gap-4">
+        {% ac_health_list health_rows %}
+        {% ac_pagination page=3 page_count=9 href="#progress" %}
+      </div>
+    </div>
+    <div class="mt-6">{% ac_log log_lines id="export-log" title="Nightly export" %}</div>
+    <div class="grid gap-6 md:grid-cols-2 mt-6">
+      {% ac_empty_state "Diagrams have their own page" text="A page that draws diagrams loads mermaid itself; the catalogue's diagrams page does." action_label="Open the diagrams page" action_href="diagrams.html" %}
+      {% ac_transcript chat label="Messages about order 1042" me="Acme support" %}
+    </div>
+  {% endac_section %}
+
+  {% ac_section "Charts" id="charts" note="chart, spark" %}
+    <div class="grid gap-4 md:grid-cols-2">
+      {% ac_chart "line" "Orders per month" sub="Web shop and phone" %}
+        {% ac_table "Month|Web shop|Phone" numeric_columns="Web shop|Phone" dense=True stack=False %}{% for month, web, phone in line_rows %}<tr>{% ac_cell "Month" %}{{ month }}{% endac_cell %}{% ac_cell "Web shop" numeric=True %}{{ web }}{% endac_cell %}{% ac_cell "Phone" numeric=True %}{{ phone }}{% endac_cell %}</tr>{% endfor %}{% endac_table %}
+      {% endac_chart %}
+      {% ac_chart "range" "Stock outlook, units" sub="Middle 80% of the outcomes" zero=False %}
+        {% ac_table "Week|10%|Median|90%" numeric_columns="10%|Median|90%" dense=True stack=False %}{% for week, lo, mid, hi in band_rows %}<tr>{% ac_cell "Week" %}{{ week }}{% endac_cell %}{% ac_cell "10%" numeric=True %}{{ lo }}{% endac_cell %}{% ac_cell "Median" numeric=True %}{{ mid }}{% endac_cell %}{% ac_cell "90%" numeric=True %}{{ hi }}{% endac_cell %}</tr>{% endfor %}{% endac_table %}
+      {% endac_chart %}
+      {% ac_chart "range" "Revenue outlook, index" sub="Middle 50% and 90% of the outcomes" zero=False %}
+        {% ac_table "Year|Low 90%|Low 50%|Median|High 50%|High 90%|Actual" numeric_columns="Low 90%|Low 50%|Median|High 50%|High 90%|Actual" dense=True stack=False %}{% for year, a, b, c, d, e, f in range_rows %}<tr>{% ac_cell "Year" %}{{ year }}{% endac_cell %}{% ac_cell "Low 90%" numeric=True %}{{ a }}{% endac_cell %}{% ac_cell "Low 50%" numeric=True %}{{ b }}{% endac_cell %}{% ac_cell "Median" numeric=True %}{{ c }}{% endac_cell %}{% ac_cell "High 50%" numeric=True %}{{ d }}{% endac_cell %}{% ac_cell "High 90%" numeric=True %}{{ e }}{% endac_cell %}{% ac_cell "Actual" numeric=True %}{{ f }}{% endac_cell %}</tr>{% endfor %}{% endac_table %}
+      {% endac_chart %}
+      {% ac_chart "bars" "Orders by channel" sub="Share of orders, %" unit="%" decimals=0 %}
+        {% ac_table "Channel|Share" numeric_columns="Share" dense=True stack=False %}{% for name, share in bar_rows %}<tr>{% ac_cell "Channel" %}{{ name }}{% endac_cell %}{% ac_cell "Share" numeric=True %}{{ share }}{% endac_cell %}</tr>{% endfor %}{% endac_table %}
+      {% endac_chart %}
+      {% ac_chart "stack" "Where orders come from" sub="Share of orders, %, eight channels" unit="%" decimals=0 other="Five others" %}
+        {% ac_table "Channel|Share" numeric_columns="Share" dense=True stack=False %}{% for name, share in stack_rows %}<tr>{% ac_cell "Channel" %}{{ name }}{% endac_cell %}{% ac_cell "Share" numeric=True %}{{ share }}{% endac_cell %}</tr>{% endfor %}{% endac_table %}
+      {% endac_chart %}
+    </div>
+  {% endac_section %}
+
+  {% ac_section "Forms" id="forms" note="field, range, otp_input, sign_in, qr_figure, secret_codes" %}
+    <div class="grid gap-6 md:grid-cols-2">
+      <form id="demo-form" class="ac-form" novalidate>
+        {% ac_field "Customer" name="customer" value="Acme Ltd" required=True %}
+        {% ac_field "Amount" name="amount" inputmode="decimal" hint="In euros, like 40.00." required=True id="f-amount" %}
+        {% ac_field "Delivery" name="delivery" options="Standard|Express|Pick-up" value="Express" required=True %}
+        {% ac_field "Note for the driver" name="note" height=3 %}
+        {% ac_field "Boxes" name="boxes" type="number" min=1 max=10 step=1 value=2 required=True %}
+        {% ac_field long_label name="handling" %}
+        {% ac_field "Send a confirmation by email" name="confirmation" type="checkbox" value=True %}
+        {% ac_upload "Photo of the delivery slip" hint="A photo or a PDF, up to 10 MB." %}
+        <div class="ac-field"><span class="ac-label">Tags</span>{% ac_filter_chips "Tags" name="tags" options="Fragile|Gift|Cold chain" selected=chip_selected %}</div>
+        <div class="flex gap-2">{% ac_button "Save order" kind="primary" type="submit" id="f-save" %}{% ac_button "Cancel" kind="ghost" %}</div>
+      </form>
+      <div id="sign-in" class="grid gap-6">
+        {% ac_sign_in "Enter your code" brand="Acme" lead="We sent a 6-digit code to the authenticator app on your phone." submit="Continue" links=sign_in_links %}
+          {% ac_otp_input label="6-digit code" %}
+        {% endac_sign_in %}
+      </div>
+    </div>
+    <div class="grid gap-6 md:grid-cols-2 mt-6" id="enrol">
+      {% ac_qr_figure qr_svg secret="JBSWY3DPEHPK3PXP" %}
+      {% ac_secret_codes recovery_codes %}
+    </div>
+    <div class="grid gap-6 md:grid-cols-2 mt-6" id="approve">
+      {% ac_form action="#forms" optional_note=False submit="Save preferences" id="preferences" %}
+        {% ac_field "Delivery note" name="pref_note" %}
+        {% ac_field "Your reference" name="pref_ref" %}
+      {% endac_form %}
+      {% ac_form action="#forms" hidden_fields=approval_hidden %}
+        {% ac_otp_input label="Code from your app" id="approve-code" %}
+        <div class="ac-form-actions">{% ac_button "Approve" kind="primary" type="submit" name="verdict" value="approve" confirm="Approve the refund?" %}{% ac_button "Refuse" type="submit" name="verdict" value="refuse" formnovalidate=True %}</div>
+      {% endac_form %}
+    </div>
+  {% endac_section %}
+
+  {% ac_section "Deck" id="deck" note="deck, deck_item: one at a time, never moves by itself; the end screen carries the app's own buttons" %}
+    {% ac_button "Go through the skipped" deck_action="skipped" as again %}
+    {% ac_deck "payments" label="Payments to match" filters=deck_filters actions=deck_actions end_title="That was the last one" end_text="Payments you skipped stay in the list." end_after_last=True end_actions=again escape="#overview" %}
+      {% for item in deck_items %}
+        {% ac_deck_item item.key title=item.title subtitle=item.subtitle tags=item.tags badges=item.badge_list doc=item.doc actions=item.actions %}
+          <p class="text-left">{% ac_amount item.amount currency="EUR" %}</p>
+          {% ac_key_value item.facts %}
+        {% endac_deck_item %}
+      {% endfor %}
+    {% endac_deck %}
+  {% endac_section %}
+  {% ac_section "For a landing page" id="landing" size="large" note="section size=large, band, container" %}
+    <p>A static page can use the page's width without the app shell (<code>ac_container</code>) and a
+    part in the theme's band colours (<code>ac_band</code>). See the <a href="theme-navy.html">navy theme</a> for a dark band.</p>
+  {% endac_section %}
+{% endac_app_shell %}
+{% ac_band id="why-acme" %}
+  <h2 class="ac-section-title ac-title-large">Why Acme</h2>
+  <p>Orders leave the same day. <a href="#overview">Read how</a>.</p>
+  {% ac_field "Your email" name="email" type="email" placeholder="you@example.com" %}
+  {% ac_button "Get the newsletter" kind="primary" %}
+{% endac_band %}
+{% ac_container id="after-band" %}<p class="ac-muted">A container: the same width as the page above.</p>{% endac_container %}
+</body>
+</html>

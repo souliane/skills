@@ -1,0 +1,11 @@
+<div class="ac-auth">
+  <div class="card ac-auth-card"><div class="card-body">
+    {% if brand %}<p class="ac-auth-brand">{{ brand }}</p>{% endif %}
+    <h1 class="ac-auth-title">{{ title }}</h1>
+    {% if lead %}<p class="ac-muted">{{ lead }}</p>{% endif %}
+    {{ error }}
+    {% if alternatives %}<div class="ac-auth-alternatives">{{ alternatives }}</div>{% endif %}
+    <form class="ac-form" method="post"{% if action %} action="{{ action }}"{% endif %}{{ attrs }}>{{ hidden_inputs }}{{ content }}<button class="btn btn-primary btn-block" type="submit">{{ submit }}</button></form>
+    {% if links %}<nav class="ac-auth-links" aria-label="Other sign-in options">{% for href, label in links %}<a class="link" href="{{ href }}">{{ label }}</a>{% endfor %}</nav>{% endif %}
+  </div></div>
+</div>

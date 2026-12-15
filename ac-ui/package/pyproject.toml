@@ -1,0 +1,27 @@
+[build-system]
+build-backend = "hatchling.build"
+requires = ["hatchling==1.33.0"] # pinned with hashes in ac-ui/build/wheel-constraints.txt
+
+[project]
+name = "ac-ui"
+version = "1.0.0"
+description = "Shared UI components for Django and FastAPI pages: daisyUI 5 styles, Django template tags, a small JS module."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"] # a link to the repository's LICENSE; the wheel carries its text
+requires-python = ">=3.13"
+classifiers = [
+  "Framework :: Django",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15"
+]
+dependencies = ["django>=5.2"]
+optional-dependencies.starlette = ["starlette>=0.40"]
+urls.Repository = "https://github.com/souliane/skills"
+urls.Documentation = "https://github.com/souliane/skills/blob/main/ac-ui/SKILL.md"
+urls.Changelog = "https://github.com/souliane/skills/blob/main/ac-ui/CHANGELOG.md"
+
+[tool.hatch]
+build.targets.wheel.packages = ["src/ac_ui"]

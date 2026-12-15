@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ac-ui HTMX survival</title>
+  {% ac_ui_head base htmx=True noflash=False %}
+</head>
+<body hx-ext="morph">
+{% ac_app_shell "Acme" nav=nav current="#deck" %}
+  {% ac_page_head "A polled fragment keeps what the reader did" lead="This part is fetched again every half second and morphed into the page." %}{% endac_page_head %}
+  {% ac_poll "survival-fragment" id="live" every=1 %}{% include "survival_fragment.html" %}{% endac_poll %}
+  {% ac_section "Loaded on demand" id="on-demand" note="clickable object_card into a panel, master_detail, live filter_bar, upload, lazy deck items" %}
+    <div class="grid gap-4 md:grid-cols-2">
+      {% ac_object_card "Order 1042" subtitle="Click the card to open it" clickable=True hx_get="panel-fragment" hx_target="#panel-body" id="card-1042" data_object="order" %}
+        {% ac_card_actions %}{% ac_button "Mark as urgent" size="sm" id="card-inner-button" %}{% endac_card_actions %}
+      {% endac_object_card %}
+      {% ac_master_detail "Settings" items=detail_places current="Delivery" detail_id="md-detail" %}<p id="md-text">Delivery: days and couriers.</p>{% endac_master_detail %}
+    </div>
+    {% ac_dialog "Order detail" id="order-drawer" side=True panel="panel-body" %}{% endac_dialog %}
+    {% ac_filter_bar label="Filter the list" action="list-fragment" live="#live-list" id="live-filters" %}
+      {% ac_field "Search" name="q" type="search" id="live-q" %}
+    {% endac_filter_bar %}
+    <ul id="live-list"><li>Acme Ltd</li><li>Blue Harbour Co</li><li>Orbit Supplies</li></ul>
+    {% ac_upload "Photo of the receipt" action="upload-fragment" target="#upload-out" id="live-upload" %}
+    <p id="upload-out" class="ac-muted">Nothing sent yet.</p>
+    {% ac_deck "lazy" label="Items loaded when shown" remember=False start="l2" %}
+      {% ac_deck_item "l1" title="First" lazy_url="lazy-fragment?key=l1" %}<p>First item.</p>{% endac_deck_item %}
+      {% ac_deck_item "l2" title="Second" lazy_url="lazy-fragment?key=l2" %}<p>Second item.</p>{% endac_deck_item %}
+      {% ac_deck_item "l3" title="Third" lazy_url="lazy-fragment?key=l3" %}<p>Third item.</p>{% endac_deck_item %}
+    {% endac_deck %}
+  {% endac_section %}
+{% endac_app_shell %}
+</body>
+</html>

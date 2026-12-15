@@ -1,0 +1,5 @@
+<li class="ac-deck-item" data-ui-deck-item data-key="{{ key }}" data-title="{{ title }}"{% if tags %} data-tags="{{ tags }}"{% endif %}{% if lazy_url %} data-ui-lazy="{{ lazy_url }}"{% endif %}>
+  <div class="ac-deck-head"><div><h3 class="ac-deck-title">{{ title }}</h3>{% if subtitle %}<p class="ac-muted">{{ subtitle }}</p>{% endif %}</div>{% if badges %}<div class="ac-badges">{% for item in badges %}{{ item }}{% endfor %}</div>{% endif %}</div>
+  {% if doc %}<div class="ac-deck-split"><div class="ac-deck-doc">{{ doc }}</div><div class="ac-deck-body">{{ content }}</div></div>{% else %}{{ content }}{% endif %}
+{% if own_actions %}<template data-ui-item-actions>{% for action in actions %}{{ action }}{% endfor %}</template>{% endif %}{% if lazy_url %}<div data-ui-lazy-target></div>{% endif %}
+</li>

@@ -1,0 +1,7 @@
+<dialog id="{{ id }}" class="modal{% if side %} modal-end ac-side-panel{% else %} modal-bottom sm:modal-middle{% endif %}" aria-labelledby="{{ id }}-title"{% if panel %} data-ui-panel{% endif %}{{ attrs }}>
+  <div class="modal-box">
+    <div class="ac-dialog-head"><h2 id="{{ id }}-title">{{ title }}</h2><form method="dialog"><button class="btn btn-ghost btn-sm" aria-label="{{ close }}">&times;</button></form></div>
+    {% if panel %}<div id="{{ panel }}" data-ui-panel-target>{{ content }}</div>{% else %}{{ content }}{% endif %}
+  </div>
+  <form method="dialog" class="modal-backdrop"><button tabindex="-1">{{ close }}</button></form>
+</dialog>

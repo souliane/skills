@@ -1,0 +1,8 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Open
+    Open --> Doing: start
+    Doing --> Review: done
+    Review --> Doing: change
+    Review --> Closed: approve
+    Closed --> [*]

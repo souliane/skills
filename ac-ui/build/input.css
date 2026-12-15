@@ -1,0 +1,93 @@
+/*
+ * Source of ac-ui.css. `./ac-ui/scripts/cli.py build` compiles it with the
+ * pinned Tailwind standalone CLI and the pinned daisyUI files (pins.toml).
+ * Relative paths are resolved against this folder by the build.
+ *
+ * What ends up in the bundle: Tailwind's preflight, the daisyUI components
+ * the package templates and scripts use, the `ui` theme below (a mapping onto
+ * tokens.css, never a second set of values), the listed layout utilities, and
+ * the ac-ui extras.
+ */
+@import "tailwindcss" source(none);
+@import "./tokens.css";
+/*
+ * daisyUI 5 nests its components in sublayers of `utilities`; the extras sit in
+ * `utilities` itself, so they win over daisyUI, and the layout utilities (later
+ * in the same layer) still win over the extras.
+ */
+@import "./extras.css" layer(utilities);
+
+@theme {
+  --font-sans: var(--ui-font);
+  --font-mono: var(--ui-font-mono);
+}
+
+@source "../package/src/ac_ui/templates";
+@source "../package/src/ac_ui/components";
+@source "../package/src/ac_ui/static/ac_ui/ac-ui.js";
+@source "../package/src/ac_ui/static/ac_ui/ac-ui-charts.js";
+
+/*
+ * The layout utilities a page may use without running the CLI itself. Not
+ * max-w-prose: it is in ch, which depends on the font loaded at that moment;
+ * prose is capped by --ui-measure instead.
+ */
+@source inline("{sm:,md:,lg:,}{flex,inline-flex,grid,block,hidden,contents}");
+@source inline("{sm:,md:,lg:,}{flex-row,flex-col,flex-wrap,items-start,items-center,items-end,items-baseline,justify-start,justify-center,justify-end,justify-between,grow,shrink-0}");
+@source inline("{sm:,md:,lg:,}grid-cols-{1,2,3,4,6,12}");
+@source inline("{sm:,md:,lg:,}col-span-{1,2,3,4,6,12,full}");
+@source inline("{sm:,md:,lg:,}{gap,gap-x,gap-y}-{0,1,2,3,4,6,8}");
+@source inline("{p,px,py,pt,pb,m,mx,my,mt,mb}-{0,1,2,3,4,6,8,12}");
+@source inline("{sm:,md:,lg:,}{w-full,w-auto,max-w-xl,max-w-3xl,min-w-0,mx-auto,text-left,text-center,text-right}");
+@source inline("{sm:,md:,lg:,}{sr-only,not-sr-only}");
+/*
+ * Words that read like daisyUI classes in ordinary text ("loading", "tooltip"):
+ * those components draw with data: images (refused by `img-src 'self'`), and
+ * ac-ui has its own spinner and tooltip.
+ */
+@source not inline("{loading,loading-spinner,loading-dots,loading-ring,loading-ball,loading-bars,loading-infinity,loading-xs,loading-sm,loading-md,loading-lg,loading-xl,tooltip,tooltip-open,tooltip-top,tooltip-bottom,tooltip-left,tooltip-right}");
+
+/*
+ * `exclude: svg` leaves out daisyUI's noise texture, a data: image; extras.css
+ * sets `--fx-noise: none` so the rules that read it stay valid.
+ */
+@plugin "./daisyui.mjs" {
+  themes: false;
+  logs: false;
+  exclude: svg;
+}
+
+@plugin "./daisyui-theme.mjs" {
+  name: "ui";
+  default: true;
+  prefersdark: false;
+  color-scheme: light dark;
+  --color-base-100: var(--ui-surface);
+  --color-base-200: var(--ui-surface-2);
+  --color-base-300: var(--ui-line);
+  --color-base-content: var(--ui-ink);
+  --color-primary: var(--ui-accent);
+  --color-primary-content: var(--ui-on-accent);
+  --color-secondary: var(--ui-surface-2);
+  --color-secondary-content: var(--ui-ink);
+  --color-accent: var(--ui-highlight);
+  --color-accent-content: var(--ui-on-highlight);
+  --color-neutral: var(--ui-ink);
+  --color-neutral-content: var(--ui-surface);
+  --color-info: var(--ui-info);
+  --color-info-content: var(--ui-on-status);
+  --color-success: var(--ui-ok);
+  --color-success-content: var(--ui-on-status);
+  --color-warning: var(--ui-warn);
+  --color-warning-content: var(--ui-on-status);
+  --color-error: var(--ui-danger);
+  --color-error-content: var(--ui-on-status);
+  --radius-selector: var(--ui-radius);
+  --radius-field: var(--ui-radius);
+  --radius-box: var(--ui-radius);
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}

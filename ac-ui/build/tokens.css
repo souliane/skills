@@ -1,0 +1,163 @@
+/*
+ * ac-ui tokens: the ONE home of every theme value. Both ac-ui.css and
+ * ac-ui-admin.css import this file; the daisyUI theme in input.css and the
+ * Django admin mapping in admin.css only point at these names.
+ *
+ * light-dark(light, dark) follows the OS, or data-theme="light|dark" on
+ * <html> (Django admin's own attribute; "auto" follows the OS too).
+ *
+ * A project themes ac-ui by overriding a few of these in its own CSS, loaded
+ * after ac-ui.css (accent and fonts, as a rule):
+ *   :root { --ui-accent: light-dark(<light colour>, <dark colour>); --ui-font: "Your Font", system-ui, sans-serif; }
+ * or picks one of the named themes at the end of this block.
+ */
+
+/* tokens:start */
+:root {
+  color-scheme: light dark;
+
+  /* Planes: white, concrete and black, one accent. */
+  --ui-canvas: light-dark(#f6f6f4, #1a1a19);
+  --ui-surface: light-dark(#ffffff, #222220);
+  --ui-surface-2: light-dark(#efefec, #2c2c2a);
+  --ui-line: light-dark(#d8d8d4, #42423f);
+  --ui-ink: light-dark(#1a1a19, #f2f2ef);
+  --ui-ink-muted: light-dark(#5b5b57, #aeaea8);
+  --ui-accent: light-dark(#1a1a19, #f2f2ef);
+  --ui-on-accent: light-dark(#ffffff, #1a1a19);
+  --ui-highlight: #ffe600;
+  --ui-on-highlight: #1a1a19;
+  --ui-focus: light-dark(#1f56c9, #8fb2ff);
+  --ui-link: light-dark(#1a1a19, #f2f2ef); /* link text: a theme may tint it; the accent itself may be too light for text */
+  /* The app shell's top bar: the page's surface here; a theme may give it a band colour. */
+  --ui-band: var(--ui-surface);
+  --ui-on-band: var(--ui-ink);
+  --ui-on-band-muted: var(--ui-ink-muted); /* secondary text on the band */
+  --ui-on-band-label: var(--ui-on-band-muted); /* small labels on the band (the top bar's note and user) */
+  --ui-band-link: var(--ui-link); /* links on the band */
+  --ui-band-line: light-dark(#8a8a85, #75756f); /* borders and field outlines inside a band, at 3:1 or more */
+  --ui-qr-light: #ffffff; /* a QR code's light modules, white in both themes so a camera reads it */
+
+  /* Status: reserved for state, always with a word. Danger only for real faults. */
+  --ui-ok: light-dark(#1e7a3c, #5cc57c);
+  --ui-warn: light-dark(#8f5800, #e3a740);
+  --ui-danger: light-dark(#b42318, #f07a6e);
+  --ui-info: light-dark(#2457b3, #86abf0);
+  --ui-on-status: light-dark(#ffffff, #1a1a19);
+  --ui-scrim: light-dark(rgb(26 26 25 / 0.45), rgb(0 0 0 / 0.6));
+
+  /* Chart series in this fixed order (checked for colour-vision separation on
+      both surfaces), also the hues of categories such as lifecycle stages.
+      Status colours above are never series. */
+  --ui-chart-1: light-dark(#257de0, #338ced);
+  --ui-chart-2: light-dark(#f47230, #e76624);
+  --ui-chart-3: light-dark(#00b894, #00a888);
+  --ui-chart-4: light-dark(#f2a600, #d28e05);
+  --ui-chart-5: light-dark(#ee7fac, #e24d8b);
+  --ui-chart-6: light-dark(#008a17, #0aac23);
+  --ui-chart-grid: light-dark(#e6e6e2, #34342f);
+  --ui-chart-axis: light-dark(#bdbdb7, #5a5a55);
+
+  /* Type: the system font stack (no web font is loaded). */
+  --ui-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ui-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui-size: 16px;
+  --ui-size-small: 0.8125rem;
+
+  /* Shape and measure. */
+  --ui-radius: 6px;
+  --ui-touch: 2.75rem;
+  --ui-content: 77.5rem;
+  /*
+   * The longest line of prose, about 75 characters of the font. In em, not ch:
+   * ch is measured on whichever font is loaded at the time, and a web font that
+   * swaps in later leaves some loads with the fallback's width. A project whose
+   * font differs much sets 75 x the width of its "0" in em (0.6em gives 45em).
+   */
+  --ui-measure: 47em;
+}
+
+/*
+ * Named themes: an app picks one with <html data-ui-theme="navy"> (a static page) or
+ * {% ac_ui_head theme="navy" %}, which writes <meta name="ui-theme" content="navy">.
+ * "ink" is the block above, the default. Status and chart colours are shared.
+ * THEMES in ac_ui/assets.py lists the same names; a test keeps the two equal and
+ * checks the contrast of every theme in both modes.
+ */
+/* navy: A navy band and a teal accent; the teal carries no text on white (links take the darker teal). */
+:root[data-ui-theme="navy"],
+:root:has(meta[name="ui-theme"][content="navy"]) {
+  --ui-canvas: light-dark(#f5f7fa, #07121c);
+  --ui-surface: light-dark(#ffffff, #0e1e2d);
+  --ui-surface-2: light-dark(#e9eef4, #15293c);
+  --ui-line: light-dark(#d3dbe4, #26405a);
+  --ui-ink: light-dark(#0d1b2a, #e8eff5);
+  --ui-ink-muted: light-dark(#4a5a6a, #9fb2c3);
+  --ui-accent: #2dd4bf;
+  --ui-on-accent: #0b1b2b;
+  --ui-link: light-dark(#0b6b73, #6fe3d4);
+  --ui-highlight: #2dd4bf;
+  --ui-on-highlight: #0b1b2b;
+  --ui-focus: light-dark(#0b6b73, #7fe9db);
+  --ui-band: #0b1b2b;
+  --ui-on-band: light-dark(#ffffff, #e8eff5);
+  --ui-on-band-muted: light-dark(#cdd8e3, #b9c6d3); /* light grey, never the accent */
+  --ui-on-band-label: #6fe3d4; /* only small labels take the light teal */
+  --ui-band-link: #2dd4bf;
+  --ui-band-line: #5f7d99;
+}
+
+/* forest: A deep green with a warm neutral. */
+:root[data-ui-theme="forest"],
+:root:has(meta[name="ui-theme"][content="forest"]) {
+  --ui-canvas: light-dark(#f6f4ef, #151a16);
+  --ui-surface: light-dark(#ffffff, #1c221d);
+  --ui-surface-2: light-dark(#ece8df, #252c26);
+  --ui-line: light-dark(#d6d0c2, #3a433b);
+  --ui-ink: light-dark(#1d2a21, #eef0ea);
+  --ui-ink-muted: light-dark(#585e54, #a9b1a4);
+  --ui-accent: light-dark(#1f5c3f, #86c9a1);
+  --ui-on-accent: light-dark(#ffffff, #11201a);
+  --ui-link: light-dark(#1f5c3f, #93d4ad);
+  --ui-highlight: #d9b24a;
+  --ui-on-highlight: #1d2a21;
+  --ui-focus: light-dark(#2b6cb0, #9cc2f0);
+  --ui-band-line: light-dark(#858a7f, #6d786e);
+}
+
+/* sand: A warm sand with a terracotta accent. */
+:root[data-ui-theme="sand"],
+:root:has(meta[name="ui-theme"][content="sand"]) {
+  --ui-canvas: light-dark(#faf7f2, #1b1713);
+  --ui-surface: light-dark(#ffffff, #231e19);
+  --ui-surface-2: light-dark(#f1ebe1, #2d2721);
+  --ui-line: light-dark(#ddd3c3, #463d34);
+  --ui-ink: light-dark(#2b2420, #f3eee7);
+  --ui-ink-muted: light-dark(#675a4f, #b7ab9d);
+  --ui-accent: light-dark(#94452a, #e2a07c);
+  --ui-on-accent: light-dark(#ffffff, #2b1a10);
+  --ui-link: light-dark(#8a3f22, #eab08f);
+  --ui-highlight: #e6bf62;
+  --ui-on-highlight: #2b2420;
+  --ui-focus: light-dark(#2457b3, #8fb2ff);
+  --ui-band-line: light-dark(#8f8478, #7a6d60);
+}
+
+/* Inside a band (.ac-band) every look token takes the band's value, daisyUI's colours too. */
+.ac-band {
+  --ui-canvas: var(--ui-band);
+  --ui-surface: var(--ui-band);
+  --ui-surface-2: color-mix(in oklab, var(--ui-band) 88%, var(--ui-on-band));
+  --ui-ink: var(--ui-on-band);
+  --ui-ink-muted: var(--ui-on-band-muted);
+  --ui-line: var(--ui-band-line);
+  --ui-link: var(--ui-band-link);
+  --color-base-100: var(--ui-surface);
+  --color-base-200: var(--ui-surface-2);
+  --color-base-300: var(--ui-line);
+  --color-base-content: var(--ui-ink);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+/* tokens:end */

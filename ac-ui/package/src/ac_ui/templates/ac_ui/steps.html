@@ -1,0 +1,1 @@
+<ol class="steps steps-vertical sm:steps-horizontal ac-steps" aria-label="{{ label }}">{% for step in items %}<li class="step{% if step.done %} step-primary{% endif %}"{% if step.current %} aria-current="step"{% endif %}>{{ step.name }}{% if step.done and not step.current %}<span class="sr-only"> (done)</span>{% endif %}</li>{% endfor %}</ol>

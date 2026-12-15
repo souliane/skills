@@ -1,0 +1,1 @@
+<ol class="ac-doc-page-list">{% for number, picture in pictures %}<li><a href="{{ picture }}"{{ new_tab }}><img class="ac-doc-image" src="{{ picture }}" alt="Page {{ number }}" loading="lazy"></a></li>{% endfor %}</ol>{% if more %}<p class="ac-muted">{{ more }}: <a href="{{ url }}"{{ new_tab }}>open the PDF</a>.</p>{% endif %}
