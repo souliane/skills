@@ -87,6 +87,17 @@ _AUDIT = """async (scope) => {
             found.squeezed.push({ where: describe(el), width: Math.round(contentWidth(el)), text: text.slice(0, 30) });
         }
     }
+    /* A box that scrolls on purpose still shows its narrowest item, even squeezed below what `invisible` skips. */
+    const widthOf = (el) => el.getBoundingClientRect().width;
+    for (const box of root.querySelectorAll('[data-scroll]')) {
+        const items = [...box.querySelectorAll('li, a, button, th')].filter((item) => item.checkVisibility());
+        if (!box.checkVisibility() || !items.length) { continue; }
+        const narrowest = items.reduce((a, b) => (widthOf(b) < widthOf(a) ? b : a));
+        if (box.clientWidth < widthOf(narrowest) - 1) {
+            const text = narrowest.textContent.replace(/\\s+/g, ' ').trim().slice(0, 30);
+            found.squeezed.push({ where: describe(box), width: Math.round(box.clientWidth), text });
+        }
+    }
     for (const el of root.querySelectorAll('*')) {
         if (el.closest('.skip-link, .ac-skip') || invisible(el)) { continue; }
         if (el.matches('[data-scroll]')) {
@@ -132,7 +143,12 @@ _AUDIT = """async (scope) => {
             const x = box.left + box.width / 2;
             const y = box.top + box.height / 2;
             const shown = x >= clip.left && x <= clip.right && y >= clip.top && y <= clip.bottom;
-            if (box.width >= 2 && box.height >= 2 && shown) { boxes.push({ node, box }); }
+            /* Only the part a scrolling or clipping box lets through can overlap other text. */
+            const seen = {
+                left: Math.max(box.left, clip.left), right: Math.min(box.right, clip.right),
+                top: Math.max(box.top, clip.top), bottom: Math.min(box.bottom, clip.bottom),
+            };
+            if (box.width >= 2 && box.height >= 2 && shown) { boxes.push({ node, box: seen }); }
         }
     }
     boxes.sort((a, b) => a.box.top - b.box.top);

@@ -5,9 +5,13 @@ SKILL.md § Versioning. The release job copies a version's entry into its GitHub
 
 ## 1.0.1
 
-From 48rem, when the top bar's menu has more links than fit on one row, the menu scrolls and
-the brand, its note and the bar's end keep their width. The menu always carries `data-scroll`,
-docked or not, so `layout_audit` reads its scrolling as intended.
+The top bar wraps instead of squeezing its parts. From 48rem the menu keeps room for a link
+(12rem) beside the brand and scrolls when crowded; with less room the bar wraps, and the brand
+and its note never shrink on a shared row. The bar's end wraps too, and a long user name is cut
+with an ellipsis, its full text in `title`. The menu always carries `data-scroll`, docked or
+not. `layout_audit` also flags a box that scrolls on purpose narrower than its narrowest item,
+and reads an overlap only in the part of a text that shows, not in the part a scrolling box
+hides.
 
 ## 1.0.0
 

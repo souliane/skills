@@ -346,9 +346,10 @@ def test_orders_page_on_a_laptop(page):
 `layout_audit` lists sideways scroll, an element wider than its box, text
 drawn over text, a truncated label without its full text, and text squeezed
 too narrow to read: a heading, paragraph, label or cell narrower than about 8
-characters of its font while its text is longer, or text set one letter per
-line. An element that scrolls on purpose carries `data-scroll`; one meant to be
-that narrow carries `data-ui-narrow`.
+characters of its font while its text is longer, text set one letter per
+line, or a box that scrolls on purpose narrower than its narrowest item. An
+element that scrolls on purpose carries `data-scroll`; one meant to be that
+narrow carries `data-ui-narrow`.
 
 ## Utilities
 

@@ -6,7 +6,7 @@
       <ul class="menu menu-horizontal">{% for item in items %}<li><a href="{{ item.href }}"{% if item.current %} class="menu-active" aria-current="page"{% endif %}>{{ item.label }}{{ item.count }}</a></li>{% endfor %}</ul>
     </nav>{% endif %}
     <div class="ac-top-end">
-      {% if user %}<span class="ac-user">{{ user }}</span>{% endif %}
+      {% if user %}<span class="ac-user" title="{{ user }}">{{ user }}</span>{% endif %}
       {% if account_actions %}<div class="ac-account-actions">{% for action in account_actions %}{{ action }}{% endfor %}</div>{% endif %}
       {% if sign_out %}<form class="ac-sign-out" method="post" action="{{ sign_out }}"{{ sign_out_attrs }}>{{ hidden_inputs }}<button class="btn btn-ghost btn-sm" type="submit">Sign out</button></form>{% endif %}
       {% if theme_toggle %}<button type="button" class="btn btn-ghost btn-sm" data-ui-theme-toggle>Theme: <span data-ui-theme-label>Auto</span></button>{% endif %}
