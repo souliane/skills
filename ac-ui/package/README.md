@@ -5,7 +5,7 @@ Django template tags, `ac_ui.render()`, a standalone template engine for
 FastAPI or any other framework, and the built CSS and JS.
 
 ```toml
-dependencies = ["ac-ui @ https://github.com/souliane/skills/releases/download/ac-ui-v1.0.0/ac_ui-1.0.0-py3-none-any.whl"]
+dependencies = ["ac-ui @ https://github.com/souliane/skills/releases/download/ac-ui-v1.0.1/ac_ui-1.0.1-py3-none-any.whl"]
 ```
 
 For `ac_ui.starlette.mount` (FastAPI, Starlette), add the extra: `ac-ui[starlette] @ <the same URL>`.

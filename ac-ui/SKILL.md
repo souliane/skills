@@ -3,7 +3,7 @@ name: ac-ui
 description: One shared UI kit for server-rendered web apps and dashboards — daisyUI 5 on Tailwind CSS v4, prebuilt into one CSS file, with Django template tags (also usable from FastAPI through a standalone engine), a small vanilla JS module and optional SVG charts. No Node, no CDN and no build step in the project. Covers an app shell, page heads, sections, tabs, buttons, confirmations, toasts, notices, badges, forms and a Django form renderer, sign-in with a one-time code, filters, data tables that become cards on phones, key figures, amounts, object cards, a one-item-at-a-time review deck that never moves by itself, charts with their tables, logs, timelines and health lists, in light and dark, and keeps the reader's state through HTMX morph swaps. Use when building or restyling a web page, dashboard, admin or review screen for Django, FastAPI or another Python backend, or when the user wants the same look across projects.
 compatibility: Python 3.13+ with Django 5.2+ (Starlette for the FastAPI mount). Needs a current evergreen browser (light-dark(), cascade layers, :has()). The build CLI needs uv; it downloads the pinned Tailwind standalone CLI and daisyUI files on first use.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   subagent_safe: true
 ---
 
@@ -106,7 +106,7 @@ Optional checks, each added only if the project wants it:
 
 ```toml
 # pyproject.toml of the project
-dependencies = ["ac-ui @ https://github.com/souliane/skills/releases/download/ac-ui-v1.0.0/ac_ui-1.0.0-py3-none-any.whl"]
+dependencies = ["ac-ui @ https://github.com/souliane/skills/releases/download/ac-ui-v1.0.1/ac_ui-1.0.1-py3-none-any.whl"]
 ```
 
 The release wheel, with its hash in the lock; a full commit pin is the
@@ -167,7 +167,7 @@ html = render_page(pages, "orders.html", {"orders": orders})
 copies stamped files, plus `ac-ui-templates.html`: every component's markup as
 a `<template>` for `acUi.fill()`, generated from the package, so rows built in
 the browser never copy markup by hand.
-`./ac-ui/scripts/cli.py check <folder> [<page> ...] --version 1.0.0` fails when
+`./ac-ui/scripts/cli.py check <folder> [<page> ...] --version 1.0.1` fails when
 the copy was edited (exit 3 missing, 4 no header, 5 edited, 6 other version);
 a file other than ac-ui.css is required only when one of the pages names it
 (a static page without behaviour needs no ac-ui.js).

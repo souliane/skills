@@ -91,6 +91,7 @@
   font-weight: 650;
   font-size: 1.0625rem;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 .ac-brand-mark { width: auto; height: 1.5rem; }
 .ac-brand-note { color: var(--ui-on-band-label); font-size: 0.875rem; overflow-wrap: anywhere; }
@@ -107,8 +108,21 @@
   box-shadow: inset 0 -3px 0 var(--ui-highlight);
 }
 
-.ac-top-end { display: flex; align-items: center; gap: 0.5rem; margin-inline-start: auto; }
-.ac-user { color: var(--ui-on-band-label); font-size: 0.875rem; }
+.ac-top-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+.ac-user {
+  color: var(--ui-on-band-label);
+  font-size: 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .link { color: var(--ui-link); }
 
 .ac-main {
@@ -143,11 +157,11 @@
 
 @media (min-width: 48rem) {
   .ac-dock { display: none; }
-  .ac-nav { order: 0; flex: 1 1 auto; min-width: 0; }
+  /* The nav takes the room beside the brand and keeps one link's worth; with less, the bar wraps. */
+  .ac-nav { order: 0; flex: 1 1 0; min-width: 12rem; }
   .ac-main { padding: 2rem 2rem 4rem; }
-  /* The brand and the bar's ends line up with the content edge below; the nav stays one row. */
+  /* The brand and the bar's ends line up with the content edge below. */
   .ac-top-inner { padding-inline: 2rem; }
-  .ac-top-inner { flex-wrap: nowrap; }
 }
 
 /* ------------------------------------------------- headings, sections */
