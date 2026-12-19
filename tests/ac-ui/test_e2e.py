@@ -1456,13 +1456,15 @@ class TestRadioTabs:
         page = open_page("laptop")
         _insert(
             page,
-            '<p><span id="strip" data-scroll><a href="#c">Customers</a> <a href="#o">Orders</a></span> Sam Lee</p>'
+            '<p><span id="strip" data-scroll><span id="cut">Customers</span></span> Sam Lee</p>'
             '<p><span>Orders</span><span id="pulled">Invoices</span></p>',
         )
+        # The strip shows 70% of its text, whatever the font: the text's middle shows, its end is cut off.
         page.evaluate(
             """() => {
+                const shown = 0.7 * document.getElementById('cut').getBoundingClientRect().width;
                 Object.assign(document.getElementById('strip').style, {
-                    display: 'inline-block', overflowX: 'auto', whiteSpace: 'nowrap', width: '50px',
+                    display: 'inline-block', overflowX: 'auto', whiteSpace: 'nowrap', width: `${shown}px`,
                     verticalAlign: 'top',
                 });
                 document.getElementById('pulled').style.marginLeft = '-20px';
