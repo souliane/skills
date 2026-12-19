@@ -37,7 +37,7 @@ from _ac_ui import ALLOWED_LINKS, REFUSED_LINKS, SHOTS_DIR
 from ac_ui import assets, fragments
 from ac_ui.assets import NOFLASH_CSP
 from ac_ui.registry import REGISTRY
-from ac_ui.testing import layout_audit
+from ac_ui.testing import LayoutFinding, layout_audit
 from django.utils.safestring import SafeString
 
 sync_api = pytest.importorskip("playwright.sync_api")
@@ -89,6 +89,34 @@ def _save_setting(seen: list[str], headers: Message, body: bytes) -> str:
     return f'<p id="setting-saved">{html.escape(saved)}</p>'
 
 
+SHELL_CASES = {
+    "short": ("Acme", "Demo", "Sam Lee"),
+    "long": ("Northwind Operations Portal", "staging", "sam.lee@northwind.example"),
+}
+PLACES = (
+    "Overview", "Orders", "Customers", "Invoices", "Settings", "Reports", "Products", "Suppliers", "Shipments",
+    "Returns", "Payments", "Audit log", "Help",
+)  # fmt: skip
+
+
+def _shell_page(case: str, places: int) -> str:
+    """A page whose top bar carries the brand, note and user of ``case`` and the first ``places`` places."""
+    brand, note, user = SHELL_CASES[case]
+    shell = ac_ui.render(
+        "app_shell",
+        brand,
+        content="<p>Orders leave the same day.</p>",
+        nav=[(label, "#" + label.lower().replace(" ", "-")) for label in PLACES[:places]],
+        brand_mark=uicatalogue.SAMPLE_MARK,
+        brand_note=note,
+        user=user,
+        sign_out="#sign-out",
+        account_actions=ac_ui.render("button", "Add a passkey", kind="ghost", size="sm"),
+    )
+    head = assets.head(STATIC, noflash=False)
+    return f'<!doctype html><html lang="en"><head><title>Shell</title>{head}</head><body>{shell}</body></html>'
+
+
 # The endpoints the htmx page loads its parts from.
 ROUTES = {
     "/panel-fragment": lambda _: '<p id="panel-text">Order 1042 is packed; the courier comes on Friday.</p>',
@@ -98,6 +126,7 @@ ROUTES = {
     "/pages-fragment": lambda p: f'<p class="pages-loaded">Pages of {p.get("key", "")}.</p>',
     "/bad-fragment": lambda _: (400, '<p id="bad">Enter a number, like 40.00.</p>'),
     "/swap-page": lambda p: _swap_page(swap_errors=p.get("on") == "1"),
+    "/shell-page": lambda p: _shell_page(p.get("case", "short"), int(p.get("places", "0"))),
 }
 
 
@@ -312,6 +341,11 @@ def _a_font_file() -> bytes:
     pytest.skip("no font file on this machine")
 
 
+def _next_frame(page) -> None:
+    """Wait until the page has drawn a frame, so styles that follow a scroll or a resize apply."""
+    page.evaluate("new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+
+
 def _insert(page, html: str) -> None:
     """Put server-rendered markup at the top of the page's main area, in a ``#probe`` box."""
     page.evaluate(
@@ -348,23 +382,6 @@ class TestLayout:
         laptop = open_page("laptop")
         assert not laptop.locator(".ac-dock").is_visible()
         assert laptop.locator(".ac-nav").is_visible()
-
-    def test_a_crowded_top_menu_scrolls_and_never_squeezes_the_rest_of_the_bar(self, open_page) -> None:
-        page = open_page("laptop")
-        widths = (
-            "['.ac-brand', '.ac-brand-note', '.ac-top-end']"
-            ".map((s) => document.querySelector(s).getBoundingClientRect().width)"
-        )
-        before = page.evaluate(widths)
-        page.evaluate(
-            """() => {
-                const menu = document.querySelector('.ac-nav .menu');
-                const links = [...menu.children];
-                for (let copy = 0; copy < 5; copy += 1) { links.forEach((li) => menu.append(li.cloneNode(true))); }
-            }"""
-        )
-        assert page.evaluate(widths) == before
-        assert layout_audit(page, ".ac-top") == []
 
     @pytest.mark.parametrize("scheme", ["light", "dark"])
     def test_a_theme_is_picked_by_the_head_or_by_the_attribute(self, open_page, scheme: str) -> None:
@@ -485,7 +502,7 @@ class TestReviewDeck:
         found = set()
         for y in range(0, height, 120):
             page.evaluate(f"window.scrollTo(0, {y})")
-            page.evaluate("new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            _next_frame(page)
             found |= set(page.evaluate(_BAR_OUTSIDE_ITS_DECK))
         assert sorted(found) == []
 
@@ -1354,6 +1371,43 @@ class TestNoBreaks:
         assert layout_audit(page, "#probe") == []  # a long code scrolls the table, or breaks in a card
 
 
+SHELL_WIDTHS = (320, 375, 768, 820, 1024, 1280, 1440)
+WIDE_FROM = 768  # 48rem: from here the menu sits in the bar, below it on a phone
+# The shown top menu's room left beside its first place, and how far below the brand and the bar's end it starts.
+MENU_ROOM = """() => {
+    const nav = document.querySelector('.ac-nav');
+    if (!nav || !nav.checkVisibility()) { return null; }
+    const ends = [...document.querySelectorAll('.ac-brand, .ac-top-end')];
+    const rest = ends.map((el) => el.getBoundingClientRect().bottom);
+    return {
+        room: nav.clientWidth - nav.querySelector('li').getBoundingClientRect().width,
+        below: nav.getBoundingClientRect().top - Math.max(...rest),
+    };
+}"""
+
+
+class TestTopBar:
+    @pytest.mark.parametrize("case", list(SHELL_CASES))
+    @pytest.mark.parametrize("places", [0, 5, 13])
+    def test_the_bar_fits_every_width_and_keeps_room_for_its_menu(self, open_page, case: str, places: int) -> None:
+        page = open_page(page=f"shell-page?case={case}&places={places}", ready=".ac-top")
+        broken = {}
+        for width in SHELL_WIDTHS:
+            page.set_viewport_size({"width": width, "height": 900})
+            _next_frame(page)
+            problems = [f"{finding.kind}: {finding.detail}" for finding in layout_audit(page, ".ac-top")]
+            menu = page.evaluate(MENU_ROOM)
+            if places and menu is None and not page.locator(".ac-dock").is_visible():
+                problems.append("no menu is shown")
+            if menu and menu["room"] < -1:
+                problems.append(f"the menu is {-menu['room']:.0f}px narrower than its first place")
+            if menu and width < WIDE_FROM and menu["below"] < -1:
+                problems.append("on a phone the menu is not the bar's last row")
+            if problems:
+                broken[width] = problems
+        assert broken == {}
+
+
 class TestAccountActions:
     @pytest.mark.parametrize("device", ["laptop", "phone"])
     def test_account_actions_fold_into_the_top_bar(self, open_page, device: str) -> None:
@@ -1379,6 +1433,44 @@ class TestRadioTabs:
         _insert(page, '<div class="ac-page-head"><h1 class="ac-title-large" id="narrow-word">Portfolio</h1></div>')
         page.evaluate("document.getElementById('narrow-word').style.width = 'max-content'")
         assert layout_audit(page, "#probe") == []
+
+    def test_the_audit_flags_a_scrolling_box_narrower_than_its_narrowest_item(self, open_page) -> None:
+        page = open_page("laptop")
+        links = '<a href="#a">Overview</a> <a href="#b">Orders</a>'
+        _insert(
+            page, "".join(f'<div id="{name}" data-scroll>{links}</div>' for name in ("squeezed", "roomy", "hidden"))
+        )
+        # Each strip is styled once: on this page a second write to an element's inline style does not apply.
+        page.evaluate(
+            """() => {
+                const strip = (id, width, display = 'block') => Object.assign(
+                    document.getElementById(id).style, {overflowX: 'auto', whiteSpace: 'nowrap', width, display});
+                strip('squeezed', '0px');
+                strip('roomy', '80px');  // scrolls, and still shows "Orders" whole
+                strip('hidden', '0px', 'none');
+            }"""
+        )
+        assert layout_audit(page, "#probe") == [LayoutFinding("squeezed", "div#squeezed is 0px wide for 'Orders'")]
+
+    def test_the_audit_reads_an_overlap_only_where_the_text_shows(self, open_page) -> None:
+        page = open_page("laptop")
+        _insert(
+            page,
+            '<p><span id="strip" data-scroll><a href="#c">Customers</a> <a href="#o">Orders</a></span> Sam Lee</p>'
+            '<p><span>Orders</span><span id="pulled">Invoices</span></p>',
+        )
+        page.evaluate(
+            """() => {
+                Object.assign(document.getElementById('strip').style, {
+                    display: 'inline-block', overflowX: 'auto', whiteSpace: 'nowrap', width: '50px',
+                    verticalAlign: 'top',
+                });
+                document.getElementById('pulled').style.marginLeft = '-20px';
+            }"""
+        )
+        found = layout_audit(page, "#probe")
+        assert [finding.kind for finding in found] == ["overlap"]
+        assert found[0].detail.startswith("'Orders' over 'Invoices'")
 
     def test_the_audit_flags_a_squeezed_panel(self, open_page) -> None:
         # What shipped once at 375: a tab panel squeezed into a narrow column beside the tabs, its
