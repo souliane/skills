@@ -1435,41 +1435,32 @@ class TestRadioTabs:
         assert layout_audit(page, "#probe") == []
 
     def test_the_audit_flags_a_scrolling_box_narrower_than_its_narrowest_item(self, open_page) -> None:
-        page = open_page("laptop")
+        page = open_page(bypass_csp=True)
         links = '<a href="#a">Overview</a> <a href="#b">Orders</a>'
         _insert(
             page, "".join(f'<div id="{name}" data-scroll>{links}</div>' for name in ("squeezed", "roomy", "hidden"))
         )
-        # Each strip is styled once: on this page a second write to an element's inline style does not apply.
-        page.evaluate(
-            """() => {
-                const strip = (id, width, display = 'block') => Object.assign(
-                    document.getElementById(id).style, {overflowX: 'auto', whiteSpace: 'nowrap', width, display});
-                strip('squeezed', '0px');
-                strip('roomy', '80px');  // scrolls, and still shows "Orders" whole
-                strip('hidden', '0px', 'none');
-            }"""
+        page.add_style_tag(
+            content="#probe [data-scroll] { overflow-x: auto; white-space: nowrap; width: 0; }"
+            " #probe #roomy { width: 5em; }"  # scrolls, and still shows "Orders" whole
+            " #probe #hidden { display: none; }"
         )
+        _next_frame(page)
         assert layout_audit(page, "#probe") == [LayoutFinding("squeezed", "div#squeezed is 0px wide for 'Orders'")]
 
     def test_the_audit_reads_an_overlap_only_where_the_text_shows(self, open_page) -> None:
-        page = open_page("laptop")
+        page = open_page(bypass_csp=True)
         _insert(
             page,
             '<p><span id="strip" data-scroll><span id="cut">Customers</span></span> Sam Lee</p>'
             '<p><span>Orders</span><span id="pulled">Invoices</span></p>',
         )
-        # The strip shows 70% of its text, whatever the font: the text's middle shows, its end is cut off.
-        page.evaluate(
-            """() => {
-                const shown = 0.7 * document.getElementById('cut').getBoundingClientRect().width;
-                Object.assign(document.getElementById('strip').style, {
-                    display: 'inline-block', overflowX: 'auto', whiteSpace: 'nowrap', width: `${shown}px`,
-                    verticalAlign: 'top',
-                });
-                document.getElementById('pulled').style.marginLeft = '-20px';
-            }"""
+        shown = 0.7 * page.locator("#cut").bounding_box()["width"]  # the text's middle shows, its end is cut off
+        page.add_style_tag(
+            content="#strip { display: inline-block; vertical-align: top; overflow-x: auto; white-space: nowrap; }"
+            f" #strip {{ width: {shown}px; }} #pulled {{ margin-inline-start: -1.25em; }}"
         )
+        _next_frame(page)
         found = layout_audit(page, "#probe")
         assert [finding.kind for finding in found] == ["overlap"]
         assert found[0].detail.startswith("'Orders' over 'Invoices'")
