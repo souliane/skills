@@ -4,7 +4,7 @@ requires = ["hatchling==1.33.0"] # pinned with hashes in ac-ui/build/wheel-const
 
 [project]
 name = "ac-ui"
-version = "1.0.0"
+version = "1.0.1"
 description = "Shared UI components for Django and FastAPI pages: daisyUI 5 styles, Django template tags, a small JS module."
 readme = "README.md"
 license = "MIT"

@@ -148,6 +148,8 @@
   /* The brand and the bar's ends line up with the content edge below; the nav stays one row. */
   .ac-top-inner { padding-inline: 2rem; }
   .ac-top-inner { flex-wrap: nowrap; }
+  /* Only the nav gives way: a crowded one scrolls, never squeezing the brand or the bar's end. */
+  .ac-brand, .ac-brand-note, .ac-top-end { flex: none; }
 }
 
 /* ------------------------------------------------- headings, sections */

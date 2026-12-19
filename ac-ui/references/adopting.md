@@ -6,7 +6,7 @@ Pin the release wheel, built once by CI from the `ac-ui-v<version>` tag and
 attached to its GitHub release with its SHA-256:
 
 ```toml
-dependencies = ["ac-ui @ https://github.com/souliane/skills/releases/download/ac-ui-v1.0.0/ac_ui-1.0.0-py3-none-any.whl"]
+dependencies = ["ac-ui @ https://github.com/souliane/skills/releases/download/ac-ui-v1.0.1/ac_ui-1.0.1-py3-none-any.whl"]
 ```
 
 `uv lock` records the wheel's hash, so an install gets exactly the approved

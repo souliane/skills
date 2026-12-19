@@ -3,6 +3,12 @@
 ac-ui follows [semantic versioning](https://semver.org/): what 1.x promises is listed in
 SKILL.md § Versioning. The release job copies a version's entry into its GitHub release.
 
+## 1.0.1
+
+From 48rem, when the top bar's menu has more links than fit on one row, the menu scrolls and
+the brand, its note and the bar's end keep their width. The menu always carries `data-scroll`,
+docked or not, so `layout_audit` reads its scrolling as intended.
+
 ## 1.0.0
 
 The first release: the shared UI kit, its components, tags, `render()`, the standalone engine,

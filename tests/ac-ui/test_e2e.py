@@ -349,6 +349,23 @@ class TestLayout:
         assert not laptop.locator(".ac-dock").is_visible()
         assert laptop.locator(".ac-nav").is_visible()
 
+    def test_a_crowded_top_menu_scrolls_and_never_squeezes_the_rest_of_the_bar(self, open_page) -> None:
+        page = open_page("laptop")
+        widths = (
+            "['.ac-brand', '.ac-brand-note', '.ac-top-end']"
+            ".map((s) => document.querySelector(s).getBoundingClientRect().width)"
+        )
+        before = page.evaluate(widths)
+        page.evaluate(
+            """() => {
+                const menu = document.querySelector('.ac-nav .menu');
+                const links = [...menu.children];
+                for (let copy = 0; copy < 5; copy += 1) { links.forEach((li) => menu.append(li.cloneNode(true))); }
+            }"""
+        )
+        assert page.evaluate(widths) == before
+        assert layout_audit(page, ".ac-top") == []
+
     @pytest.mark.parametrize("scheme", ["light", "dark"])
     def test_a_theme_is_picked_by_the_head_or_by_the_attribute(self, open_page, scheme: str) -> None:
         bar = "getComputedStyle(document.querySelector('.ac-top')).backgroundColor"
