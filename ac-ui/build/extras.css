@@ -592,7 +592,7 @@ td, th, .ac-table :is(td, th) * { overflow-wrap: break-word; }
   animation: ac-spin 0.8s linear infinite;
 }
 @keyframes ac-spin { to { rotate: 360deg; } }
-/* The title attribute on each of these holds the whole text. */
+/* Each .ac-user and .ac-file-name carries its whole text in its title attribute. */
 .ac-user, .ac-fold-current, .ac-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-truncate { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .ac-lines-1 { -webkit-line-clamp: 1; }

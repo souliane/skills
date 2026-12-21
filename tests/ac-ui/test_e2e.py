@@ -1459,6 +1459,25 @@ class TestRadioTabs:
         _next_frame(page)
         assert layout_audit(page, "#probe") == [LayoutFinding("squeezed", "div#squeezed is 0px wide for 'Orders'")]
 
+    def test_the_audit_measures_only_the_strip_items_that_show(self, open_page) -> None:
+        page = open_page(bypass_csp=True)
+        links = '<a href="#a">Overview</a> <a href="#b">Orders</a>'
+        _insert(
+            page,
+            f'<div id="unseen" data-scroll><a href="#c" class="unseen">Go</a> {links}</div>'
+            f'<div id="clipped" data-scroll><span class="clip"><a href="#d">Go</a></span> {links}</div>',
+        )
+        page.add_style_tag(
+            content="#probe [data-scroll] { overflow-x: auto; white-space: nowrap; width: 0; }"
+            " #probe .unseen { visibility: hidden; }"
+            " #probe .clip { display: inline-block; width: 1px; height: 1px; overflow: hidden; }"
+        )
+        _next_frame(page)
+        assert layout_audit(page, "#probe") == [
+            LayoutFinding("squeezed", "div#unseen is 0px wide for 'Orders'"),
+            LayoutFinding("squeezed", "div#clipped is 0px wide for 'Orders'"),
+        ]
+
     def test_the_audit_reads_an_overlap_only_where_the_text_shows(self, open_page) -> None:
         page = open_page(bypass_csp=True)
         _insert(
