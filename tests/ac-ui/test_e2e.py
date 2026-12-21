@@ -1407,6 +1407,15 @@ class TestTopBar:
                 broken[width] = problems
         assert broken == {}
 
+    def test_a_long_user_name_is_shortened_not_spilled(self, open_page) -> None:
+        page = open_page("phone", page="shell-page?case=long&places=0", ready=".ac-top")
+        page.evaluate(
+            "document.querySelector('.ac-user').textContent = 'sam.lee.' + 'x'.repeat(80) + '@northwind.example'"
+        )
+        _next_frame(page)
+        assert layout_audit(page, ".ac-top") == []
+        assert page.evaluate("(el => el.scrollWidth > el.clientWidth)(document.querySelector('.ac-user'))")
+
 
 class TestAccountActions:
     @pytest.mark.parametrize("device", ["laptop", "phone"])
@@ -1464,6 +1473,22 @@ class TestRadioTabs:
         found = layout_audit(page, "#probe")
         assert [finding.kind for finding in found] == ["overlap"]
         assert found[0].detail.startswith("'Orders' over 'Invoices'")
+
+    @pytest.mark.parametrize("showing", [0.7, 0.4])
+    def test_the_audit_flags_text_over_the_part_of_a_clipped_strip_that_shows(self, open_page, showing: float) -> None:
+        page = open_page(bypass_csp=True)
+        _insert(
+            page, '<p><span id="strip" data-scroll><span id="cut">Customers</span></span><span id="over">Sam</span></p>'
+        )
+        shown = showing * page.locator("#cut").bounding_box()["width"]
+        page.add_style_tag(
+            content="#strip { display: inline-block; vertical-align: top; overflow-x: auto; white-space: nowrap; }"
+            f" #strip {{ width: {shown}px; }} #over {{ margin-inline-start: -{shown / 2}px; }}"
+        )
+        _next_frame(page)
+        found = layout_audit(page, "#probe")
+        assert [finding.kind for finding in found] == ["overlap"]
+        assert found[0].detail.startswith("'Customers' over 'Sam'")
 
     def test_the_audit_flags_a_squeezed_panel(self, open_page) -> None:
         # What shipped once at 375: a tab panel squeezed into a narrow column beside the tabs, its

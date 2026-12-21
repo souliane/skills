@@ -91,10 +91,10 @@
   font-weight: 650;
   font-size: 1.0625rem;
   text-decoration: none;
-  overflow-wrap: anywhere;
 }
 .ac-brand-mark { width: auto; height: 1.5rem; }
-.ac-brand-note { color: var(--ui-on-band-label); font-size: 0.875rem; overflow-wrap: anywhere; }
+.ac-brand-note { color: var(--ui-on-band-label); font-size: 0.875rem; }
+.ac-brand, .ac-brand-note { overflow-wrap: anywhere; }
 .ac-sign-out { display: inline; }
 
 .ac-nav { order: 3; flex: 1 0 100%; overflow-x: auto; }
@@ -116,13 +116,7 @@
   gap: 0.5rem;
   margin-inline-start: auto;
 }
-.ac-user {
-  color: var(--ui-on-band-label);
-  font-size: 0.875rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.ac-user { color: var(--ui-on-band-label); font-size: 0.875rem; }
 .link { color: var(--ui-link); }
 
 .ac-main {
@@ -410,7 +404,7 @@ td, th, .ac-table :is(td, th) * { overflow-wrap: break-word; }
 .ac-filter-fields > * { margin-block: 0; }
 .ac-filter-fields .ac-label { display: block; min-height: 1.5rem; }
 .ac-filter-actions { align-self: flex-start; margin-top: calc(1.5rem + 0.25rem); }
-.ac-fold-current { font-weight: 400; color: var(--ui-ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14rem; }
+.ac-fold-current { font-weight: 400; color: var(--ui-ink-muted); max-width: 14rem; }
 .ac-filter-fields .ac-field { flex: 1 1 12rem; margin: 0; }
 .ac-filter-fields .ac-optional { display: none; }
 .ac-all-optional .ac-optional { display: none; }
@@ -599,6 +593,8 @@ td, th, .ac-table :is(td, th) * { overflow-wrap: break-word; }
   animation: ac-spin 0.8s linear infinite;
 }
 @keyframes ac-spin { to { rotate: 360deg; } }
+/* One line, shortened with an ellipsis; a file name's title holds the whole name. */
+.ac-user, .ac-fold-current, .ac-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-truncate { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .ac-lines-1 { -webkit-line-clamp: 1; }
 .ac-lines-2 { -webkit-line-clamp: 2; }
@@ -607,8 +603,6 @@ td, th, .ac-table :is(td, th) * { overflow-wrap: break-word; }
 
 .ac-thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
 .ac-thumbs li { display: grid; gap: 0.25rem; max-width: 8rem; font-size: 0.875rem; }
-/* A long file name is shortened with an ellipsis; its title holds the whole name. */
-.ac-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-thumbs img { width: 8rem; height: 6rem; object-fit: cover; object-position: top; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
 [data-ui-dragover] .file-input { outline: 2px dashed var(--ui-focus); }
 

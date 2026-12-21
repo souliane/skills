@@ -2,11 +2,12 @@
 
 ``layout_audit(page)`` takes a Playwright page (sync API) and lists what a
 reader would see break: the page scrolling sideways, an element wider than its
-box, text drawn over other text, a truncated label without its full text, and
-text squeezed into a box too narrow to read (a heading, paragraph, label or
-cell narrower than 8 characters of its font whose longer text wraps there, or
-text set one letter per line). Mark an element meant to be that narrow with
-``data-ui-narrow``.
+box, text drawn over other text (inside a scrolling or clipping box, only the
+part that shows counts), a truncated label without its full text, and text
+squeezed into a box too narrow to read (a heading, paragraph, label or cell
+narrower than 8 characters of its font whose longer text wraps there, text set
+one letter per line, or a ``data-scroll`` box narrower than its narrowest item).
+Mark an element meant to be that narrow with ``data-ui-narrow``.
 
 ``assert_no_raw_component_markup(templates)`` fails when a project template
 writes component markup (``class="btn``, ``<table``, ``<dialog`` ...) instead of
@@ -91,7 +92,7 @@ _AUDIT = """async (scope) => {
     const widthOf = (el) => el.getBoundingClientRect().width;
     for (const box of root.querySelectorAll('[data-scroll]')) {
         const items = [...box.querySelectorAll('li, a, button, th')].filter((item) => item.checkVisibility());
-        if (!box.checkVisibility() || !items.length) { continue; }
+        if (box.closest('[data-ui-narrow]') || !box.checkVisibility() || !items.length) { continue; }
         const narrowest = items.reduce((a, b) => (widthOf(b) < widthOf(a) ? b : a));
         if (box.clientWidth < widthOf(narrowest) - 1) {
             const text = narrowest.textContent.replace(/\\s+/g, ' ').trim().slice(0, 30);
@@ -140,15 +141,12 @@ _AUDIT = """async (scope) => {
             }
         }
         for (const box of range.getClientRects()) {
-            const x = box.left + box.width / 2;
-            const y = box.top + box.height / 2;
-            const shown = x >= clip.left && x <= clip.right && y >= clip.top && y <= clip.bottom;
             /* Only the part a scrolling or clipping box lets through can overlap other text. */
             const seen = {
                 left: Math.max(box.left, clip.left), right: Math.min(box.right, clip.right),
                 top: Math.max(box.top, clip.top), bottom: Math.min(box.bottom, clip.bottom),
             };
-            if (box.width >= 2 && box.height >= 2 && shown) { boxes.push({ node, box: seen }); }
+            if (seen.right - seen.left >= 2 && seen.bottom - seen.top >= 2) { boxes.push({ node, box: seen }); }
         }
     }
     boxes.sort((a, b) => a.box.top - b.box.top);
