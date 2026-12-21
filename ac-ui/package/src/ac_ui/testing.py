@@ -40,12 +40,17 @@ _AUDIT = """async (scope) => {
         }
         return false;
     };
-    const invisible = (el) => {
-        const box = el.getBoundingClientRect();
+    const hidden = (el) => {
         const style = getComputedStyle(el);
-        return box.width <= 2 || box.height <= 2 || style.visibility === 'hidden' || style.display === 'none'
+        return style.visibility === 'hidden' || style.display === 'none'
             || (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true })) || visuallyHidden(el);
     };
+    const invisible = (el) => {
+        const box = el.getBoundingClientRect();
+        return box.width <= 2 || box.height <= 2 || hidden(el);
+    };
+    const narrowOnPurpose = (el) => el.closest('[data-ui-narrow]');
+    const textOf = (el) => el.textContent.replace(/\\s+/g, ' ').trim();
     const clippedBy = (el) => {
         const clip = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
         for (let node = el; node && node !== document.documentElement; node = node.parentElement) {
@@ -80,8 +85,8 @@ _AUDIT = """async (scope) => {
         return tops.length;
     };
     for (const el of root.querySelectorAll(TEXT_BOXES)) {
-        if (el.closest('[data-ui-narrow], .skip-link, .ac-skip') || invisible(el)) { continue; }
-        const text = el.textContent.replace(/\\s+/g, ' ').trim();
+        if (narrowOnPurpose(el) || el.closest('.skip-link, .ac-skip') || invisible(el)) { continue; }
+        const text = textOf(el);
         const chars = 8;
         /* Squeezed: a narrow box whose text wraps. Text that fits on one line is never squeezed. */
         if (text.length > chars && contentWidth(el) < chars * 0.5 * em(el) && lineCount(el) > 1) {
@@ -91,11 +96,11 @@ _AUDIT = """async (scope) => {
     /* A box that scrolls on purpose still shows its narrowest item, even squeezed below what `invisible` skips. */
     const widthOf = (el) => el.getBoundingClientRect().width;
     for (const box of root.querySelectorAll('[data-scroll]')) {
-        const items = [...box.querySelectorAll('li, a, button, th')].filter((item) => item.checkVisibility());
-        if (box.closest('[data-ui-narrow]') || !box.checkVisibility() || !items.length) { continue; }
+        const items = [...box.querySelectorAll('li, a, button, th')].filter((item) => !hidden(item));
+        if (narrowOnPurpose(box) || hidden(box) || !items.length) { continue; }
         const narrowest = items.reduce((a, b) => (widthOf(b) < widthOf(a) ? b : a));
         if (box.clientWidth < widthOf(narrowest) - 1) {
-            const text = narrowest.textContent.replace(/\\s+/g, ' ').trim().slice(0, 30);
+            const text = textOf(narrowest).slice(0, 30);
             found.squeezed.push({ where: describe(box), width: Math.round(box.clientWidth), text });
         }
     }
@@ -133,7 +138,7 @@ _AUDIT = """async (scope) => {
         const range = document.createRange();
         range.selectNodeContents(node);
         const letters = node.textContent.replace(/\\s+/g, '');
-        if (letters.length >= 4 && !owner.closest('[data-ui-narrow]')) {
+        if (letters.length >= 4 && !narrowOnPurpose(owner)) {
             const narrowLines = [...range.getClientRects()].filter((r) => r.width > 0 && r.width < 0.9 * em(owner));
             if (narrowLines.length >= 3) {
                 found.squeezed.push({ where: describe(owner), width: Math.round(narrowLines[0].width),

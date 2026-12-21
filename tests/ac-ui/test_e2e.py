@@ -1446,13 +1446,15 @@ class TestRadioTabs:
     def test_the_audit_flags_a_scrolling_box_narrower_than_its_narrowest_item(self, open_page) -> None:
         page = open_page(bypass_csp=True)
         links = '<a href="#a">Overview</a> <a href="#b">Orders</a>'
-        _insert(
-            page, "".join(f'<div id="{name}" data-scroll>{links}</div>' for name in ("squeezed", "roomy", "hidden"))
+        strips = "".join(
+            f'<div id="{name}" data-scroll>{links}</div>' for name in ("squeezed", "roomy", "hidden", "boxless")
         )
+        _insert(page, f'{strips}<div data-ui-narrow><div id="narrow" data-scroll>{links}</div></div>')
         page.add_style_tag(
             content="#probe [data-scroll] { overflow-x: auto; white-space: nowrap; width: 0; }"
             " #probe #roomy { width: 5em; }"  # scrolls, and still shows "Orders" whole
             " #probe #hidden { display: none; }"
+            " #probe #boxless { display: contents; }"  # no box of its own, its links show in the parent's
         )
         _next_frame(page)
         assert layout_audit(page, "#probe") == [LayoutFinding("squeezed", "div#squeezed is 0px wide for 'Orders'")]

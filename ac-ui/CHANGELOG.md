@@ -10,8 +10,8 @@ The top bar wraps instead of squeezing its parts. From 48rem the menu keeps room
 and its note never shrink on a shared row. The bar's end wraps too, and a long user name is cut
 with an ellipsis, its full text in `title`. The menu always carries `data-scroll`, docked or
 not. `layout_audit` also flags a box that scrolls on purpose narrower than its narrowest item,
-and reads an overlap only in the part of a text that shows, not in the part a scrolling box
-hides.
+and reads an overlap only in the part of a text that shows, not in the part a scrolling or
+clipping box hides.
 
 ## 1.0.0
 

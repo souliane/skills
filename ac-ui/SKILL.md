@@ -98,7 +98,7 @@ Optional checks, each added only if the project wants it:
 - **A layout audit in the project's end-to-end tests** (recommended):
   `ac_ui.testing.layout_audit(page)` lists sideways scroll, an element wider
   than its box, text drawn over text (only where it shows through a scrolling
-  box), and text squeezed too narrow to read, a scrolling box narrower than its
+  or clipping box), and text squeezed too narrow to read, a scrolling box narrower than its
   narrowest item included, at 375x812 and 1440x900.
 - **A markup test**, for a project that wants templates to use the tags only:
   `ac_ui.testing.assert_no_raw_component_markup(paths)`.

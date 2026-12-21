@@ -347,7 +347,9 @@ def test_orders_page_on_a_laptop(page):
 drawn over text, a truncated label without its full text, and text squeezed
 too narrow to read: a heading, paragraph, label or cell narrower than about 8
 characters of its font while its text is longer, text set one letter per
-line, or a box that scrolls on purpose narrower than its narrowest item. An
+line, or a box that scrolls on purpose narrower than its narrowest item.
+Text counts as drawn over text only in the part a scrolling or clipping box
+lets through. An
 element that scrolls on purpose carries `data-scroll`; one meant to be that
 narrow carries `data-ui-narrow`.
 
