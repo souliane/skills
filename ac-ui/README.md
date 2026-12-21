@@ -58,7 +58,7 @@ Diagrams, drawn by mermaid where the page loads it (the catalogue's diagrams pag
 ## Using it in a project
 
 ```toml
-dependencies = ["ac-ui @ https://github.com/souliane/skills/releases/download/ac-ui-v1.0.0/ac_ui-1.0.0-py3-none-any.whl"]
+dependencies = ["ac-ui @ https://github.com/souliane/skills/releases/download/ac-ui-v1.0.1/ac_ui-1.0.1-py3-none-any.whl"]
 ```
 
 ```django

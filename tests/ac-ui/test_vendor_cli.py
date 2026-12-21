@@ -196,10 +196,12 @@ def test_every_component_is_shown_in_the_catalogue() -> None:
     assert set(REGISTRY) - shown == set()
 
 
-def test_the_changelog_has_an_entry_for_this_version_with_every_rename(cli) -> None:
+def test_the_changelog_has_an_entry_for_this_version_and_1_0_0_lists_every_rename(cli) -> None:
     result = runner.invoke(cli.app, ["changelog"])
     assert result.exit_code == 0, result.output
+    assert result.output.strip()
+    first_release = runner.invoke(cli.app, ["changelog", "--version", "1.0.0"]).output
     for renamed in ("numeric_columns", "primary_column", "code_columns", "height", "max_lines", "page_count",
                     "active", "submits", "bulk_action", "hidden_fields"):  # fmt: skip
-        assert f"`{renamed}" in result.output
+        assert f"`{renamed}" in first_release
     assert runner.invoke(cli.app, ["changelog", "--version", "9.9.9"]).exit_code == cli.Verdict.MISSING

@@ -828,6 +828,10 @@ class _MeasuredPage:
 class TestAssertLayoutOk:
     CLEAN: ClassVar[dict] = {"page": 0, "elements": [], "untitled": [], "overlaps": []}
 
+    @pytest.mark.parametrize("rule", ["[data-ui-narrow]", "checkVisibility(", ".replace(/\\s+/g, ' ')"])
+    def test_each_audit_rule_has_one_home(self, rule: str) -> None:
+        assert testing._AUDIT.count(rule) == 1
+
     def test_a_clean_page_passes(self) -> None:
         page = _MeasuredPage(self.CLEAN)
         testing.assert_layout_ok(page, "orders", scope="main")

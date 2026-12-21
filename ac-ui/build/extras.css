@@ -93,7 +93,7 @@
   text-decoration: none;
 }
 .ac-brand-mark { width: auto; height: 1.5rem; }
-.ac-brand-note { color: var(--ui-on-band-label); font-size: 0.875rem; overflow-wrap: anywhere; }
+.ac-brand-note { color: var(--ui-on-band-label); font-size: 0.875rem; }
 .ac-sign-out { display: inline; }
 
 .ac-nav { order: 3; flex: 1 0 100%; overflow-x: auto; }
@@ -107,7 +107,14 @@
   box-shadow: inset 0 -3px 0 var(--ui-highlight);
 }
 
-.ac-top-end { display: flex; align-items: center; gap: 0.5rem; margin-inline-start: auto; }
+.ac-top-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
 .ac-user { color: var(--ui-on-band-label); font-size: 0.875rem; }
 .link { color: var(--ui-link); }
 
@@ -143,11 +150,11 @@
 
 @media (min-width: 48rem) {
   .ac-dock { display: none; }
-  .ac-nav { order: 0; flex: 1 1 auto; min-width: 0; }
+  /* The nav takes the room beside the brand and keeps one link's worth; with less, the bar wraps. */
+  .ac-nav { order: 0; flex: 1 1 0; min-width: 12rem; }
   .ac-main { padding: 2rem 2rem 4rem; }
-  /* The brand and the bar's ends line up with the content edge below; the nav stays one row. */
+  /* The brand and the bar's ends line up with the content edge below. */
   .ac-top-inner { padding-inline: 2rem; }
-  .ac-top-inner { flex-wrap: nowrap; }
 }
 
 /* ------------------------------------------------- headings, sections */
@@ -309,8 +316,8 @@
 .ac-card { border: 1px solid var(--ui-line); background: var(--ui-surface); }
 .ac-card .card-body { gap: 0.875rem; }
 .ac-card .card-title { font-size: 1.0625rem; font-weight: 600; }
-.ac-card-name, .ac-card .card-title, .ac-card p, .ac-label, .ac-board-col, .ac-deck-title,
-.ac-section-title, .ac-page-head h1, .ac-kv dd, .ac-md-list a { overflow-wrap: anywhere; }
+.ac-brand, .ac-brand-note, .ac-card-name, .ac-card .card-title, .ac-card p, .ac-label, .ac-board-col,
+.ac-deck-title, .ac-section-title, .ac-page-head h1, .ac-kv dd, .ac-md-list a { overflow-wrap: anywhere; }
 .ac-card-clickable { cursor: pointer; }
 .ac-card-clickable:hover { border-color: var(--ui-ink-muted); }
 .btn.ac-pressed { background: var(--ui-accent); color: var(--ui-on-accent); border-color: var(--ui-accent); }
@@ -396,7 +403,7 @@ td, th, .ac-table :is(td, th) * { overflow-wrap: break-word; }
 .ac-filter-fields > * { margin-block: 0; }
 .ac-filter-fields .ac-label { display: block; min-height: 1.5rem; }
 .ac-filter-actions { align-self: flex-start; margin-top: calc(1.5rem + 0.25rem); }
-.ac-fold-current { font-weight: 400; color: var(--ui-ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14rem; }
+.ac-fold-current { font-weight: 400; color: var(--ui-ink-muted); max-width: 14rem; }
 .ac-filter-fields .ac-field { flex: 1 1 12rem; margin: 0; }
 .ac-filter-fields .ac-optional { display: none; }
 .ac-all-optional .ac-optional { display: none; }
@@ -585,6 +592,8 @@ td, th, .ac-table :is(td, th) * { overflow-wrap: break-word; }
   animation: ac-spin 0.8s linear infinite;
 }
 @keyframes ac-spin { to { rotate: 360deg; } }
+/* Each .ac-user and .ac-file-name carries its whole text in its title attribute. */
+.ac-user, .ac-fold-current, .ac-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-truncate { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .ac-lines-1 { -webkit-line-clamp: 1; }
 .ac-lines-2 { -webkit-line-clamp: 2; }
@@ -593,8 +602,6 @@ td, th, .ac-table :is(td, th) * { overflow-wrap: break-word; }
 
 .ac-thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
 .ac-thumbs li { display: grid; gap: 0.25rem; max-width: 8rem; font-size: 0.875rem; }
-/* A long file name is shortened with an ellipsis; its title holds the whole name. */
-.ac-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-thumbs img { width: 8rem; height: 6rem; object-fit: cover; object-position: top; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
 [data-ui-dragover] .file-input { outline: 2px dashed var(--ui-focus); }
 

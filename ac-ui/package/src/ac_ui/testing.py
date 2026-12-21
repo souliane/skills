@@ -2,11 +2,12 @@
 
 ``layout_audit(page)`` takes a Playwright page (sync API) and lists what a
 reader would see break: the page scrolling sideways, an element wider than its
-box, text drawn over other text, a truncated label without its full text, and
-text squeezed into a box too narrow to read (a heading, paragraph, label or
-cell narrower than 8 characters of its font whose longer text wraps there, or
-text set one letter per line). Mark an element meant to be that narrow with
-``data-ui-narrow``.
+box, text drawn over other text (inside a scrolling or clipping box, only the
+part that shows counts), a truncated label without its full text, and text
+squeezed into a box too narrow to read (a heading, paragraph, label or cell
+narrower than 8 characters of its font whose longer text wraps there, text set
+one letter per line, or a ``data-scroll`` box narrower than its narrowest item).
+Mark an element meant to be that narrow with ``data-ui-narrow``.
 
 ``assert_no_raw_component_markup(templates)`` fails when a project template
 writes component markup (``class="btn``, ``<table``, ``<dialog`` ...) instead of
@@ -39,12 +40,17 @@ _AUDIT = """async (scope) => {
         }
         return false;
     };
-    const invisible = (el) => {
-        const box = el.getBoundingClientRect();
+    const hidden = (el) => {
         const style = getComputedStyle(el);
-        return box.width <= 2 || box.height <= 2 || style.visibility === 'hidden' || style.display === 'none'
+        return style.visibility === 'hidden' || style.display === 'none'
             || (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true })) || visuallyHidden(el);
     };
+    const invisible = (el) => {
+        const box = el.getBoundingClientRect();
+        return box.width <= 2 || box.height <= 2 || hidden(el);
+    };
+    const narrowOnPurpose = (el) => el.closest('[data-ui-narrow]');
+    const textOf = (el) => el.textContent.replace(/\\s+/g, ' ').trim();
     const clippedBy = (el) => {
         const clip = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
         for (let node = el; node && node !== document.documentElement; node = node.parentElement) {
@@ -79,12 +85,23 @@ _AUDIT = """async (scope) => {
         return tops.length;
     };
     for (const el of root.querySelectorAll(TEXT_BOXES)) {
-        if (el.closest('[data-ui-narrow], .skip-link, .ac-skip') || invisible(el)) { continue; }
-        const text = el.textContent.replace(/\\s+/g, ' ').trim();
+        if (narrowOnPurpose(el) || el.closest('.skip-link, .ac-skip') || invisible(el)) { continue; }
+        const text = textOf(el);
         const chars = 8;
         /* Squeezed: a narrow box whose text wraps. Text that fits on one line is never squeezed. */
         if (text.length > chars && contentWidth(el) < chars * 0.5 * em(el) && lineCount(el) > 1) {
             found.squeezed.push({ where: describe(el), width: Math.round(contentWidth(el)), text: text.slice(0, 30) });
+        }
+    }
+    /* A box that scrolls on purpose still shows its narrowest item, even squeezed below what `invisible` skips. */
+    const widthOf = (el) => el.getBoundingClientRect().width;
+    for (const box of root.querySelectorAll('[data-scroll]')) {
+        const items = [...box.querySelectorAll('li, a, button, th')].filter((item) => !hidden(item));
+        if (narrowOnPurpose(box) || hidden(box) || !items.length) { continue; }
+        const narrowest = items.reduce((a, b) => (widthOf(b) < widthOf(a) ? b : a));
+        if (box.clientWidth < widthOf(narrowest) - 1) {
+            const text = textOf(narrowest).slice(0, 30);
+            found.squeezed.push({ where: describe(box), width: Math.round(box.clientWidth), text });
         }
     }
     for (const el of root.querySelectorAll('*')) {
@@ -121,7 +138,7 @@ _AUDIT = """async (scope) => {
         const range = document.createRange();
         range.selectNodeContents(node);
         const letters = node.textContent.replace(/\\s+/g, '');
-        if (letters.length >= 4 && !owner.closest('[data-ui-narrow]')) {
+        if (letters.length >= 4 && !narrowOnPurpose(owner)) {
             const narrowLines = [...range.getClientRects()].filter((r) => r.width > 0 && r.width < 0.9 * em(owner));
             if (narrowLines.length >= 3) {
                 found.squeezed.push({ where: describe(owner), width: Math.round(narrowLines[0].width),
@@ -129,10 +146,12 @@ _AUDIT = """async (scope) => {
             }
         }
         for (const box of range.getClientRects()) {
-            const x = box.left + box.width / 2;
-            const y = box.top + box.height / 2;
-            const shown = x >= clip.left && x <= clip.right && y >= clip.top && y <= clip.bottom;
-            if (box.width >= 2 && box.height >= 2 && shown) { boxes.push({ node, box }); }
+            /* Only the part a scrolling or clipping box lets through can overlap other text. */
+            const seen = {
+                left: Math.max(box.left, clip.left), right: Math.min(box.right, clip.right),
+                top: Math.max(box.top, clip.top), bottom: Math.min(box.bottom, clip.bottom),
+            };
+            if (seen.right - seen.left >= 2 && seen.bottom - seen.top >= 2) { boxes.push({ node, box: seen }); }
         }
     }
     boxes.sort((a, b) => a.box.top - b.box.top);
