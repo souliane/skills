@@ -6,7 +6,7 @@ import shutil
 import subprocess
 lazy from pathlib import Path
 
-SCAN_INCLUDES = ("*.py", "*.ts", "*.js")
+SCAN_INCLUDES = ("*.py", "*.ts", "*.tsx", "*.js")
 
 
 # The rev is a tag (`v0.17.6`) or a frozen SHA whose comment names the tag (`<sha>  # v0.17.6`).

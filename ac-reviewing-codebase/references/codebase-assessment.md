@@ -83,6 +83,8 @@ the report says so and every count covers the whole repo.
 - TODOs: `grep -rn 'TODO\|FIXME\|HACK\|XXX' --include='*.py' --include='*.ts'`
 - Dependencies: check package manager's outdated report
 
+For TypeScript, [`typescript.md`](typescript.md) names the tool and the reading of each.
+
 ### File-hierarchy signals (manual — feed §2h)
 
 Cheap, language-agnostic signals on the **tracked file tree** that surface reorganization candidates. Run over `git ls-files` (never the working tree — skip `.venv`, `node_modules`, build dirs). These are inputs to the §2h architectural judgment, not standalone scores.

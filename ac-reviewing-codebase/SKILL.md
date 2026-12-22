@@ -3,7 +3,7 @@ name: ac-reviewing-codebase
 description: Unified codebase review — audits skill quality, code health, infrastructure alignment, and cross-consistency across a portfolio of repos. Runs deterministic metrics (ruff, coverage, complexity, TODOs, dependency staleness) and LLM-driven architectural judgment. Also handles delivery status, commit squashing, infrastructure harmonization, and boilerplate backporting. Use when user says "review skills", "audit skills", "audit codebase", "code quality", "repo status", "what needs pushing", "align repos", "backport", "upgrade deps", "assess codebase", "health check", or wants a thorough quality pass on skills and/or code.
 compatibility: Any git-based repository portfolio. CLI requires uv (it runs on Python 3.15+), Typer.
 metadata:
-  version: 0.9.0
+  version: 0.10.0
   subagent_safe: false
   last_research_date: "2026-06-02"
 ---
@@ -24,6 +24,8 @@ Standalone. No hard dependencies on other skills.
 
 - **`ac-python`** — When the reviewed repo contains Python scripts or tests, load for its integration-first testing philosophy and code style guidelines.
 - **`ac-django`** — When the reviewed repo uses Django (check for `django` in dependencies or `manage.py`), load for Django-specific patterns and conventions.
+
+- **TypeScript** — When the reviewed repo is TypeScript, read [`references/typescript.md`](references/typescript.md): which tool gives each measurement, which platform skill to load, and which items don't apply.
 
 **Companion loading is not optional when the condition matches.** If the reviewed code is Python, load `ac-python`. If it uses Django, load `ac-django`. Skipping companions leads to incomplete reviews.
 
