@@ -44,6 +44,10 @@ class TestCountTodos:
         assert result["total"] == 1
         assert result["by_type"] == {"TODO": 1}
 
+    def test_finds_todos_in_a_react_page(self, tmp_path: Path) -> None:
+        (tmp_path / "page.tsx").write_text("// TODO: say why\n", encoding="utf-8")
+        assert metrics.count_todos(tmp_path, NOTHING)["total"] == 1
+
     def test_marker_inside_a_longer_word_is_not_a_todo(self, tmp_path: Path) -> None:
         (tmp_path / "app.py").write_text("VALID_XXXY = 1\nclass TODOList:\n    pass\n", encoding="utf-8")
         assert metrics.count_todos(tmp_path, NOTHING)["total"] == 0

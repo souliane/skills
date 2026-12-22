@@ -47,7 +47,7 @@ skipping it is what this file prevents.
       evidence:
 - [ ] `0.7` Every selected SKILL.md, reference, script and hook config READ IN FULL (non-negotiable)
       evidence:
-- [ ] `0.8` Companion skills loaded when the condition matches (Python -> ac-python, Django -> ac-django) (non-negotiable)
+- [ ] `0.8` Companion skills loaded when the condition matches (Python -> ac-python, Django -> ac-django, TypeScript -> references/typescript.md) (non-negotiable)
       evidence:
 - [ ] `0.9` `references/quality-principles.md` read before any reviewing began (non-negotiable)
       evidence:
