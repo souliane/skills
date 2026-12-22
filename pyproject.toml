@@ -241,6 +241,7 @@ run.source = [
   "ac-editing-acroforms/scripts",
   "ac-generating-slides/scripts",
   "ac-openclaw/references/scripts",
+  "ac-pi-roam-plugins/scripts",
   "ac-reviewing-codebase/scripts",
   "ac-ui/package/src/ac_ui",
   "ac-ui/rules",
