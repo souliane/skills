@@ -39,11 +39,78 @@ class TestInvoice:
 
 | Plugin | Purpose |
 | --- | --- |
+| `inline-snapshot` | Expected values written into the test or a file; third-party systems (below) |
 | `pytest-clarity` | Clearer assertion failure diffs |
 | `pytest-cov` | Coverage reporting |
 | `pytest-randomly` | Randomise test order (catches order-dependence) |
 | `pytest-watcher` | File-watch mode (`ptw`) |
 | `pytest-xdist` | Parallel test execution (`-n auto` for CPU-bound, `-n logical` for I/O-bound) |
+
+### Third-party systems: record, replay, compare
+
+```bash
+uv add --dev "inline-snapshot[dirty-equals]"
+```
+
+```toml
+[tool.pytest.ini_options]
+addopts = ["-m", "not live"]
+markers = ["live: calls the real third-party system"]
+```
+
+```python
+# tests/test_weather.py
+import json
+import os
+from pathlib import Path
+
+import httpx
+import pytest
+from inline_snapshot import external_file, snapshot
+
+from weather import tomorrow
+
+RECORDED = Path(__file__).parent / "recorded" / "forecast.json"
+
+
+def scrubbed(body: dict) -> dict:
+    return body | {"account": "REDACTED", "generated_at": "REDACTED"}
+
+
+class TestForecastContract:
+    @pytest.mark.live
+    def test_real_service_still_answers_like_the_recording(self) -> None:
+        with httpx.Client(base_url=os.environ["WEATHER_URL"]) as client:
+            body = client.get("/forecast", params={"city": "Lyon", "days": 1}).raise_for_status().json()
+
+        assert scrubbed(body) == external_file(RECORDED)
+
+
+class TestTomorrow:
+    def test_reads_sky_and_high_from_the_recorded_answer(self) -> None:
+        sent = []
+
+        def stand_in(request: httpx.Request) -> httpx.Response:
+            sent.append((request.method, request.url.path, dict(request.url.params)))
+            return httpx.Response(200, json=json.loads(RECORDED.read_text()))
+
+        with httpx.Client(transport=httpx.MockTransport(stand_in), base_url="https://weather.invalid") as client:
+            assert tomorrow(client, "Lyon") == "sunny, 21 degrees"
+
+        assert sent == snapshot([("GET", "/forecast", {"city": "Lyon", "days": "1"})])
+```
+
+```bash
+uv run pytest -m live --inline-snapshot=create   # first recording
+uv run pytest -m live                            # does the real system still match it?
+uv run pytest -m live --inline-snapshot=review   # it changed: read the diff, then accept
+uv run pytest                                    # stand-in tests, no network
+```
+
+- In CI nothing is rewritten and a mismatch fails the test. Run the `live` tests on a schedule or before a release, where the credentials are.
+- After a refresh, run the stand-in tests: they read the new recording, so code that no longer matches it fails there.
+- `create` and `fix` don't run under `pytest-xdist`: add `-n0`.
+- Values that change on every call (IDs, timestamps): replace them in `scrubbed()`. Inside `snapshot()`, use `dirty-equals` (`IsStr`, `IsNow()`), which inline-snapshot leaves as written.
 
 ### Mock scoping
 

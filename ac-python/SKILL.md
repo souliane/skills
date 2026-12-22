@@ -3,7 +3,7 @@ name: ac-python
 description: Generic Python coding guidelines covering style, typing, OOP design, testing, and tooling. Use when writing any Python code — scripts, CLIs, microservices, data pipelines, tooling. With Django, load ac-django too: it builds on this skill and lists where it differs.
 compatibility: python3. Knowledge-only skill with no external tool requirements beyond a Python codebase.
 metadata:
-  version: 0.3.0
+  version: 0.4.0
   subagent_safe: true
 ---
 
@@ -164,6 +164,18 @@ Write **integration tests for happy paths, unit tests for edge cases.** This max
 - **Don't duplicate coverage.** If a happy path is already covered by an integration test, don't write a unit test for the same path. Unit tests should cover what integration tests cannot reach efficiently (rare error branches, corner cases).
 - **E2E tests** (browser, full-stack) are separate — they belong in frontend/application test suites, not in library or infrastructure code. Write them when testing user-visible behavior end-to-end.
 
+#### Third-Party Systems: Snapshot Both Sides (Non-Negotiable)
+
+A third-party system is one you don't run: an external API, a SaaS, a device's cloud. A stand-in written by hand only repeats what you assumed about it. Use [`inline-snapshot`](https://15r10nk.github.io/inline-snapshot/) on both sides:
+
+- **What it answers:** a `live` test calls the real system and compares the scrubbed answer with a recorded file (`external_file`). The stand-in serves that file, never a hand-written payload.
+- **What you send:** assert the requests your code makes with `== snapshot()`.
+- **Writes:** record them against a sandbox or a test account. With neither, say in the README that the write path has only met the stand-in.
+- **Read the diff before accepting it.** Refresh with `--inline-snapshot=review`. Never run `--inline-snapshot=fix` just to make a red test green.
+- **Scrub before comparing.** The recording is committed: no token, name, address or ID of a real person.
+
+Setup and a full example: `references/testing-and-tooling.md`.
+
 #### Test Conciseness (Non-Negotiable)
 
 Tests must be easy to read and maintain. Verbose tests get skimmed, misunderstood, and copy-pasted without thought.
@@ -185,6 +197,7 @@ Tests must be easy to read and maintain. Verbose tests get skimmed, misunderstoo
 - [ ] `@pytest.mark.parametrize` used where 3+ tests differ only by input/output
 - [ ] fixtures used for repeated setup — no copy-pasted boilerplate
 - [ ] mocks only for external boundaries (subprocess, network, clock)
+- [ ] third-party stand-ins serve answers recorded from the real system, and sent requests are snapshot-asserted
 
 ## Previous line: Python 3.14
 

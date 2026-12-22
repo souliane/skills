@@ -58,13 +58,38 @@ class UserFactory(DjangoModelFactory):
         with_phone = factory.Trait(phone_number=factory.Faker("phone_number"))
 ```
 
-### 18.3 Query-count regression tests
+### 18.3 Query regression tests
 
-When performance matters:
+When performance matters, pick the hot endpoints and snapshot what they send to the database with [`inline-snapshot-django`](https://inline-snapshot-django.readthedocs.io/) (`uv add --dev inline-snapshot-django`). Prefer it to `assertNumQueries()`: a failure shows which query appeared, not only that the count moved.
 
-- pick a hot endpoint
-- assert query counts don't regress into N+1
-- or set `FETCH_RAISE` (6.1+) on the queryset under test, so an accidental lazy load raises `FieldFetchBlocked` at the access site instead of quietly inflating a count — see [`models-and-schema.md`](models-and-schema.md) §5.3
+```py
+from django.test import TestCase
+from inline_snapshot import snapshot
+from inline_snapshot_django import snapshot_queries
+
+from shop.models import Author, Book
+from shop.service import catalogue
+
+
+class TestCatalogue(TestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        for name in ["Ann", "Bo"]:
+            Book.objects.create(title=f"by {name}", author=Author.objects.create(name=name))
+
+    def test_catalogue_reads_authors_in_one_query(self) -> None:
+        with snapshot_queries() as queries:
+            rows = catalogue()
+
+        assert len(rows) == 2
+        assert queries == snapshot(["SELECT ... FROM shop_book INNER JOIN shop_author ON ... ORDER BY ... ASC"])
+```
+
+- Queries are fingerprinted: column lists and values become `...`. It catches an N+1 or a new join, not a wrong filter value, so keep asserting the result.
+- `snapshot_cache_ops()` does the same for cache calls. Use it where hits and misses matter.
+- Snapshot the hot paths, not every test: an ORM change rewrites every snapshot it touches.
+- Snapshots are written when the tests run under pytest, not `manage.py test`. Review a change before accepting it (see `ac-python`).
+- Or set `FETCH_RAISE` (6.1+) on the queryset under test, so an accidental lazy load raises `FieldFetchBlocked` at the access site instead of quietly inflating a count — see [`models-and-schema.md`](models-and-schema.md) §5.3
 - `assertContains()` / `assertNotContains()` can be called more than once against the same `StreamingHttpResponse` (6.1+)
 
 ### 18.4 DRF tests
