@@ -12,6 +12,7 @@ Skill-Driven Development
 | `ac-editing-acroforms` | 0.1.1 | Inspects, patches, verifies, or diffs AcroForm-based PDF templates — especially when widget geometry, content streams, or filled-output alignment need deterministic scriptable fixes |
 | `ac-generating-slides` | 0.0.2 | Generates presentation slides from Markdown using Marp |
 | `ac-openclaw` | 0.0.3 | Install, configure, and maintain OpenClaw (personal AI assistant) on a VPS or local machine |
+| `ac-pi-roam-plugins` | 0.1.0 | Use when building, changing or reviewing a plugin for Pi Roam (@earendil-works/pi-roam). Sends you to Pi Roam's own guide, and adds what it doesn't say - what Pi Roam lacks, so that you don't search for it, traps that types and tests don't show, and how to review a plugin, with small tests that prove a fault. Not for using Pi Roam without writing code. |
 | `ac-python` | 0.4.0 | Generic Python coding guidelines covering style, typing, OOP design, testing, and tooling |
 | `ac-reviewing-codebase` | 0.9.0 | Unified codebase review — audits skill quality, code health, infrastructure alignment, and cross-consistency across a portfolio of repos. Runs deterministic metrics (ruff, coverage, complexity, TODOs, dependency staleness) and LLM-driven architectural judgment. Also handles delivery status, commit squashing, infrastructure harmonization, and boilerplate backporting |
 | `ac-scaffolding-skill-repos` | 0.1.0 | Scaffold a new AI agent skill repository or update an existing one to align with current best practices |
