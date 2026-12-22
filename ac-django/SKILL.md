@@ -5,7 +5,7 @@ compatibility: python3. Knowledge-only skill with no external tool requirements 
 requires:
   - ac-python
 metadata:
-  version: 0.4.0
+  version: 0.5.0
   subagent_safe: true
 ---
 
@@ -26,6 +26,7 @@ Unmarked text means Django 6.0; `(6.1+)` marks later additions; the trailing sec
 - Adam Johnson — `django-upgrade`: <https://adamj.eu/tech/2021/09/16/introducing-django-upgrade/>
 - Adam Johnson — `django-linear-migrations`: <https://adamj.eu/tech/2020/12/10/introducing-django-linear-migrations/>
 - Adam Johnson — Test for pending migrations: <https://adamj.eu/tech/2024/06/23/django-test-pending-migrations/>
+- Adam Johnson — `inline-snapshot-django`: <https://adamj.eu/tech/2025/06/24/django-introducing-inline-snapshot-django/>
 - Adam Johnson — Model field choices that can change without a migration: <https://adamj.eu/tech/2025/05/03/django-choices-change-without-migration/>
 - Haki Benita — "How to Get Foreign Keys Horribly Wrong": <https://hakibenita.com/django-foreign-keys>
 - Haki Benita — Reliable Django Signals (django-tasks-db production pattern): <https://hakibenita.com/django-reliable-signals>
@@ -284,6 +285,7 @@ Apply to **full files** touched by the diff, not just changed lines:
 
 - [ ] traits used for nullable/optional data
 - [ ] tests explicit about preconditions
+- [ ] hot paths snapshot their queries (`inline-snapshot-django`)
 
 ## Enforcement via prek
 
