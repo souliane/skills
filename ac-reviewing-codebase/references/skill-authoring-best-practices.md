@@ -11,6 +11,7 @@ The `name` and `description` fields are required by the [Agent Skills open stand
 | `name` | Yes | Max 64 chars, lowercase + numbers + hyphens only. No "anthropic" or "claude". Use gerund form for action skills (`adopting-ruff`), plain noun for domain skills (`django`). |
 | `description` | Yes | Max 1024 chars, third person ("Scaffolds a new skill repo..."). Must include **what** the skill does and **when** to use it. End with trigger phrases: `Use when user says "..."`. |
 | `compatibility` | No | Platforms and requirements (e.g., `macOS/Linux, Python 3.12+, uv, git`). |
+| `paths` | No | Globs of the files that call for this skill, as a quoted YAML list (`- "**/*.py"`). Claude Code activates the skill when one of them is read or edited, so name the files people work in, not only the one that marks the project. Set it only where the files are a clear sign. Uploads to claude.ai refuse a head with this field. |
 | `metadata.version` | No | SemVer string (e.g., `0.0.1`). |
 | `metadata.subagent_safe` | No | `true` only if the skill is pure methodology with no shell/MCP/env deps. |
 | `metadata.last_research_date` | No | ISO date (e.g., `"2026-03-14"`). For research-intensive skills where external tools, APIs, or installation procedures may change. Reviewers should flag skills whose research date is >6 months old. |
