@@ -2,8 +2,10 @@
 name: ac-python
 description: Generic Python coding guidelines covering style, typing, OOP design, testing, and tooling. Use when writing any Python code — scripts, CLIs, microservices, data pipelines, tooling. With Django, load ac-django too, which builds on this skill and lists where it differs.
 compatibility: python3. Knowledge-only skill with no external tool requirements beyond a Python codebase.
+paths:
+  - "**/*.py"
 metadata:
-  version: 0.4.0
+  version: 0.4.1
   subagent_safe: true
 ---
 

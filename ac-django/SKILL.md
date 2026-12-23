@@ -4,8 +4,17 @@ description: Django guidelines for Django 6.1 with a trailing Django 5.2 LTS sec
 compatibility: python3. Knowledge-only skill with no external tool requirements beyond a Django codebase.
 requires:
   - ac-python
+paths:
+  - "**/manage.py"
+  - "**/admin.py"
+  - "**/apps.py"
+  - "**/forms.py"
+  - "**/models.py"
+  - "**/urls.py"
+  - "**/views.py"
+  - "**/migrations/*.py"
 metadata:
-  version: 0.5.0
+  version: 0.5.1
   subagent_safe: true
 ---
 
