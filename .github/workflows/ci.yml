@@ -3,6 +3,8 @@ name: CI
 on:
   push:
   pull_request:
+    # `edited`: a new title is checked too.
+    types: [opened, synchronize, reopened, edited]
 
 jobs:
   lint:
@@ -22,6 +24,8 @@ jobs:
       - uses: souliane/skill-repo-boilerplate/.github/actions/denylist-scan@d72adb9b22556c93d370366cdc7cdb2b970e341d  # 2026-12-14
         with:
           denylist: ${{ secrets.DENYLIST }}
+      # The title becomes the commit when a pull request is squashed. One home, in skill-repo-boilerplate; pinned by SHA.
+      - uses: souliane/skill-repo-boilerplate/.github/actions/conventional-commits@d2ab8a4556d5aeff4edd8d0d8eee6d84169312ff  # 2026-12-23
       - uses: j178/prek-action@v3.1.2
         env:
           SKIP: uv-audit
