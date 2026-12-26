@@ -257,6 +257,14 @@ Each assessment produces:
 | **Cleanliness** | Lint violations, formatting consistency, dead code, TODOs |
 | **Maintainability** | Test coverage, naming consistency, complexity, documentation currency, comment proportionality (§2i) |
 | **Architecture** | Separation of concerns, abstraction quality, coupling, module boundaries, file hierarchy & organization, factorization (§2j) |
+| **Security & safety** | Security: secrets, input from outside, the rights of each process and token, dependencies and their origin, network reach. Safety: money, data and actions that can't be undone, backups proven by a restore, a failure that says so instead of showing a wrong figure. Each gets a figure; the lower one counts |
+
+What a figure means, for all four:
+
+- **10:** every lens of the score was read in full, nothing known is open, and what was found once can't come back unseen: a check holds it, the code is gone, or it was tried and the date stands there (a restore). It means "nothing known", not "flawless", and never asks for a check that costs more than the fault.
+- **8–9:** only small findings are open. **6–7:** a medium one is, which takes a second failure to do harm. **5 or less:** a high one is: money, data or access lost without anybody noticing.
+- A lens that wasn't read caps its score at 7, and the report names it beside the figure.
+- Beside each score below 10 stand the findings that keep it there. Rewording a finding or loosening a check never raises a score.
 
 ### Ranked Improvement List
 
@@ -290,7 +298,8 @@ When a CLI wrapper is available (e.g., a lifecycle tool's `assess` command), sco
   "scores": {
     "cleanliness": 7,
     "maintainability": 6,
-    "architecture": 8
+    "architecture": 8,
+    "security_and_safety": 7
   },
   "metrics": {
     "lint_violations": 23,

@@ -87,6 +87,12 @@ repos:
         language: system
         entry: uv run ty check
         pass_filenames: false
+      # Each skill with modules of its own says in its `tach.toml` which of them may use which.
+      - id: tach
+        name: tach (who may use whom)
+        language: system
+        entry: bash -c 'for borders in ac-*/tach.toml; do (cd "$(dirname "$borders")" && uv run tach check) || exit 1; done'
+        pass_filenames: false
 
   # Phase 6 - Security & custom
   - repo: https://github.com/gitleaks/gitleaks

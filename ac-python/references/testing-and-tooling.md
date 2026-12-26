@@ -364,13 +364,30 @@ Key conventions:
 - Add extra dependencies (e.g. `pyyaml>=6.0`, `requests>=2.31`) to the metadata block as needed.
 - **Table output: use `rich.Table`** (already a transitive dependency of `typer`). Never hand-format tables with f-string padding or manual column alignment — `rich.Table` handles alignment, borders, and terminal width automatically.
 
-### Import linting: `import-linter`
+### Module borders: `tach`
 
-For larger projects, use `import-linter` to keep independent features from importing each other:
+[Tach](https://github.com/tach-org/tach) says which package may use which, from the first commit on. It reads the lazy imports of Python 3.15 too.
 
 ```toml
-[[tool.importlinter.contracts]]
-name = "Features stay independent"
-type = "independence"
-modules = ["myproject.billing", "myproject.shipping", "myproject.reporting"]
+# tach.toml
+exact = true                         # an edge nobody uses any more goes
+forbid_circular_dependencies = true
+root_module = "forbid"               # a new package has to be named here
+source_roots = [ "src" ]
+
+[[modules]]
+depends_on = [ "myproject.ledger" ]
+path = "myproject.billing"
+
+[[modules]]
+depends_on = [ ]
+path = "myproject.ledger"
+
+[[interfaces]]                       # the one door: what others may use of it
+expose = [ "Entry", "post_entry" ]
+from = [ "myproject.ledger" ]
 ```
+
+- `uv run tach sync` writes today's edges down, `uv run tach check` runs as a commit hook and in CI.
+- Existing circles: list them, let the list only get shorter, then forbid them.
+- Never `tach show --web`: it uploads the module graph.

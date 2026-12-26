@@ -1,0 +1,20 @@
+exact = true
+forbid_circular_dependencies = true
+root_module = "forbid"
+source_roots = ["package/src", "scripts"]
+
+[[modules]]
+depends_on = []
+paths = ["ac_ui", "uibuild"]
+
+[[modules]]
+depends_on = ["uibuild", "uicatalogue", "uidocs"]
+path = "cli"
+
+[[modules]]
+depends_on = ["uibuild"]
+path = "uicatalogue"
+
+[[modules]]
+depends_on = ["uicatalogue"]
+path = "uidocs"

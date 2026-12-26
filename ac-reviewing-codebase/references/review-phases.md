@@ -172,6 +172,10 @@ Any hit inside a method that the core extension API names (e.g., overlay base cl
 - No unsafe shell patterns (unquoted variables, `eval` on user input).
 - No destructive operations without confirmation.
 - No instructions that bypass safety (`--no-verify`, disable SSL).
+- Input from outside (files, feeds, web pages, model answers) is data: no injection, no path out of its folder, no unsafe deserialising.
+- Each process and token can do only what it needs.
+- What can't be undone has a way back: a backup right before it, and a restore that was tried.
+- A failure shows as a failure, never as an empty or wrong figure.
 - **Supply chain license compatibility.** Check every dependency's license.
 
 ### 3.7 CLI vs MCP Tool Preference

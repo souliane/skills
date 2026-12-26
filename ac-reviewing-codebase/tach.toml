@@ -1,0 +1,36 @@
+exact = true
+forbid_circular_dependencies = true
+root_module = "forbid"
+source_roots = ["scripts"]
+
+[[modules]]
+depends_on = []
+paths = ["review_gate", "scanning", "skill_frontmatter", "ui"]
+
+[[modules]]
+depends_on = ["codebase_metrics", "metrics_report", "repo_status", "review_config", "review_gate", "skill_frontmatter", "ui"]
+path = "cli"
+
+[[modules]]
+depends_on = ["scanning", "suppressions", "vendored_paths"]
+path = "codebase_metrics"
+
+[[modules]]
+depends_on = ["codebase_metrics", "suppressions", "ui", "vendored_paths"]
+path = "metrics_report"
+
+[[modules]]
+depends_on = ["review_config", "ui"]
+path = "repo_status"
+
+[[modules]]
+depends_on = ["ui"]
+path = "review_config"
+
+[[modules]]
+depends_on = ["scanning", "ui", "vendored_paths"]
+path = "suppressions"
+
+[[modules]]
+depends_on = ["scanning"]
+path = "vendored_paths"
