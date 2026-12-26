@@ -5,7 +5,7 @@ compatibility: python3. Knowledge-only skill with no external tool requirements 
 paths:
   - "**/*.py"
 metadata:
-  version: 0.4.1
+  version: 0.5.0
   subagent_safe: true
 ---
 
@@ -152,6 +152,7 @@ Apply to **full files** touched by the diff, not just changed lines:
 - [ ] behaviour is placed as "Behaviour Lives With the Data It Owns" says (`references/oop-and-design.md`)
 - [ ] no ports-and-adapters or repository layer over the project's own code; a `Protocol` only at an outside edge with several implementations or a test double
 - [ ] no god-module (single file mixing unrelated concerns — CLI wiring + business logic + subprocess management = split)
+- [ ] `tach.toml` names every package with the edges it needs, no circles (`references/testing-and-tooling.md`)
 - [ ] no complexity rule suppressions (`C901`, `PLR09xx`) in `pyproject.toml`
 - [ ] tests assert behavior through public interfaces, not by patching private functions or asserting subprocess command lists
 

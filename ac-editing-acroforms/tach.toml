@@ -1,0 +1,24 @@
+exact = true
+forbid_circular_dependencies = true
+root_module = "forbid"
+source_roots = ["scripts"]
+
+[[modules]]
+depends_on = []
+paths = ["acroform_errors", "add_row", "golden_diff", "inspect_fields", "set_field_flags", "sync_sibling_bars", "verify_field_alignment"]
+
+[[modules]]
+depends_on = ["acroform_errors"]
+path = "apply_content_stream_replacements"
+
+[[modules]]
+depends_on = ["acroform_errors"]
+path = "apply_rect_updates"
+
+[[modules]]
+depends_on = ["add_row", "apply_content_stream_replacements", "apply_rect_updates", "golden_diff", "inspect_fields", "set_field_flags", "sync_sibling_bars", "verify_field_alignment", "verify_paired_bars"]
+path = "cli"
+
+[[modules]]
+depends_on = ["acroform_errors"]
+path = "verify_paired_bars"

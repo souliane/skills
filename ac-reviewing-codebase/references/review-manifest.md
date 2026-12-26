@@ -184,7 +184,7 @@ skipping it is what this file prevents.
       evidence:
 - [ ] `A.5c` §2j factorization: one home and one entry point per concept; surface inventory listed for each changed concept; copies, hand-copied constants/lists and second entry points folded and pinned, or recorded as deliberate; variant checks confined to one module (non-negotiable)
       evidence:
-- [ ] `A.6` Three scores produced: cleanliness, maintainability, architecture (1-10) (non-negotiable)
+- [ ] `A.6` Four scores produced: cleanliness, maintainability, architecture, security & safety (1-10), each below 10 with the findings that keep it there (non-negotiable)
       evidence:
 - [ ] `A.7` Ranked improvement list with Impact/Effort/Affected-files per item (non-negotiable)
       evidence:
